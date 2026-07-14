@@ -46,6 +46,20 @@ const {
   findPendingPermissionForStateEvent,
 } = require("./server-permission-utils");
 
+// Returns true when a POST to /state or /permission looks like a
+// cross-origin browser request and must be rejected. Pure + exported so
+// it can be unit-tested without a live socket.
+function isForbiddenCrossOriginRequest(req) {
+  const headers = (req && req.headers) || {};
+  // Any Origin header ⟹ a browser sent this. No local hook client does.
+  if (headers.origin !== undefined) return true;
+  // Only application/json bodies are accepted; blocks the CORS-safelisted
+  // text/plain vector a page would use to skip the preflight.
+  const contentType = String(headers["content-type"] || "").toLowerCase();
+  if (!contentType.startsWith("application/json")) return true;
+  return false;
+}
+
 module.exports = function initServer(ctx) {
 
 const createHttpServer = ctx.createHttpServer || http.createServer.bind(http);
@@ -244,6 +258,18 @@ function stopClaudeSettingsWatcher() {
 
 function startHttpServer() {
   httpServer = createHttpServer((req, res) => {
+    // CSRF guard for state-changing routes. Legit clients are local hook
+    // processes (Node http.request in hooks/server-config.js) that send
+    // Content-Type: application/json and NEVER an Origin header. A web
+    // page attacking 127.0.0.1 can only avoid a CORS preflight by using a
+    // safelisted content-type (text/plain), and every browser fetch/XHR
+    // stamps an Origin the page can't strip. So: reject any POST that
+    // carries an Origin, or whose body isn't declared application/json.
+    if (req.method === "POST" && isForbiddenCrossOriginRequest(req)) {
+      res.writeHead(403);
+      res.end();
+      return;
+    }
     if (req.method === "GET" && req.url === "/state") {
       sendStateHealthResponse(res, { getHookServerPort });
     } else if (req.method === "POST" && req.url === "/state") {
@@ -335,6 +361,7 @@ return {
 };
 
 module.exports.__test = {
+  isForbiddenCrossOriginRequest,
   entriesContainCommandMarker,
   entriesContainHttpHookUrl,
   settingsNeedClaudeHookResync,

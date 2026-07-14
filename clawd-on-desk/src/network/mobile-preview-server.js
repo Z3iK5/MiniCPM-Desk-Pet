@@ -44,8 +44,17 @@ function atomicWrite(tokenPath, state) {
     const dir = path.dirname(tokenPath);
     fs.mkdirSync(dir, { recursive: true });
     const tmpPath = tokenPath + ".tmp";
-    fs.writeFileSync(tmpPath, JSON.stringify(state, null, 2), "utf8");
+    // 0600: the LAN preview token is a bearer credential — keep it out of
+    // reach of other local users (the Telegram token store does the same,
+    // telegram-token-store.js). Set mode at create time and re-assert
+    // after rename in case umask loosened it; best-effort on Windows.
+    fs.writeFileSync(tmpPath, JSON.stringify(state, null, 2), { encoding: "utf8", mode: 0o600 });
     fs.renameSync(tmpPath, tokenPath);
+    try {
+      fs.chmodSync(tokenPath, 0o600);
+    } catch {
+      /* non-POSIX filesystems: mode is best-effort */
+    }
     return true;
   } catch (err) {
     console.error("[mobile-preview] atomicWrite failed:", err.message);

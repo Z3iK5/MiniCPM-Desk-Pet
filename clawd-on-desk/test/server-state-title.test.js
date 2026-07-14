@@ -22,10 +22,14 @@ function makeFakeHttp() {
   return { createHttpServer, getHandler: () => capturedHandler };
 }
 
-function makeReq(method, url, body) {
+function makeReq(method, url, body, headers) {
   const req = new EventEmitter();
   req.method = method;
   req.url = url;
+  // Real hook clients (hooks/server-config.js) always send a JSON
+  // content-type and no Origin; mirror that so the server's CSRF guard
+  // (src/server.js isForbiddenCrossOriginRequest) treats these as local.
+  req.headers = headers || { "content-type": "application/json" };
   // Emit data/end asynchronously — mirrors real http.IncomingMessage behavior
   setImmediate(() => {
     if (body != null) req.emit("data", Buffer.from(body));
