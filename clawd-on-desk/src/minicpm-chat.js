@@ -27,6 +27,7 @@
 
 const { BrowserWindow, ipcMain, screen, shell, Menu, app } = require("electron");
 const { spawn, execFile } = require("child_process");
+const crypto = require("crypto");
 const { promisify } = require("util");
 const execFileAsync = promisify(execFile);
 const fs = require("fs");
@@ -338,15 +339,23 @@ function seedAdaptersFromBundle(srcDir, dstDir, fsImpl = fs, log = () => {}) {
 
 // ── HTTP probe helpers ──────────────────────────────────────────────────────
 
+// Shared secret injected into the sidecar as MINICPM_AUTH_TOKEN; the
+// gateway requires it on all mutating (POST) routes. Set when the Sidecar
+// is constructed. All httpJson calls target the sidecar, so we attach it
+// unconditionally (harmless on GETs).
+let sidecarAuthToken = null;
+
 function httpJson(method, urlStr, body, timeoutMs = 4000) {
   return new Promise((resolve, reject) => {
     const u = new URL(urlStr);
+    const headers = { "content-type": "application/json" };
+    if (sidecarAuthToken) headers["x-minicpm-token"] = sidecarAuthToken;
     const opts = {
       hostname: u.hostname,
       port: u.port || 80,
       path: u.pathname + (u.search || ""),
       method,
-      headers: { "content-type": "application/json" },
+      headers,
       timeout: timeoutMs,
     };
     const req = http.request(opts, (res) => {
@@ -386,6 +395,12 @@ class Sidecar {
     this.proc = null;
     this.starting = null;
     this.stderrTail = [];
+    // Per-process shared secret. Injected into the sidecar env at spawn
+    // and required on all mutating gateway routes; forwarded to the chat
+    // renderer via the minicpm:start / minicpm:status IPC returns so a
+    // cross-origin web page (which can't read it) can't forge requests.
+    this.authToken = crypto.randomBytes(32).toString("hex");
+    sidecarAuthToken = this.authToken;
     // Where the gateway should scan for *.gguf LoRA adapters. We pass
     // it via MINICPM_ADAPTER_DIR env at spawn time so /api/adapters and
     // /api/load-adapter see the same directory Settings → "open adapter
@@ -564,6 +579,8 @@ class Sidecar {
       // sidecar + llama-server within ~2s, so :18765 / :18766 don't
       // stay held by an orphan.
       MINICPM_PARENT_PID: String(process.pid),
+      // Shared secret required on mutating gateway routes (CSRF guard).
+      MINICPM_AUTH_TOKEN: this.authToken,
     };
 
     // Strip proxy environment variables to avoid socksio dependency issues.
@@ -2117,12 +2134,14 @@ module.exports = function initMinicpmChat(ctx) {
     // Stream SSE progress back so callers can drive a UI.
     return new Promise((resolve) => {
       const u = new URL(`${sidecar.baseUrl()}/api/update-apply`);
+      const updateHeaders = { "content-type": "application/json", "content-length": 0 };
+      if (sidecarAuthToken) updateHeaders["x-minicpm-token"] = sidecarAuthToken;
       const req = http.request({
         hostname: u.hostname,
         port: u.port || 80,
         path: u.pathname,
         method: "POST",
-        headers: { "content-type": "application/json", "content-length": 0 },
+        headers: updateHeaders,
         timeout: 0,
       }, (res) => {
         let buf = "";
@@ -2229,6 +2248,7 @@ module.exports = function initMinicpmChat(ctx) {
     "minicpm:status": async () => ({
       bridgeDir,
       url: sidecar.baseUrl(),
+      token: sidecar.authToken,
       healthy: await sidecar.isHealthy(getEffectiveModelDir()),
     }),
     "minicpm:start": async (_evt, opts = {}) => {
@@ -2236,7 +2256,7 @@ module.exports = function initMinicpmChat(ctx) {
         // Default to the user-effective dir; opts.modelDir still wins
         // when callers want a one-off override.
         const r = await sidecar.ensureRunning(opts.modelDir || getEffectiveModelDir());
-        return { ok: true, status: r.status, url: sidecar.baseUrl() };
+        return { ok: true, status: r.status, url: sidecar.baseUrl(), token: sidecar.authToken };
       } catch (err) {
         return { ok: false, error: localizeError(err) };
       }

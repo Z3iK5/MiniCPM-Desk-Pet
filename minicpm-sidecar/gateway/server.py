@@ -373,14 +373,37 @@ def build_app(
     # still *fire* mutating requests. The real protection for the only
     # high-impact side effect (loading an arbitrary .gguf off disk) is the
     # path-confinement guard on /api/load-model and /api/load-adapter
-    # below. A full fix needs a host-injected shared token on mutating
-    # routes; see SECURITY-FINDINGS.md ("full sidecar CSRF needs a token").
+    # below, plus the shared-token guard on all mutating (POST) routes
+    # (see the auth middleware just below).
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["null", "http://127.0.0.1", "http://localhost"],
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Shared-token CSRF guard. The Electron host generates a random secret
+    # and injects it as MINICPM_AUTH_TOKEN when it spawns us; it forwards
+    # the token to its own httpx calls and to the chat renderer (via
+    # preload), both of which send it as the `X-MiniCPM-Token` header. A
+    # cross-origin web page cannot read that secret, so it cannot forge a
+    # mutating request even via the `Origin: null` / text/plain tricks that
+    # defeat CORS. Only POSTs are guarded — GETs are read-only introspection.
+    #
+    # When the env var is unset (bare `python -m gateway` dev runs) the
+    # guard is disabled, preserving the local-dev workflow. Production
+    # builds always set it.
+    auth_token = os.environ.get("MINICPM_AUTH_TOKEN") or ""
+
+    @app.middleware("http")
+    async def _require_token(request, call_next):
+        if auth_token and request.method not in ("GET", "HEAD", "OPTIONS"):
+            if request.headers.get("x-minicpm-token") != auth_token:
+                return JSONResponse(
+                    {"error": "missing or invalid X-MiniCPM-Token"},
+                    status_code=403,
+                )
+        return await call_next(request)
 
     # Model roots used by /api/models — honour the env override the
     # Electron host sets to <userData>/models/ in packaged mode.

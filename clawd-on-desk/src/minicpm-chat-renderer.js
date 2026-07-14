@@ -58,6 +58,15 @@ document.body.addEventListener("contextmenu", (event) => {
 });
 
 const SIDECAR_URL = "http://127.0.0.1:18765";
+// Shared secret the sidecar requires on mutating (POST) routes. Handed to
+// us by the main process via the minicpm.start() IPC return; a web page
+// can't read it, so it can't forge /api/chat requests. See chatHeaders().
+let sidecarToken = null;
+function chatHeaders() {
+  const h = { "Content-Type": "application/json" };
+  if (sidecarToken) h["X-MiniCPM-Token"] = sidecarToken;
+  return h;
+}
 
 // ── element refs ──
 const bubble = document.getElementById("bubble");
@@ -143,6 +152,7 @@ async function ensureBooted() {
     return false;
   }
   sidecarUrl = r.url || SIDECAR_URL;
+  sidecarToken = r.token || null;
   booted = true;
   return true;
 }
@@ -569,7 +579,7 @@ async function classifyIntentWithLLM(text) {
   };
   const resp = await fetch(sidecarUrl + "/api/chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: chatHeaders(),
     body: JSON.stringify(body),
   });
   if (!resp.ok) return null;
@@ -890,7 +900,7 @@ async function submit(text) {
   try {
     const resp = await fetch(sidecarUrl + "/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: chatHeaders(),
       body: JSON.stringify({
         messages: messagesToSend,
         stream: true,
