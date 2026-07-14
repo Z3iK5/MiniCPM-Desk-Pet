@@ -75,6 +75,30 @@ def _effective_max_new_tokens(req: ChatRequest) -> int:
 # ── Model discovery ─────────────────────────────────────────────────────────
 
 
+def _path_within_roots(target: Path, roots: List[Path]) -> bool:
+    """True if `target` resolves to a location inside one of `roots`.
+
+    Used to stop a request (potentially forged by a web page via CSRF —
+    the gateway has no per-request auth) from loading an arbitrary .gguf
+    off the user's disk. Only paths under the configured model / adapter
+    roots are accepted. Both sides are resolved so `..` can't escape.
+    """
+    try:
+        resolved = target.resolve()
+    except OSError:
+        return False
+    for root in roots:
+        if not root:
+            continue
+        try:
+            root_resolved = root.expanduser().resolve()
+        except OSError:
+            continue
+        if resolved == root_resolved or root_resolved in resolved.parents:
+            return True
+    return False
+
+
 def discover_models(roots: List[Path]) -> List[dict]:
     """Return [{name, path}] for every *.gguf file under `roots`."""
     seen: set[Path] = set()
@@ -339,9 +363,21 @@ def build_app(
                 bridge.close()
 
     app = FastAPI(title="MiniCPM Sidecar Gateway", lifespan=lifespan)
+    # The only legitimate browser caller is the Electron chat renderer,
+    # which loads over file:// and therefore sends `Origin: null`; the
+    # main process reaches us with httpx (no Origin). Narrow the old
+    # wildcard so a random website can't read our responses cross-origin.
+    #
+    # NOTE: this is hygiene, not a complete CSRF fix — a sandboxed iframe
+    # or data: URL can also forge `Origin: null`, so a hostile page can
+    # still *fire* mutating requests. The real protection for the only
+    # high-impact side effect (loading an arbitrary .gguf off disk) is the
+    # path-confinement guard on /api/load-model and /api/load-adapter
+    # below. A full fix needs a host-injected shared token on mutating
+    # routes; see SECURITY-FINDINGS.md ("full sidecar CSRF needs a token").
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=["null", "http://127.0.0.1", "http://localhost"],
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -458,6 +494,11 @@ def build_app(
         target = Path(path).expanduser().resolve()
         if not target.is_file() or target.suffix.lower() != ".gguf":
             return JSONResponse({"error": f"not a .gguf file: {target}"}, status_code=400)
+        if not _path_within_roots(target, extra_roots):
+            return JSONResponse(
+                {"error": "model path is outside the allowed model directories"},
+                status_code=403,
+            )
         bridge.post("working", event="LoadModel", title=f"加载 {target.name}")
         try:
             await server.swap_model(target)
@@ -549,6 +590,12 @@ def build_app(
             return JSONResponse(
                 {"error": f"not a .gguf adapter: {target}"},
                 status_code=400,
+            )
+        adapter_root = _resolve_adapter_root(server.model_path)
+        if not _path_within_roots(target, [adapter_root] if adapter_root else []):
+            return JSONResponse(
+                {"error": "adapter path is outside the allowed adapter directory"},
+                status_code=403,
             )
 
         # If the requested adapter isn't currently `--lora`-loaded,
