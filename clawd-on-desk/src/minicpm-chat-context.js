@@ -60,12 +60,15 @@
       : DEFAULT_CTX_WINDOW_TOKENS;
     const maxNewTokens = Number.isFinite(opts.maxNewTokens) ? opts.maxNewTokens : 0;
     const maxTurns = Number.isFinite(opts.maxTurns) ? opts.maxTurns : MAX_HISTORY_TURNS;
+    // Extra tokens the caller already committed elsewhere in the prompt
+    // (e.g. an injected system context) that must come out of the budget.
+    const reservedTokens = Number.isFinite(opts.reservedTokens) ? opts.reservedTokens : 0;
 
     // 1) Hard sliding-window cap on turn count.
     let trimmed = messages.length > maxTurns ? messages.slice(-maxTurns) : messages.slice();
 
     // 2) Token budget: ctx window minus generation budget minus safety margin.
-    const budget = Math.max(0, ctxWindow - maxNewTokens - CTX_SAFETY_TOKENS);
+    const budget = Math.max(0, ctxWindow - maxNewTokens - CTX_SAFETY_TOKENS - reservedTokens);
     const cost = trimmed.map((m) => estimateTokens(m && m.content));
     let total = cost.reduce((a, b) => a + b, 0);
     while (trimmed.length > 1 && total > budget) {

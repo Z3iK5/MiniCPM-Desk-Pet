@@ -99,6 +99,10 @@ The MiniCPM settings page lets you:
 
 The app includes a neko-style persona adapter. You can switch adapters or import your own from **Settings -> MiniCPM**.
 
+### Everyday Features & the Evolving Persona
+
+The pet also handles natural-language **reminders & timers**, keeps a **persistent memory** of your conversations, gives a **daily coding recap**, and has an **evolving personality** — including an opt-in trainer that fine-tunes a persona LoRA from your own chats, entirely on-device. Full guide: [`docs/everyday-features.md`](docs/everyday-features.md).
+
 ## Roadmap
 
 - Broader Linux validation.

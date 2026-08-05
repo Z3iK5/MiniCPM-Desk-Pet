@@ -25,7 +25,7 @@
 // has no torch / transformers / peft dependency and ships as a single
 // binary per platform alongside llama-server.
 
-const { BrowserWindow, ipcMain, screen, shell, Menu, app } = require("electron");
+const { BrowserWindow, ipcMain, screen, shell, Menu, app, Notification, powerMonitor } = require("electron");
 const { spawn, execFile } = require("child_process");
 const crypto = require("crypto");
 const { promisify } = require("util");
@@ -1607,6 +1607,274 @@ module.exports = function initMinicpmChat(ctx) {
   // while this is true.
   let bubbleEditing = false;
 
+  // ── Persistent memory (history + corpus + system context) ───────────────
+  // History persistence is unconditional (chat surviving restarts is table
+  // stakes); the `memory_enabled` pref gates only the corpus log and the
+  // persona/memory system-prompt injection. See minicpm-memory-store.js.
+  const memoryStoreMod = require("./minicpm-memory-store");
+  const memoryStore = memoryStoreMod.createMemoryStore({
+    userDataDir: getUserDataDir(),
+    log,
+  });
+  try {
+    memoryStore.seedPersonaMd(path.join(appRoot, "assets", "persona-default.md"));
+  } catch (err) {
+    log(`[minicpm] persona seed threw: ${err && err.message}`);
+  }
+  let memoryEnabled = (() => {
+    const raw = readMinicpmPrefsRaw();
+    return typeof raw.memory_enabled === "boolean" ? raw.memory_enabled : true;
+  })();
+  function setMemoryEnabled(value) {
+    const next = !!value;
+    if (memoryEnabled !== next) {
+      memoryEnabled = next;
+      mergeMinicpmPrefs({ memory_enabled: memoryEnabled });
+    }
+    return memoryEnabled;
+  }
+  // History is keyed by the active adapter's manifest id ("base" when no
+  // LoRA is loaded) so each persona keeps its own voice-consistent thread.
+  function currentPersonaKey() {
+    return memoryStoreMod.personaKeyFrom(getActiveAdapterId() || "base");
+  }
+
+  // ── Memory extraction + consolidation (evolving persona, layer A) ────────
+  // After a chat goes quiet (bubble hidden, ≥60s since the last exchange)
+  // one cheap base-model call distills durable facts into memory.md.
+  // A separately-gated (24h AND 5 exchanges) consolidation pass merges
+  // them and may rewrite persona.md's learned section. Everything the
+  // model returns is regex-validated; garbage is dropped, never stored.
+  const memExtract = require("./minicpm-memory-extract");
+  let exchangesSinceExtract = 0;
+  let lastExchangeAt = 0;
+  let extractTimer = null;
+  let extracting = false;
+
+  function noteExchangeForMemory() {
+    exchangesSinceExtract += 1;
+    lastExchangeAt = Date.now();
+    const raw = readMinicpmPrefsRaw();
+    mergeMinicpmPrefs({
+      memory_exchanges_since_consolidate: (Number(raw.memory_exchanges_since_consolidate) || 0) + 1,
+      corpus_turns_since_train: (Number(raw.corpus_turns_since_train) || 0) + 1,
+    });
+    scheduleExtractionCheck();
+  }
+
+  function scheduleExtractionCheck() {
+    if (extractTimer) clearTimeout(extractTimer);
+    extractTimer = setTimeout(() => {
+      extractTimer = null;
+      void maybeExtractMemory();
+    }, 65_000);
+    if (extractTimer.unref) extractTimer.unref();
+  }
+
+  async function maybeExtractMemory() {
+    if (!memoryEnabled || extracting) return;
+    if (exchangesSinceExtract < 1) return;
+    if (bubbleShown || Date.now() - lastExchangeAt < 60_000) {
+      scheduleExtractionCheck();
+      return;
+    }
+    extracting = true;
+    exchangesSinceExtract = 0;
+    try {
+      const turns = memoryStore.getHistory(currentPersonaKey()).slice(-6);
+      if (turns.length) {
+        const prompt = memExtract.buildExtractionPrompt(turns);
+        const r = await httpJson("POST", `${sidecar.baseUrl()}/api/chat`, {
+          messages: [{ role: "user", content: prompt.user }],
+          system: prompt.system,
+          stream: false,
+          max_new_tokens: 120,
+          thinking: false,
+          temperature: 0.2,
+          top_p: 0.9,
+          repetition_penalty: 1.05,
+          silent: true,
+          disable_adapter: true,
+        }, 30000);
+        const additions = memExtract.validateMemoryLines(r.json && r.json.content);
+        if (additions.length) {
+          memoryStore.writeMemoryMd(memExtract.mergeMemoryLines(memoryStore.readMemoryMd(), additions));
+          log(`[memory] extracted ${additions.length} line(s)`);
+        }
+      }
+    } catch (err) {
+      log(`[memory] extraction failed: ${err && err.message}`);
+    } finally {
+      extracting = false;
+    }
+    void maybeConsolidateMemory();
+  }
+
+  async function maybeConsolidateMemory() {
+    const raw = readMinicpmPrefsRaw();
+    if (!memExtract.shouldConsolidate({
+      lastAt: raw.memory_last_consolidated,
+      exchangesSince: raw.memory_exchanges_since_consolidate,
+      now: Date.now(),
+    })) return;
+    const memoryMd = memoryStore.readMemoryMd();
+    if (!memoryMd.trim()) return;
+    try {
+      const learned = memExtract.splitPersona(memoryStore.readPersonaMd()).learned;
+      const prompt = memExtract.buildConsolidationPrompt(memoryMd, learned);
+      const r = await httpJson("POST", `${sidecar.baseUrl()}/api/chat`, {
+        messages: [{ role: "user", content: prompt.user }],
+        system: prompt.system,
+        stream: false,
+        max_new_tokens: 400,
+        thinking: false,
+        temperature: 0.2,
+        top_p: 0.9,
+        repetition_penalty: 1.05,
+        silent: true,
+        disable_adapter: true,
+      }, 60000);
+      const result = memExtract.parseConsolidation(r.json && r.json.content);
+      if (result.memory) {
+        memoryStore.writeMemoryMd(result.memory);
+        log(`[memory] consolidated to ${result.memory.trim().split("\n").length} line(s)`);
+      }
+      if (result.personaLearned) {
+        memoryStore.writePersonaMd(memExtract.applyLearned(memoryStore.readPersonaMd(), result.personaLearned));
+        log(`[memory] persona learned section updated (${result.personaLearned.length} line(s))`);
+      }
+      // Mark the attempt even when validation rejected the output —
+      // retrying a misbehaving 1B every hour would just burn cycles.
+      mergeMinicpmPrefs({
+        memory_last_consolidated: Date.now(),
+        memory_exchanges_since_consolidate: 0,
+      });
+    } catch (err) {
+      log(`[memory] consolidation failed: ${err && err.message}`);
+    }
+  }
+
+  // ── Reminders & timers ───────────────────────────────────────────────────
+  // Escalation ladder on fire: pet notification state → proactive bubble
+  // → native OS notification (the strongest surface is justified because
+  // a reminder is explicitly user-requested; `reminder_os_notification`
+  // in minicpm-prefs is the one-click off switch).
+  const remindersMod = require("./reminders");
+  const reminders = remindersMod.createReminders({
+    userDataDir: getUserDataDir(),
+    log,
+    onFire: (r, { missed } = {}) => {
+      const body = r.text || tr("chatReminderDefaultText");
+      const line = (missed ? tr("chatReminderMissedPrefix") : "") + body;
+      try { if (ctx && typeof ctx.setState === "function") ctx.setState("notification"); } catch {}
+      showProactiveBubble(line, "reminder");
+      const raw = readMinicpmPrefsRaw();
+      const osNotify = typeof raw.reminder_os_notification === "boolean"
+        ? raw.reminder_os_notification
+        : true;
+      if (osNotify && Notification && Notification.isSupported && Notification.isSupported()) {
+        try { new Notification({ title: "⏰ " + body, body: "" }).show(); } catch {}
+      }
+    },
+  });
+  // ── Daily coding stats (recap + wellness nudge) ─────────────────────────
+  const dailyStatsMod = require("./daily-stats");
+  const dailyStats = dailyStatsMod.createDailyStats({ userDataDir: getUserDataDir(), log });
+  // Proactive surfaces default OFF (conservative default); the on-demand
+  // "recap" chat command always works regardless.
+  let recapEnabled = (() => {
+    const raw = readMinicpmPrefsRaw();
+    return typeof raw.recap_enabled === "boolean" ? raw.recap_enabled : false;
+  })();
+  function setRecapEnabled(value) {
+    const next = !!value;
+    if (recapEnabled !== next) {
+      recapEnabled = next;
+      mergeMinicpmPrefs({ recap_enabled: recapEnabled });
+    }
+    return recapEnabled;
+  }
+  function petIsIdle() {
+    try {
+      const s = ctx && typeof ctx.getCurrentState === "function" ? ctx.getCurrentState() : null;
+      return s === "idle" || s === "sleeping" || s === "dozing" || s === "roam" || s === "mini-idle";
+    } catch { return false; }
+  }
+  function buildRecapText(agg) {
+    return tr("chatRecapLine", {
+      sessions: agg.sessions,
+      agents: Object.keys(agg.agents).length,
+      done: agg.completions,
+      failed: agg.failures,
+      span: dailyStatsMod.formatSpan(agg.activeSpanMs),
+    });
+  }
+  // 30-min heartbeat: end-of-day recap (once, evenings, substantial day)
+  // or a decaying "you've been at it a while" nudge. Both idle-gated so
+  // they never interrupt an active coding session.
+  const recapTimer = setInterval(() => {
+    try {
+      if (!recapEnabled) return;
+      if (!petIsIdle()) return;
+      const agg = dailyStats.aggregateToday();
+      const nowTs = Date.now();
+      if (dailyStatsMod.recapDecision({
+        sessions: agg.sessions, lastRecapDay: agg.lastRecapDay, now: nowTs, isIdle: true,
+      })) {
+        dailyStats.markRecapped();
+        showProactiveBubble(buildRecapText(agg), "recap");
+        return;
+      }
+      if (dailyStatsMod.nudgeDecision({
+        activeSpanMs: agg.activeSpanMs, lastNudgeAt: agg.lastNudgeAt,
+        nudgeCount: agg.nudgeCount, now: nowTs, isIdle: true,
+      })) {
+        dailyStats.markNudged();
+        showProactiveBubble(
+          tr("chatNudgeLine", { span: dailyStatsMod.formatSpan(agg.activeSpanMs) }),
+          "recap",
+        );
+      }
+    } catch (err) {
+      log(`[daily-stats] heartbeat failed: ${err && err.message}`);
+    }
+  }, 30 * 60 * 1000);
+  if (recapTimer.unref) recapTimer.unref();
+
+  // ── Auto-evolving persona LoRA (layer B, double opt-in) ─────────────────
+  const personaTrainerMod = require("./persona-trainer");
+  const personaTrainer = personaTrainerMod.createPersonaTrainer({
+    repoRoot: path.resolve(appRoot, ".."),
+    adapterDir,
+    corpusPath: memoryStore.corpusPath,
+    log,
+    getPrefs: () => readMinicpmPrefsRaw(),
+    mergePrefs: (partial) => mergeMinicpmPrefs(partial),
+    isIdle: () => petIsIdle(),
+    getActivePersonaKey: () => currentPersonaKey(),
+    getRestoreAdapterPath: () => {
+      try { return resolveActiveAdapterPath() || ""; } catch { return ""; }
+    },
+    authToken: () => sidecar.authToken,
+    gatewayUrl: () => sidecar.baseUrl(),
+    loadAdapter: (p) => httpJson("POST", `${sidecar.baseUrl()}/api/load-adapter`, { path: p }, 90000),
+    upsertManifest: (entry) => upsertAdapterEntry(entry),
+    setActiveAdapterId: (id) => setActiveAdapterId(id),
+    notify: (text) => showProactiveBubble(text),
+  });
+
+  // Boot after the app has settled so a missed reminder firing at launch
+  // doesn't race pet-window creation.
+  setTimeout(() => {
+    try { reminders.boot(); } catch (err) { log(`[reminders] boot failed: ${err && err.message}`); }
+    try { dailyStats.rotateIfStale(); } catch (err) { log(`[daily-stats] rotate failed: ${err && err.message}`); }
+  }, 5000);
+  // macOS timers don't tick through sleep — recompute delays on wake.
+  try {
+    powerMonitor.on("resume", () => reminders.rescheduleAll());
+    powerMonitor.on("unlock-screen", () => reminders.rescheduleAll());
+  } catch {}
+
   // ── Narration (model reacts to coding-agent events) ──────────────────────
   // Persisted under `narration_enabled` in minicpm-prefs.json so the user's
   // choice survives restart. Default true keeps the previous dev behaviour
@@ -1826,6 +2094,8 @@ module.exports = function initMinicpmChat(ctx) {
 
   function shutdown() {
     sidecar.stop();
+    try { reminders.shutdown(); } catch {}
+    try { personaTrainer.shutdown(); } catch {}
     if (bubble && !bubble.isDestroyed()) bubble.destroy();
     bubble = null;
   }
@@ -1855,6 +2125,12 @@ module.exports = function initMinicpmChat(ctx) {
   const eventBuffers = new Map();  // sessionId → { data, score, timer }
 
   function onStateEvent(data) {
+    // Stats logging sees every event regardless of the narration toggle
+    // (the recap surfaces have their own opt-in).
+    try { dailyStats.record(data); } catch {}
+    // A coding-agent event means the machine is busy — a live training
+    // run must never compete with real work for the GPU.
+    try { personaTrainer.killIfBusyStateStarted(); } catch {}
     if (!narrationEnabled) return;
     if (bubbleEditing) return;  // Don't intrude while the user is positioning the bubble.
     if (!data || typeof data !== "object") return;
@@ -2032,23 +2308,7 @@ module.exports = function initMinicpmChat(ctx) {
         return;
       }
       log(`[narrator] reply: ${text}`);
-      ensureBubble();
-      reposition();
-      bubble.webContents.send("minicpm:narrate", { text, kind: data.event, agent: data.agent_id });
-      bubble.showInactive();
-      bubbleShown = true;
-      // Drive the dwell + hide from the main process so it doesn't rely on
-      // the renderer's setTimeout (Chromium can throttle timers in hidden
-      // panel windows on macOS, which leaves the bubble pinned).
-      const dwellMs = Math.max(4000, Math.min(9000, 2400 + text.length * 130));
-      setTimeout(() => {
-        if (!bubble || bubble.isDestroyed()) return;
-        try { bubble.hide(); } catch {}
-        bubbleShown = false;
-        log(`[narrator] hidden after dwell=${dwellMs}ms`);
-        // Replay any queued event that arrived while we were narrating.
-        flushQueuedEventIfStale();
-      }, dwellMs + 220);
+      showProactiveBubble(text, data.event);
     } catch (err) {
       log(`[narrator] failed: ${err && err.message || err}`);
     } finally {
@@ -2061,6 +2321,32 @@ module.exports = function initMinicpmChat(ctx) {
       if (q) {
         setTimeout(() => onStateEvent(q.data), 1500);
       }
+    }
+  }
+
+  // Shared tail for every proactive one-liner (narration, reminders,
+  // recap): show the bubble without stealing focus, then drive the dwell
+  // + hide from the main process (Chromium throttles timers in hidden
+  // panel windows on macOS, which would leave the bubble pinned).
+  function showProactiveBubble(text, kind) {
+    if (!text) return;
+    try {
+      ensureBubble();
+      reposition();
+      bubble.webContents.send("minicpm:narrate", { text, kind });
+      bubble.showInactive();
+      bubbleShown = true;
+      const dwellMs = Math.max(4000, Math.min(9000, 2400 + text.length * 130));
+      setTimeout(() => {
+        if (!bubble || bubble.isDestroyed()) return;
+        try { bubble.hide(); } catch {}
+        bubbleShown = false;
+        log(`[proactive] hidden after dwell=${dwellMs}ms`);
+        // Replay any queued narration event that arrived meanwhile.
+        flushQueuedEventIfStale();
+      }, dwellMs + 220);
+    } catch (err) {
+      log(`[proactive] bubble failed: ${err && err.message}`);
     }
   }
 
@@ -2228,11 +2514,63 @@ module.exports = function initMinicpmChat(ctx) {
       checked: narrationEnabled,
       click: (it) => { setNarrationEnabled(!!it.checked); },
     });
+    items.push({
+      label: "记忆 (跨会话记住对话和你)",
+      type: "checkbox",
+      checked: memoryEnabled,
+      click: (it) => { setMemoryEnabled(!!it.checked); },
+    });
+    items.push({
+      label: "每日回顾 + 久坐提醒 (空闲时)",
+      type: "checkbox",
+      checked: recapEnabled,
+      click: (it) => { setRecapEnabled(!!it.checked); },
+    });
     items.push({ type: "separator" });
     items.push({
       label: "清空对话历史",
-      click: () => { if (bubble && !bubble.isDestroyed()) bubble.webContents.send("minicpm:cmd-reset"); },
+      click: () => {
+        memoryStore.clearHistory(currentPersonaKey());
+        if (bubble && !bubble.isDestroyed()) bubble.webContents.send("minicpm:cmd-reset");
+      },
     });
+    items.push({
+      label: "重置人格档案 (persona.md)",
+      click: () => {
+        memoryStore.resetPersonaMd(path.join(appRoot, "assets", "persona-default.md"));
+      },
+    });
+    {
+      const prefs = readMinicpmPrefsRaw();
+      const installed = personaTrainer.isInstalled();
+      items.push({
+        label: "人格进化 (自动 LoRA)",
+        submenu: [
+          {
+            label: installed ? "训练器已安装 ✓" : "安装人格训练器 (~2GB)",
+            enabled: !installed,
+            click: () => { void personaTrainer.install(); },
+          },
+          {
+            label: "自动进化 (空闲时训练)",
+            type: "checkbox",
+            checked: prefs.trainer_enabled === true,
+            enabled: installed,
+            click: (it) => { mergeMinicpmPrefs({ trainer_enabled: !!it.checked }); },
+          },
+          {
+            label: personaTrainer.isRunning() ? "训练中…" : "立即训练一次",
+            enabled: installed && !personaTrainer.isRunning(),
+            click: () => { personaTrainer.startRun({ manual: true }); },
+          },
+          {
+            label: `回退人格 (当前第 ${personaTrainer.currentGeneration()} 代)`,
+            enabled: personaTrainer.currentGeneration() >= 2,
+            click: () => { void personaTrainer.revertGeneration(); },
+          },
+        ],
+      });
+    }
     items.push({
       label: "关闭气泡",
       click: () => dismiss(),
@@ -2283,6 +2621,8 @@ module.exports = function initMinicpmChat(ctx) {
       // Bubble closed → if a coding-agent event was queued during chat,
       // replay it now (subject to the 60s freshness window).
       setTimeout(() => flushQueuedEventIfStale(), 600);
+      // Chat may have just ended — check for extractable memory soon.
+      if (exchangesSinceExtract > 0) scheduleExtractionCheck();
       return { ok: true };
     },
     "minicpm:update-status": async () => {
@@ -2315,6 +2655,53 @@ module.exports = function initMinicpmChat(ctx) {
         } catch (err) { log(`[minicpm-chat] focus failed: ${err.message}`); }
       }
       return { ok: true };
+    },
+    // ── Persistent memory ────────────────────────────────────────────────
+    // The renderer's `history` array stays the runtime source of truth;
+    // these handlers just persist/restore it per persona and log the
+    // training corpus. Payloads are sanitized at this trust boundary.
+    "minicpm:history-get": () => ({
+      ok: true,
+      history: memoryStore.getHistory(currentPersonaKey()),
+    }),
+    "minicpm:history-sync": (_evt, payload) => {
+      const history = payload && payload.history;
+      return { ok: memoryStore.setHistory(currentPersonaKey(), history) };
+    },
+    "minicpm:history-clear": () => ({
+      ok: memoryStore.clearHistory(currentPersonaKey()),
+    }),
+    "minicpm:corpus-append": (_evt, payload) => {
+      if (!memoryEnabled) return { ok: false, disabled: true };
+      const ok = memoryStore.appendCorpus({
+        persona: currentPersonaKey(),
+        user: payload && payload.user,
+        assistant: payload && payload.assistant,
+      });
+      if (ok) noteExchangeForMemory();
+      return { ok };
+    },
+    "minicpm:get-system-context": () => ({
+      ok: true,
+      system: memoryEnabled ? memoryStore.systemContext() : "",
+    }),
+    // ── Reminders ────────────────────────────────────────────────────────
+    // The renderer sends the named regex groups (or the LLM-parsed
+    // equivalent); parsing + bounds checks happen here in main.
+    "minicpm:reminder-set": (_evt, payload) => {
+      const parsed = remindersMod.parseReminder(payload && payload.groups, Date.now());
+      if (!parsed) return { ok: false, parseFail: true };
+      const r = reminders.add(parsed);
+      if (!r) return { ok: false, parseFail: true };
+      return { ok: true, reminder: r };
+    },
+    "minicpm:reminder-list": () => ({ ok: true, items: reminders.list() }),
+    "minicpm:reminder-clear": () => ({ ok: true, count: reminders.clearAll() }),
+    // On-demand daily recap (deterministic template, no LLM call).
+    "minicpm:get-recap": () => {
+      const agg = dailyStats.aggregateToday();
+      if (!agg.sessions) return { ok: true, text: tr("chatRecapEmpty") };
+      return { ok: true, text: buildRecapText(agg) };
     },
     "minicpm:show-window": () => {
       bubbleShown = true;

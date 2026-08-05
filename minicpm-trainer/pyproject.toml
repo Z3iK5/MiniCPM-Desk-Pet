@@ -1,0 +1,23 @@
+[project]
+name = "minicpm-trainer"
+version = "0.1.0"
+description = "Opt-in on-device LoRA trainer for the MiniCPM Desk Pet evolving persona. NOT bundled with the app; installed on demand via `uv sync` (~2 GB with torch)."
+requires-python = ">=3.10"
+# The sidecar gateway stays torch-free by design — every ML dependency
+# lives here, in a separate venv the user explicitly opts into.
+dependencies = [
+    "torch>=2.4",
+    # MiniCPM5 loads with trust_remote_code; transformers drift is the #1
+    # breakage risk. After the first successful train, pin the exact
+    # version that worked (== instead of >=).
+    "transformers>=4.53,<5",
+    "peft>=0.15,<1",
+    "sentencepiece>=0.2",
+    "accelerate>=1.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

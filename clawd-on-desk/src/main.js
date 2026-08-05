@@ -1694,6 +1694,10 @@ _minicpmChat = require("./minicpm-chat")({
   },
   getNearestWorkArea,
   getLang: () => lang,
+  // Reminders/recap trigger pet reactions (priority-7 oneshot).
+  setState,
+  // Recap/nudge are idle-gated: never interrupt an active session.
+  getCurrentState: () => _state.getCurrentState(),
 });
 
 function openMinicpmChat() {

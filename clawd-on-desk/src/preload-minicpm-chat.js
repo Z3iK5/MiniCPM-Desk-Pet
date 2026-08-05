@@ -28,6 +28,23 @@ contextBridge.exposeInMainWorld("minicpm", {
   // pipeline. Pass `null` to unload.
   loadAdapter: (pathOrNull) => ipcRenderer.invoke("minicpm-settings:load-adapter", { path: pathOrNull }),
 
+  // Persistent memory: per-persona history + training corpus + injected
+  // system context. Main process owns the files and the persona key.
+  getHistory: () => ipcRenderer.invoke("minicpm:history-get"),
+  syncHistory: (history) => ipcRenderer.invoke("minicpm:history-sync", { history }),
+  clearHistory: () => ipcRenderer.invoke("minicpm:history-clear"),
+  appendCorpus: (exchange) => ipcRenderer.invoke("minicpm:corpus-append", exchange || {}),
+  getSystemContext: () => ipcRenderer.invoke("minicpm:get-system-context"),
+
+  // Reminders: renderer parses nothing — it forwards regex groups (or
+  // the LLM-extracted equivalent) and main does parsing + scheduling.
+  reminderSet: (groups) => ipcRenderer.invoke("minicpm:reminder-set", { groups }),
+  reminderList: () => ipcRenderer.invoke("minicpm:reminder-list"),
+  reminderClear: () => ipcRenderer.invoke("minicpm:reminder-clear"),
+
+  // Daily coding recap (deterministic template from the day's stats).
+  getRecap: () => ipcRenderer.invoke("minicpm:get-recap"),
+
   // i18n: initial fetch + live updates
   getI18n: () => ipcRenderer.invoke("minicpm:get-i18n"),
   onLangChange: (cb) => {

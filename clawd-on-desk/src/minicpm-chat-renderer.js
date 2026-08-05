@@ -78,6 +78,7 @@ let phase = "hidden";        // hidden | starting | ask | thinking | speak | err
 let booted = false;
 let sidecarUrl = null;
 let history = [];            // multi-turn conversation; persists across opens
+let historyLoaded = false;   // guards the one-time disk restore on boot
 let abortCtrl = null;
 let fadeTimer = null;
 let inputEl = null;          // <textarea> while in ask state
@@ -142,6 +143,23 @@ function setSide(side) {
   bubble.setAttribute("data-side", side || "right");
 }
 
+// ── persistent history (main process owns the files) ──
+// The in-memory `history` array stays the runtime source of truth; these
+// helpers restore it on boot / persona switch and mirror mutations back.
+// All guarded so the renderer still works without the preload bridge.
+async function loadPersistedHistory() {
+  if (!window.minicpm || typeof window.minicpm.getHistory !== "function") return;
+  try {
+    const r = await window.minicpm.getHistory();
+    if (r && r.ok && Array.isArray(r.history)) history = r.history;
+  } catch (err) { console.warn("history restore failed:", err); }
+}
+
+function persistHistory() {
+  if (!window.minicpm || typeof window.minicpm.syncHistory !== "function") return;
+  try { void window.minicpm.syncHistory(history); } catch {}
+}
+
 // ── bootstrap (Python sidecar) ──
 async function ensureBooted() {
   if (booted) return true;
@@ -154,6 +172,10 @@ async function ensureBooted() {
   sidecarUrl = r.url || SIDECAR_URL;
   sidecarToken = r.token || null;
   booted = true;
+  if (!historyLoaded) {
+    historyLoaded = true;
+    await loadPersistedHistory();
+  }
   return true;
 }
 
@@ -537,6 +559,16 @@ const TRAILING_PARTICLES = /(吧|啊|呢|了|嘛|哦|哈|喵|よ|ね|ぞ|だ|で
 
 function matchByRegex(text) {
   // Patterns can be missing if the dictionary load failed — guard each.
+  // Reminder list/clear go before `remind` so "cancel my reminders"
+  // can't be eaten by the set-reminder patterns.
+  if (RGX.remclear && RGX.remclear.test(text)) return { intent: "reminders_clear" };
+  if (RGX.remlist && RGX.remlist.test(text)) return { intent: "reminders_list" };
+  for (const key of ["remind", "remind2", "remindAt"]) {
+    if (!RGX[key]) continue;
+    const m = text.match(RGX[key]);
+    if (m && m.groups) return { intent: "remind", groups: { ...m.groups } };
+  }
+  if (RGX.recap && RGX.recap.test(text)) return { intent: "recap" };
   if (RGX.status && RGX.status.test(text)) return { intent: "status" };
   if (RGX.uapply && RGX.uapply.test(text)) return { intent: "update_apply" };
   if (RGX.ucheck && RGX.ucheck.test(text)) return { intent: "update_check" };
@@ -594,6 +626,7 @@ async function classifyIntentWithLLM(text) {
   // Search anywhere in the reply for one of the known labels — handles
   // any leading garbage the model leaks through.
   if (/\bNONE\b/i.test(reply))             return null;
+  if (/\bREMIND\b/i.test(reply))           return { intent: "remind_llm" };
   if (/\bLIST_ADAPTER\b/i.test(reply))     return { intent: "list" };
   if (/\bDISABLE_ADAPTER\b/i.test(reply))  return { intent: "off" };
   if (/\bUPDATE_CHECK\b/i.test(reply))     return { intent: "update_check" };
@@ -609,14 +642,106 @@ async function classifyIntentWithLLM(text) {
 
 async function dispatch(intent, fullMsg, progress) {
   switch (intent.intent) {
-    case "status":       return runStatusQuery();
-    case "list":         return runAdapterList();
-    case "off":          return runAdapterOff(progress);
-    case "switch":       return runAdapterSwitchByKeyword(intent.keyword, fullMsg, progress);
-    case "update_check": return runUpdateCheck();
-    case "update_apply": return runUpdateApply(progress);
-    default:             return null;
+    case "status":          return runStatusQuery();
+    case "list":            return runAdapterList();
+    case "off":             return runAdapterOff(progress);
+    case "switch":          return runAdapterSwitchByKeyword(intent.keyword, fullMsg, progress);
+    case "update_check":    return runUpdateCheck();
+    case "update_apply":    return runUpdateApply(progress);
+    case "recap":           return runRecap();
+    case "remind":          return runReminderSet(intent.groups);
+    case "remind_llm":      return runReminderSetViaLLM(fullMsg);
+    case "reminders_list":  return runReminderList();
+    case "reminders_clear": return runReminderClear();
+    default:                return null;
   }
+}
+
+async function runRecap() {
+  if (!window.minicpm || typeof window.minicpm.getRecap !== "function") return null;
+  const r = await window.minicpm.getRecap();
+  if (!r || !r.ok || !r.text) return null;
+  return { ok: true, text: r.text };
+}
+
+// ── Reminders ──────────────────────────────────────────────────────────
+function formatReminderWhen(dueAt) {
+  const deltaMin = Math.round((dueAt - Date.now()) / 60000);
+  if (deltaMin < 90) return t("chatReminderWhenIn", { mins: Math.max(1, deltaMin) });
+  const d = new Date(dueAt);
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return t("chatReminderWhenAt", { time: `${hh}:${mm}` });
+}
+
+async function runReminderSet(groups) {
+  if (!window.minicpm || typeof window.minicpm.reminderSet !== "function") return null;
+  const r = await window.minicpm.reminderSet(groups);
+  if (!r || !r.ok) return { ok: false, text: t("chatReminderParseFail") };
+  return {
+    ok: true,
+    text: t("chatReminderSet", {
+      when: formatReminderWhen(r.reminder.dueAt),
+      text: r.reminder.text || t("chatReminderDefaultText"),
+    }),
+  };
+}
+
+// Fuzzy phrasings the regexes missed: the classifier said REMIND, now one
+// constrained call extracts `MIN=<int> TEXT=<short>` (or FAIL). Anything
+// unparseable collapses to the polite apology — never a silent no-op.
+async function runReminderSetViaLLM(fullMsg) {
+  const parsePrompt = minicpmI18n ? minicpmI18n.getReminderParsePrompt(currentLang) : "";
+  if (!parsePrompt) return { ok: false, text: t("chatReminderParseFail") };
+  try {
+    const resp = await fetch(sidecarUrl + "/api/chat", {
+      method: "POST",
+      headers: chatHeaders(),
+      body: JSON.stringify({
+        messages: [{ role: "user", content: fullMsg }],
+        system: parsePrompt,
+        stream: false,
+        max_new_tokens: 32,
+        thinking: false,
+        temperature: 0,
+        top_p: 1,
+        repetition_penalty: 1.0,
+        silent: true,
+        disable_adapter: true,
+      }),
+    });
+    if (!resp.ok) return { ok: false, text: t("chatReminderParseFail") };
+    const d = await resp.json();
+    const reply = (d.content || "").trim();
+    const minMatch = reply.match(/MIN\s*=\s*(\d{1,4})/i);
+    if (!minMatch) return { ok: false, text: t("chatReminderParseFail") };
+    const textMatch = reply.match(/TEXT\s*=\s*(.*)$/im);
+    return runReminderSet({
+      amt: minMatch[1],
+      unit: "m",
+      text: textMatch ? textMatch[1].trim() : "",
+    });
+  } catch {
+    return { ok: false, text: t("chatReminderParseFail") };
+  }
+}
+
+async function runReminderList() {
+  if (!window.minicpm || typeof window.minicpm.reminderList !== "function") return null;
+  const r = await window.minicpm.reminderList();
+  const items = (r && r.items) || [];
+  if (!items.length) return { ok: true, text: t("chatReminderListEmpty") };
+  const lines = items.map((it) => t("chatReminderListItem", {
+    when: formatReminderWhen(it.dueAt),
+    text: it.text || t("chatReminderDefaultText"),
+  }));
+  return { ok: true, text: t("chatReminderListIntro") + "\n" + lines.join("\n") };
+}
+
+async function runReminderClear() {
+  if (!window.minicpm || typeof window.minicpm.reminderClear !== "function") return null;
+  const r = await window.minicpm.reminderClear();
+  return { ok: true, text: t("chatReminderCleared", { count: (r && r.count) || 0 }) };
 }
 
 async function runStatusQuery() {
@@ -658,6 +783,7 @@ async function runUpdateApply(progress) {
     ok: true,
     text: t("chatUpdateApplyDone"),
     resetHistory: true,
+    clearSaved: true,  // same persona key — wipe, don't restore
   };
 }
 
@@ -825,13 +951,23 @@ async function submit(text) {
     });
     if (cmd) {
       if (cmd.resetHistory) {
-        // Adapter / model swap: the chat "voice" just changed, so we wipe
-        // the entire prior history AND we don't even keep this admin turn
-        // — meta-config chatter shouldn't anchor the new model.
+        // The chat "voice" just changed. Drop the in-memory thread
+        // (meta-config chatter shouldn't anchor the new model). Persona
+        // swaps restore the NEW persona's saved thread (main persisted
+        // the new adapter id before we get here); a model update keeps
+        // the same persona key, so its saved thread is wiped instead.
         history = [];
+        if (cmd.clearSaved) {
+          if (window.minicpm && typeof window.minicpm.clearHistory === "function") {
+            try { void window.minicpm.clearHistory(); } catch {}
+          }
+        } else {
+          void loadPersistedHistory();
+        }
       } else {
         history.push({ role: "user", content: text });
         history.push({ role: "assistant", content: cmd.text });
+        persistHistory();
       }
       await showCommandReply(cmd);
       return;
@@ -884,13 +1020,28 @@ async function submit(text) {
   // <think> block doesn't consume the whole generation budget.
   const maxNewTokens = chatParams.max_new_tokens || 768;
 
+  // Persona profile + memory index from main. Empty string when the user
+  // turned memory off (or the files don't exist yet) → no system prompt at
+  // all, exactly the pre-memory behavior.
+  let systemContext = "";
+  if (window.minicpm && typeof window.minicpm.getSystemContext === "function") {
+    try {
+      const sc = await window.minicpm.getSystemContext();
+      if (sc && sc.ok && typeof sc.system === "string") systemContext = sc.system;
+    } catch {}
+  }
+
   // Bound the prompt before it reaches the sidecar: a sliding window + token
   // estimate keeps the oldest turns from silently overflowing llama-server's
   // KV window (default 4096). `messagesToSend` is what we transmit; we also
   // prune `history` itself to the turn cap so memory stays bounded.
   let messagesToSend = history;
   if (chatContext && typeof chatContext.trimHistoryForContext === "function") {
-    messagesToSend = chatContext.trimHistoryForContext(history, { maxNewTokens });
+    // The injected system context spends prompt budget too — reserve it.
+    const reservedTokens = systemContext
+      ? chatContext.estimateTokens(systemContext)
+      : 0;
+    messagesToSend = chatContext.trimHistoryForContext(history, { maxNewTokens, reservedTokens });
     const cap = chatContext.MAX_HISTORY_TURNS;
     if (Number.isFinite(cap) && history.length > cap) {
       history = history.slice(-cap);
@@ -903,6 +1054,7 @@ async function submit(text) {
       headers: chatHeaders(),
       body: JSON.stringify({
         messages: messagesToSend,
+        ...(systemContext ? { system: systemContext } : {}),
         stream: true,
         max_new_tokens: maxNewTokens,
         temperature: (typeof chatParams.temperature === "number") ? chatParams.temperature : 0.6,
@@ -966,6 +1118,12 @@ async function submit(text) {
 
     if (typer) await typer.drain();
     history.push({ role: "assistant", content: replyAcc });
+    persistHistory();
+    // Corpus log for the evolving persona — only real model exchanges,
+    // never command/admin turns. Main drops it when memory is off.
+    if (window.minicpm && typeof window.minicpm.appendCorpus === "function") {
+      try { void window.minicpm.appendCorpus({ user: text, assistant: replyAcc }); } catch {}
+    }
     if (speakEl) {
       speakEl.classList.remove("streaming");
       // Swap the plain typewriter text for a markdown-rendered version
@@ -1087,6 +1245,11 @@ async function cmdDismiss() {
 async function cmdReset() {
   history = [];
   thinkingOverride = null;
+  // A reset is an explicit "forget this conversation" — clear the
+  // persisted copy too so it doesn't come back on next launch.
+  if (window.minicpm && typeof window.minicpm.clearHistory === "function") {
+    try { void window.minicpm.clearHistory(); } catch {}
+  }
   if (phase === "ask" && inputEl) inputEl.value = "";
 }
 
@@ -1155,7 +1318,12 @@ if (window.minicpm) {
   // history wipe so the new persona starts clean.
   if (window.minicpm.onCmdReply) window.minicpm.onCmdReply(async (cmd) => {
     if (!cmd || !cmd.text) return;
-    if (cmd.resetHistory) history = [];
+    if (cmd.resetHistory) {
+      // Persona swap pushed from Settings: main already persisted the new
+      // active adapter, so this restores the NEW persona's saved thread.
+      history = [];
+      void loadPersistedHistory();
+    }
     await showCommandReply(cmd);
   });
   // Drag-to-position: turn the whole window into a draggable handle
@@ -1208,9 +1376,10 @@ async function showNarration({ text, kind }) {
   phase = "narration";
   const escaped = escapeHtml(text);
   const accent = kind === "StopFailure" ? "#ff6b6b" : "var(--accent)";
+  const icon = kind === "reminder" ? "⏰" : kind === "recap" ? "📊" : "🐾";
   content.innerHTML = `
     <div style="display:flex; gap:6px; align-items:flex-start;">
-      <span style="font-size:13px; line-height:1; color:${accent}; padding-top:1px;">🐾</span>
+      <span style="font-size:13px; line-height:1; color:${accent}; padding-top:1px;">${icon}</span>
       <span style="font-size:13px; color:var(--text); white-space:pre-wrap; word-wrap:break-word;">${escaped}</span>
     </div>`;
   await measureAndShow({ animate: true, width: naturalDisplayWidth(text, { min: 220, padding: 56 }) });

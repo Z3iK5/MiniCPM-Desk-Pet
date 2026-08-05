@@ -51,6 +51,12 @@
     return pickDict(CLASSIFIER_PROMPTS, lang).prompt || CLASSIFIER_PROMPTS.en.prompt;
   }
 
+  // Second-stage constrained prompt used after the classifier emits
+  // REMIND: extract delay + text as `MIN=<int> TEXT=<short>`.
+  function getReminderParsePrompt(lang) {
+    return pickDict(CLASSIFIER_PROMPTS, lang).remindParse || CLASSIFIER_PROMPTS.en.remindParse || "";
+  }
+
   function getNarration(lang) {
     return pickDict(NARRATION, lang);
   }
@@ -119,6 +125,7 @@
     getStrings,
     getCommandPatterns,
     getClassifierPrompt,
+    getReminderParsePrompt,
     getNarration,
     getMinicpmI18nPayload,
     serializePatterns,
@@ -241,6 +248,20 @@
     chatThinkingOff: "Thinking mode: off",
     chatEditModeHint: "Drag me where you want me, then hit Save in Settings.",
     chatEditModeHintShort: "Drag me where you want me",
+    // Reminders
+    chatReminderSet: "⏰ Got it — {when}: {text}",
+    chatReminderWhenIn: "in {mins} min",
+    chatReminderWhenAt: "at {time}",
+    chatReminderDefaultText: "time's up!",
+    chatReminderListIntro: "Upcoming reminders:",
+    chatReminderListEmpty: "No reminders set.",
+    chatReminderListItem: "• {when} — {text}",
+    chatReminderCleared: "Cleared {count} reminder(s).",
+    chatReminderParseFail: "Sorry, I didn't catch the time — try \"remind me in 20 min to stretch\".",
+    chatReminderMissedPrefix: "(missed) ",
+    chatRecapLine: "Today: {sessions} sessions · {agents} agent(s) · {done} done / {failed} failed · ~{span} active",
+    chatRecapEmpty: "No coding sessions today yet.",
+    chatNudgeLine: "You've been at it for ~{span} — good moment to stretch 🐾",
   };
   const EN_PATTERNS = {
     status: /\b(what|which|current|now)\b.{0,30}\b(model|persona|adapter|lora)\b/i,
@@ -250,11 +271,23 @@
     swap: /\b(switch to|change to|put on|use|load)\b\s+([\w\u4e00-\u9fff-]{1,16})/i,
     ucheck: /\b(check|any|is there).{0,12}\bupdates?\b|\b(update|new\s*version)\b\s*(?:available|out|yet)?\??/i,
     uapply: /^(update|upgrade|pull).{0,15}(now|please|it)?\b/i,
-    hints: /\b(adapter|lora|persona|skin|model|update|upgrade|version|switch|load|disable|unload|hf|huggingface|default|vanilla|base)\b/i,
+    // Reminders. All languages normalize to NAMED groups so the shared
+    // parser (src/reminders.js parseReminder) is language-agnostic:
+    //   remind / remind2 → {amt, unit, text}   remindAt → {hh, mm, ampm, text}
+    remind: /\bremind(?:\s+me)?\b.*?\b(?:in|after)\s+(?<amt>\d{1,4})\s*(?<unit>hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b\s*(?:to|that|about)?\s*(?<text>.*)$/i,
+    remind2: /\b(?:in|after)\s+(?<amt>\d{1,4})\s*(?<unit>hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b[,，]?\s*remind(?:\s+me)?\b\s*(?:to|that|about)?\s*(?<text>.*)$/i,
+    remindAt: /\bremind(?:\s+me)?\b.*?\bat\s+(?<hh>\d{1,2})(?::(?<mm>\d{2}))?\s*(?<ampm>am|pm)?\b\s*(?:to|that|about)?\s*(?<text>.*)$/i,
+    recap: /\b(recap|daily summary|today'?s summary|what did i do today)\b/i,
+    remlist: /\b(?:list|show|what(?:'s| is| are)?|any)\b.{0,16}\breminders?\b|^\s*reminders\??\s*$/i,
+    remclear: /\b(?:clear|cancel|delete|remove)\b.{0,16}\b(?:reminders?|timers?)\b/i,
+    hints: /\b(adapter|lora|persona|skin|model|update|upgrade|version|switch|load|disable|unload|hf|huggingface|default|vanilla|base|remind|reminders?|timer)\b/i,
   };
   const EN_CLASSIFIER =
     "You are a command classifier. Map the user's message to one of the labels below and output ONLY the label:\n" +
-    "LIST_ADAPTER / SWITCH_TO=name / DISABLE_ADAPTER / UPDATE_CHECK / UPDATE_APPLY / STATUS / NONE\n\n" +
+    "LIST_ADAPTER / SWITCH_TO=name / DISABLE_ADAPTER / UPDATE_CHECK / UPDATE_APPLY / STATUS / REMIND / NONE\n\n" +
+    "User: remind me in a bit to stretch → REMIND\n" +
+    "User: ping me in half an hour → REMIND\n" +
+    "User: set a timer for the noodles → REMIND\n" +
     "User: list personas → LIST_ADAPTER\n" +
     "User: show me the available LoRAs → LIST_ADAPTER\n" +
     "User: switch to neko → SWITCH_TO=neko\n" +
@@ -396,6 +429,19 @@
     chatThinkingOff: "思考已关闭",
     chatEditModeHint: "把我拖到喜欢的位置 🐾\n然后回到设置点「保存」",
     chatEditModeHintShort: "把我拖到喜欢的位置 🐾",
+    chatReminderSet: "⏰ 好嘞，{when}提醒你：{text}",
+    chatReminderWhenIn: "{mins} 分钟后",
+    chatReminderWhenAt: "{time}",
+    chatReminderDefaultText: "时间到啦！",
+    chatReminderListIntro: "接下来的提醒：",
+    chatReminderListEmpty: "还没有设置提醒。",
+    chatReminderListItem: "• {when} — {text}",
+    chatReminderCleared: "已清空 {count} 条提醒。",
+    chatReminderParseFail: "没听懂时间…试试「20分钟后提醒我伸展一下」。",
+    chatReminderMissedPrefix: "（迟到的提醒）",
+    chatRecapLine: "今天：{sessions} 个会话 · {agents} 个助手 · 完成 {done} / 失败 {failed} · 活跃约 {span}",
+    chatRecapEmpty: "今天还没有编码会话。",
+    chatNudgeLine: "已经连续干了约 {span} 啦——起来伸展一下吧 🐾",
   };
   const ZH_PATTERNS = {
     status: /(你现在|当前|目前|现在).{0,4}(是什么|是啥|用的什么|用啥|什么模型|什么人格|哪个模型|哪个人格|是哪个)/,
@@ -405,11 +451,20 @@
     swap: /(切到|换到|换成|切换到|切换成|换上|穿上|戴上|启用|载入|加载|装上|套上|挂上).{0,2}([\u4e00-\u9fff\w-]{1,16})/i,
     ucheck: /(检查|看看|查|有没|看一下).{0,4}(更新|新版|新版本)|(更新|新版).{0,4}(吗|么|嘛|没|？|\?)/,
     uapply: /^(更新|升级|马上更新|去更新|更新一下|开始更新|马上升级|拉新版)\b/,
-    hints: /(adapter|lora|人格|皮肤|风格|默认|原版|裸|纯净|普通|猫娘|宝宝|更新|升级|新版|hf|hugging|切|换|装|穿|戴|脱|关掉|关闭|启用|禁用|卸|挂上|套上|不要|别|去掉|取消|废|废掉|model|模型|皮)/i,
+    remind: /提醒(?:我|一下)?[^\d]{0,8}(?<amt>\d{1,4})\s*(?<unit>小时|分钟|分|秒)(?:后|之后)?\s*(?<text>.*)$/,
+    remind2: /(?<amt>\d{1,4})\s*(?<unit>小时|分钟|分|秒)(?:后|之后)[,，]?\s*(?:提醒|叫)(?:我|一下)?\s*(?<text>.*)$/,
+    remindAt: /(?:提醒|叫)(?:我|一下)?[^\d]{0,8}(?<hh>\d{1,2})[:：点](?<mm>\d{1,2})?分?\s*(?<text>.*)$/,
+    recap: /(今日|今天).{0,4}(总结|回顾|干了什么|做了什么)|回顾一下今天/,
+    remlist: /(?:查看|列出|看看|看下|有什么|有哪些|显示).{0,6}提醒|提醒列表/,
+    remclear: /(?:清空|取消|删除|删掉|全部取消).{0,6}提醒/,
+    hints: /(adapter|lora|人格|皮肤|风格|默认|原版|裸|纯净|普通|猫娘|宝宝|更新|升级|新版|hf|hugging|切|换|装|穿|戴|脱|关掉|关闭|启用|禁用|卸|挂上|套上|不要|别|去掉|取消|废|废掉|model|模型|皮|提醒|定时|计时|闹钟)/i,
   };
   const ZH_CLASSIFIER =
     "你是命令分类器。把用户的话归到下面一个标签，只输出标签本身：\n" +
-    "LIST_ADAPTER / SWITCH_TO=名字 / DISABLE_ADAPTER / UPDATE_CHECK / UPDATE_APPLY / STATUS / NONE\n\n" +
+    "LIST_ADAPTER / SWITCH_TO=名字 / DISABLE_ADAPTER / UPDATE_CHECK / UPDATE_APPLY / STATUS / REMIND / NONE\n\n" +
+    "用户：过一会儿提醒我伸展 → REMIND\n" +
+    "用户：半小时后叫我 → REMIND\n" +
+    "用户：帮我定个泡面的闹钟 → REMIND\n" +
     "用户：看看有哪些人格 → LIST_ADAPTER\n" +
     "用户：列出 lora → LIST_ADAPTER\n" +
     "用户：切到猫娘 → SWITCH_TO=猫娘\n" +
@@ -550,6 +605,19 @@
     chatThinkingOff: "思考已關閉",
     chatEditModeHint: "把我拖到喜歡的位置 🐾\n然後回到設定點「儲存」",
     chatEditModeHintShort: "把我拖到喜歡的位置 🐾",
+    chatReminderSet: "⏰ 好的，{when}提醒你：{text}",
+    chatReminderWhenIn: "{mins} 分鐘後",
+    chatReminderWhenAt: "{time}",
+    chatReminderDefaultText: "時間到啦！",
+    chatReminderListIntro: "接下來的提醒：",
+    chatReminderListEmpty: "還沒有設定提醒。",
+    chatReminderListItem: "• {when} — {text}",
+    chatReminderCleared: "已清空 {count} 條提醒。",
+    chatReminderParseFail: "沒聽懂時間…試試「20分鐘後提醒我伸展一下」。",
+    chatReminderMissedPrefix: "（遲到的提醒）",
+    chatRecapLine: "今天：{sessions} 個會話 · {agents} 個助手 · 完成 {done} / 失敗 {failed} · 活躍約 {span}",
+    chatRecapEmpty: "今天還沒有編碼會話。",
+    chatNudgeLine: "已經連續做了約 {span} 啦——起來伸展一下吧 🐾",
   };
   const ZH_TW_PATTERNS = {
     status: /(你現在|目前|現在).{0,4}(是什麼|是啥|用的什麼|什麼模型|什麼人格|哪個模型|哪個人格|是哪個)/,
@@ -559,11 +627,20 @@
     swap: /(切到|換到|換成|切換到|切換成|換上|穿上|戴上|啟用|載入|裝上|套上|掛上).{0,2}([\u4e00-\u9fff\w-]{1,16})/i,
     ucheck: /(檢查|看看|查|有沒|看一下).{0,4}(更新|新版|新版本)|(更新|新版).{0,4}(嗎|沒|？|\?)/,
     uapply: /^(更新|升級|馬上更新|去更新|更新一下|開始更新|馬上升級|拉新版)\b/,
-    hints: /(adapter|lora|人格|皮膚|風格|預設|原版|裸|純淨|普通|貓娘|寶寶|更新|升級|新版|hf|hugging|切|換|裝|穿|戴|脫|關掉|關閉|啟用|禁用|卸|掛上|套上|不要|別|去掉|取消|廢|model|模型|皮)/i,
+    remind: /提醒(?:我|一下)?[^\d]{0,8}(?<amt>\d{1,4})\s*(?<unit>小時|分鐘|分|秒)(?:後|之後)?\s*(?<text>.*)$/,
+    remind2: /(?<amt>\d{1,4})\s*(?<unit>小時|分鐘|分|秒)(?:後|之後)[,，]?\s*(?:提醒|叫)(?:我|一下)?\s*(?<text>.*)$/,
+    remindAt: /(?:提醒|叫)(?:我|一下)?[^\d]{0,8}(?<hh>\d{1,2})[:：點](?<mm>\d{1,2})?分?\s*(?<text>.*)$/,
+    recap: /(今日|今天).{0,4}(總結|回顧|幹了什麼|做了什麼)|回顧一下今天/,
+    remlist: /(?:查看|列出|看看|看一下|有什麼|有哪些|顯示).{0,6}提醒|提醒列表/,
+    remclear: /(?:清空|取消|刪除|刪掉|全部取消).{0,6}提醒/,
+    hints: /(adapter|lora|人格|皮膚|風格|預設|原版|裸|純淨|普通|貓娘|寶寶|更新|升級|新版|hf|hugging|切|換|裝|穿|戴|脫|關掉|關閉|啟用|禁用|卸|掛上|套上|不要|別|去掉|取消|廢|model|模型|皮|提醒|定時|計時|鬧鐘)/i,
   };
   const ZH_TW_CLASSIFIER =
     "你是命令分類器。把使用者的話歸到下面一個標籤，只輸出標籤本身：\n" +
-    "LIST_ADAPTER / SWITCH_TO=名字 / DISABLE_ADAPTER / UPDATE_CHECK / UPDATE_APPLY / STATUS / NONE\n\n" +
+    "LIST_ADAPTER / SWITCH_TO=名字 / DISABLE_ADAPTER / UPDATE_CHECK / UPDATE_APPLY / STATUS / REMIND / NONE\n\n" +
+    "使用者：過一會兒提醒我伸展 → REMIND\n" +
+    "使用者：半小時後叫我 → REMIND\n" +
+    "使用者：幫我定個泡麵的鬧鐘 → REMIND\n" +
     "使用者：看看有哪些人格 → LIST_ADAPTER\n" +
     "使用者：列出 lora → LIST_ADAPTER\n" +
     "使用者：切到貓娘 → SWITCH_TO=貓娘\n" +
@@ -704,6 +781,19 @@
     chatThinkingOff: "생각 모드: 끔",
     chatEditModeHint: "원하는 곳으로 드래그해 주세요 🐾\n다 되면 설정에서 \"저장\"을 눌러 주세요",
     chatEditModeHintShort: "원하는 곳으로 드래그해 주세요 🐾",
+    chatReminderSet: "⏰ 알겠어요 — {when}에 알려드릴게요: {text}",
+    chatReminderWhenIn: "{mins}분 후",
+    chatReminderWhenAt: "{time}",
+    chatReminderDefaultText: "시간 됐어요!",
+    chatReminderListIntro: "예정된 리마인드:",
+    chatReminderListEmpty: "설정된 리마인드가 없어요.",
+    chatReminderListItem: "• {when} — {text}",
+    chatReminderCleared: "리마인드 {count}개를 지웠어요.",
+    chatReminderParseFail: "시간을 못 알아들었어요… \"20분 후에 스트레칭 알려줘\"처럼 말해 주세요.",
+    chatReminderMissedPrefix: "(놓친 알림) ",
+    chatRecapLine: "오늘: 세션 {sessions}개 · 에이전트 {agents}개 · 완료 {done} / 실패 {failed} · 활동 약 {span}",
+    chatRecapEmpty: "오늘은 아직 코딩 세션이 없어요.",
+    chatNudgeLine: "약 {span}째 달리는 중이에요 — 잠깐 스트레칭 어때요? 🐾",
   };
   const KO_PATTERNS = {
     status: /(지금|현재|어떤).{0,12}(모델|페르소나|어댑터|lora)/i,
@@ -713,11 +803,20 @@
     swap: /([\w\u3131-\u318e\uac00-\ud7a3-]{1,16})\s*(으로|로)\s*(바꿔|전환|변경|입혀|적용|로드)/,
     ucheck: /(업데이트|새\s*버전).{0,8}(있|확인|체크)/,
     uapply: /^(업데이트|업그레이드|지금\s*업데이트|당겨와)\b/,
-    hints: /(adapter|lora|페르소나|스킨|모델|업데이트|업그레이드|버전|전환|로드|해제|hf|hugging|기본|디폴트|순정|네코|猫娘|model)/i,
+    remind: /(?<amt>\d{1,4})\s*(?<unit>시간|분|초)\s*(?:후에?|뒤에?)\s*(?<text>.*?)\s*(?:을|를)?\s*(?:알려|리마인드|알림)/,
+    remind2: /(?:알려|리마인드|알림)[^\d]{0,10}(?<amt>\d{1,4})\s*(?<unit>시간|분|초)\s*(?:후|뒤)\s*(?<text>.*)$/,
+    remindAt: /(?<hh>\d{1,2}):(?<mm>\d{2})\s*(?:에)?\s*(?<text>.*?)\s*(?:을|를)?\s*(?:알려|리마인드|알림)/,
+    recap: /오늘.{0,6}(요약|정리|뭐 했|뭐했)|리캡/,
+    remlist: /(?:리마인드|알림)\s*(?:목록|리스트|뭐|보여|있어)/,
+    remclear: /(?:리마인드|알림).{0,8}(?:취소|삭제|지워)|(?:취소|삭제|지워).{0,8}(?:리마인드|알림)/,
+    hints: /(adapter|lora|페르소나|스킨|모델|업데이트|업그레이드|버전|전환|로드|해제|hf|hugging|기본|디폴트|순정|네코|猫娘|model|알려|리마인드|알림|타이머)/i,
   };
   const KO_CLASSIFIER =
     "당신은 명령 분류기입니다. 사용자의 말을 아래 라벨 중 하나로 분류하고, 라벨만 출력하세요:\n" +
-    "LIST_ADAPTER / SWITCH_TO=이름 / DISABLE_ADAPTER / UPDATE_CHECK / UPDATE_APPLY / STATUS / NONE\n\n" +
+    "LIST_ADAPTER / SWITCH_TO=이름 / DISABLE_ADAPTER / UPDATE_CHECK / UPDATE_APPLY / STATUS / REMIND / NONE\n\n" +
+    "사용자: 이따가 스트레칭 알려줘 → REMIND\n" +
+    "사용자: 30분 뒤에 깨워줘 → REMIND\n" +
+    "사용자: 라면 타이머 맞춰줘 → REMIND\n" +
     "사용자: 어떤 페르소나가 있어 → LIST_ADAPTER\n" +
     "사용자: lora 목록 보여줘 → LIST_ADAPTER\n" +
     "사용자: 네코로 바꿔줘 → SWITCH_TO=네코\n" +
@@ -858,6 +957,19 @@
     chatThinkingOff: "思考モード：オフ",
     chatEditModeHint: "好きな場所までドラッグしてね 🐾\n終わったら設定で「保存」を押してね",
     chatEditModeHintShort: "好きな場所までドラッグしてね 🐾",
+    chatReminderSet: "⏰ 了解 — {when}に知らせるね：{text}",
+    chatReminderWhenIn: "{mins}分後",
+    chatReminderWhenAt: "{time}",
+    chatReminderDefaultText: "時間だよ！",
+    chatReminderListIntro: "これからのリマインド：",
+    chatReminderListEmpty: "リマインドはまだないよ。",
+    chatReminderListItem: "• {when} — {text}",
+    chatReminderCleared: "リマインドを{count}件消したよ。",
+    chatReminderParseFail: "時間がわからなかった…「20分後にストレッチを教えて」みたいに言ってね。",
+    chatReminderMissedPrefix: "（遅れたリマインド）",
+    chatRecapLine: "今日：セッション{sessions}件 · エージェント{agents}個 · 完了{done} / 失敗{failed} · 稼働 約{span}",
+    chatRecapEmpty: "今日はまだコーディングセッションがないよ。",
+    chatNudgeLine: "もう約{span}やってるよ——そろそろストレッチしない？🐾",
   };
   const JA_PATTERNS = {
     status: /(今|現在|どの).{0,12}(モデル|人格|アダプタ|lora)/i,
@@ -867,11 +979,20 @@
     swap: /([\w\u3040-\u30ff\u4e00-\u9fff-]{1,16})\s*(に|へ)\s*(切り替え|変更|着せ|装着|ロード|スイッチ)/,
     ucheck: /(アップデート|新\s*バージョン|新版).{0,8}(ある|確認|チェック)/,
     uapply: /^(更新|アップデート|アップグレード|今\s*アップデート)\b/,
-    hints: /(adapter|lora|人格|スキン|モデル|アップデート|アップグレード|バージョン|切り替え|装着|外|hf|hugging|デフォルト|素|オリジナル|猫娘|ねこ|model)/i,
+    remind: /(?<amt>\d{1,4})\s*(?<unit>時間|分|秒)(?:後)?\s*(?:に|したら)?\s*(?<text>.*?)\s*(?:を|って)?(?:教えて|リマインド|知らせて|通知して)/,
+    remind2: /(?:リマインド|教えて|知らせて)[^\d]{0,10}(?<amt>\d{1,4})\s*(?<unit>時間|分|秒)(?:後)?\s*(?<text>.*)$/,
+    remindAt: /(?<hh>\d{1,2}):(?<mm>\d{2})\s*(?:に)?\s*(?<text>.*?)\s*(?:を|って)?(?:教えて|リマインド|知らせて|通知して)/,
+    recap: /今日.{0,6}(まとめ|振り返り|何した)|リキャップ/,
+    remlist: /(?:リマインド|通知)\s*(?:一覧|リスト|見せて|ある)/,
+    remclear: /(?:リマインド|通知).{0,8}(?:キャンセル|削除|消して|全部消)/,
+    hints: /(adapter|lora|人格|スキン|モデル|アップデート|アップグレード|バージョン|切り替え|装着|外|hf|hugging|デフォルト|素|オリジナル|猫娘|ねこ|model|リマインド|教えて|知らせて|タイマー|通知)/i,
   };
   const JA_CLASSIFIER =
     "あなたはコマンド分類器です。ユーザーの発話を以下のラベルのいずれかに分類し、ラベルだけを出力してください：\n" +
-    "LIST_ADAPTER / SWITCH_TO=名前 / DISABLE_ADAPTER / UPDATE_CHECK / UPDATE_APPLY / STATUS / NONE\n\n" +
+    "LIST_ADAPTER / SWITCH_TO=名前 / DISABLE_ADAPTER / UPDATE_CHECK / UPDATE_APPLY / STATUS / REMIND / NONE\n\n" +
+    "ユーザー: あとでストレッチを教えて → REMIND\n" +
+    "ユーザー: 30分したら起こして → REMIND\n" +
+    "ユーザー: ラーメンのタイマーお願い → REMIND\n" +
     "ユーザー: どんな人格があるの → LIST_ADAPTER\n" +
     "ユーザー: lora 一覧 → LIST_ADAPTER\n" +
     "ユーザー: ねこに切り替えて → SWITCH_TO=ねこ\n" +
@@ -915,6 +1036,56 @@
       "イベント：ご主人が AI と「夕食何にする」の会話をちょうど終えた。AI が最後に言ったこと：火鍋いい選択！\n" +
       "返答：AI も火鍋がいい選択って言ってたよ\n\n",
   };
+  // ── Reminder-parse prompts (stage-2 after the REMIND label) ──
+  // Fuzzy phrasings ("in a bit", "半小时后") the regexes miss get one
+  // constrained call: minutes + text, or FAIL. Parsed with regexes on
+  // the renderer side, so any rambling collapses to a polite apology.
+  const EN_REMIND_PARSE =
+    "Extract the reminder delay and text from the user's message.\n" +
+    "Output EXACTLY one line: MIN=<minutes as integer> TEXT=<short reminder text>\n" +
+    "If there is no usable time, output only: FAIL\n\n" +
+    "User: remind me in half an hour to call mom → MIN=30 TEXT=call mom\n" +
+    "User: ping me in a couple hours → MIN=120 TEXT=\n" +
+    "User: remind me later to stretch → MIN=30 TEXT=stretch\n" +
+    "User: remind me to breathe → FAIL\n" +
+    "Now the next line:";
+  const ZH_REMIND_PARSE =
+    "从用户的话里提取提醒的延迟和内容。\n" +
+    "只输出一行：MIN=<分钟整数> TEXT=<简短提醒内容>\n" +
+    "如果没有可用的时间，只输出：FAIL\n\n" +
+    "用户：半小时后提醒我给妈妈打电话 → MIN=30 TEXT=给妈妈打电话\n" +
+    "用户：过两个小时叫我 → MIN=120 TEXT=\n" +
+    "用户：一会儿提醒我伸展 → MIN=30 TEXT=伸展\n" +
+    "用户：提醒我呼吸 → FAIL\n" +
+    "下一句：";
+  const ZH_TW_REMIND_PARSE =
+    "從使用者的話裡提取提醒的延遲和內容。\n" +
+    "只輸出一行：MIN=<分鐘整數> TEXT=<簡短提醒內容>\n" +
+    "如果沒有可用的時間，只輸出：FAIL\n\n" +
+    "使用者：半小時後提醒我給媽媽打電話 → MIN=30 TEXT=給媽媽打電話\n" +
+    "使用者：過兩個小時叫我 → MIN=120 TEXT=\n" +
+    "使用者：一會兒提醒我伸展 → MIN=30 TEXT=伸展\n" +
+    "使用者：提醒我呼吸 → FAIL\n" +
+    "下一句：";
+  const KO_REMIND_PARSE =
+    "사용자의 말에서 리마인드 지연 시간과 내용을 추출하세요.\n" +
+    "정확히 한 줄만 출력: MIN=<분 정수> TEXT=<짧은 내용>\n" +
+    "사용할 시간이 없으면: FAIL\n\n" +
+    "사용자: 30분 뒤에 엄마한테 전화하라고 알려줘 → MIN=30 TEXT=엄마한테 전화\n" +
+    "사용자: 두 시간 후에 깨워줘 → MIN=120 TEXT=\n" +
+    "사용자: 이따가 스트레칭 알려줘 → MIN=30 TEXT=스트레칭\n" +
+    "사용자: 숨 쉬라고 알려줘 → FAIL\n" +
+    "다음 문장:";
+  const JA_REMIND_PARSE =
+    "ユーザーの発話からリマインドの遅延時間と内容を抽出してください。\n" +
+    "正確に一行だけ出力：MIN=<分の整数> TEXT=<短い内容>\n" +
+    "使える時間が無ければ：FAIL\n\n" +
+    "ユーザー: 30分後に母に電話するのを教えて → MIN=30 TEXT=母に電話\n" +
+    "ユーザー: 2時間したら起こして → MIN=120 TEXT=\n" +
+    "ユーザー: あとでストレッチを教えて → MIN=30 TEXT=ストレッチ\n" +
+    "ユーザー: 呼吸を教えて → FAIL\n" +
+    "次の行:";
+
   // ── Language data ──
   // Attached below so that each language is one self-contained block.
   attachData(api);
@@ -923,27 +1094,27 @@
     // ── EN ──
     api._attach(api.STRINGS, "en", EN_STRINGS);
     api._attach(api.COMMAND_PATTERNS, "en", EN_PATTERNS);
-    api._attach(api.CLASSIFIER_PROMPTS, "en", { prompt: EN_CLASSIFIER });
+    api._attach(api.CLASSIFIER_PROMPTS, "en", { prompt: EN_CLASSIFIER, remindParse: EN_REMIND_PARSE });
     api._attach(api.NARRATION, "en", EN_NARRATION);
     // ── ZH ──
     api._attach(api.STRINGS, "zh", ZH_STRINGS);
     api._attach(api.COMMAND_PATTERNS, "zh", ZH_PATTERNS);
-    api._attach(api.CLASSIFIER_PROMPTS, "zh", { prompt: ZH_CLASSIFIER });
+    api._attach(api.CLASSIFIER_PROMPTS, "zh", { prompt: ZH_CLASSIFIER, remindParse: ZH_REMIND_PARSE });
     api._attach(api.NARRATION, "zh", ZH_NARRATION);
     // ── ZH-TW ──
     api._attach(api.STRINGS, "zh-TW", ZH_TW_STRINGS);
     api._attach(api.COMMAND_PATTERNS, "zh-TW", ZH_TW_PATTERNS);
-    api._attach(api.CLASSIFIER_PROMPTS, "zh-TW", { prompt: ZH_TW_CLASSIFIER });
+    api._attach(api.CLASSIFIER_PROMPTS, "zh-TW", { prompt: ZH_TW_CLASSIFIER, remindParse: ZH_TW_REMIND_PARSE });
     api._attach(api.NARRATION, "zh-TW", ZH_TW_NARRATION);
     // ── KO ──
     api._attach(api.STRINGS, "ko", KO_STRINGS);
     api._attach(api.COMMAND_PATTERNS, "ko", KO_PATTERNS);
-    api._attach(api.CLASSIFIER_PROMPTS, "ko", { prompt: KO_CLASSIFIER });
+    api._attach(api.CLASSIFIER_PROMPTS, "ko", { prompt: KO_CLASSIFIER, remindParse: KO_REMIND_PARSE });
     api._attach(api.NARRATION, "ko", KO_NARRATION);
     // ── JA ──
     api._attach(api.STRINGS, "ja", JA_STRINGS);
     api._attach(api.COMMAND_PATTERNS, "ja", JA_PATTERNS);
-    api._attach(api.CLASSIFIER_PROMPTS, "ja", { prompt: JA_CLASSIFIER });
+    api._attach(api.CLASSIFIER_PROMPTS, "ja", { prompt: JA_CLASSIFIER, remindParse: JA_REMIND_PARSE });
     api._attach(api.NARRATION, "ja", JA_NARRATION);
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);
