@@ -66,13 +66,13 @@ const LOOP = {
 };
 
 const CONTROL_CONFIG = [
-  { key: 'period', label: '周期', min: 3.8, max: 10, step: 0.1, unit: 's' },
-  { key: 'breathAmp', label: '呼吸', min: 0, max: 0.08, step: 0.001 },
-  { key: 'pathBreath', label: '轮廓起伏', min: 0, max: 0.12, step: 0.001 },
-  { key: 'nodCenter', label: '点头位置', min: 0.25, max: 0.90, step: 0.01 },
-  { key: 'nodWidth', label: '点头宽度', min: 0.08, max: 0.28, step: 0.01 },
-  { key: 'nodDepth', label: '点头下沉', min: 0, max: 0.9, step: 0.01 },
-  { key: 'nodRot', label: '点头旋转', min: -2.5, max: 0.5, step: 0.05, unit: 'deg' },
+  { key: 'period', label: 'Period', min: 3.8, max: 10, step: 0.1, unit: 's' },
+  { key: 'breathAmp', label: 'Breathing', min: 0, max: 0.08, step: 0.001 },
+  { key: 'pathBreath', label: 'Outline undulation', min: 0, max: 0.12, step: 0.001 },
+  { key: 'nodCenter', label: 'Nod position', min: 0.25, max: 0.90, step: 0.01 },
+  { key: 'nodWidth', label: 'Nod width', min: 0.08, max: 0.28, step: 0.01 },
+  { key: 'nodDepth', label: 'Nod sink', min: 0, max: 0.9, step: 0.01 },
+  { key: 'nodRot', label: 'Nod rotation', min: -2.5, max: 0.5, step: 0.05, unit: 'deg' },
 ];
 
 const stage = document.getElementById('stage');

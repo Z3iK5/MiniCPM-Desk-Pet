@@ -28,7 +28,11 @@ def emit(stage: str, **kw) -> None:
 
 
 def read_jsonl(path: str) -> list[dict]:
-    with open(path, "r", encoding="utf-8") as f:
+    # errors="replace": the corpus is an append-only file the app writes to
+    # forever. A strict decode makes one bad byte anywhere in it fail every
+    # future run, throwing away the per-line tolerance parse_corpus_lines
+    # exists to provide.
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
         return ds.parse_corpus_lines(f.read())
 
 
@@ -36,9 +40,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(prog="minicpm-trainer")
     ap.add_argument("--corpus", required=True)
     ap.add_argument("--persona", default=None, help="corpus persona key to train on (default: all)")
-    ap.add_argument("--base-model", default="openbmb/MiniCPM5-1B")
+    ap.add_argument("--base-model", default="openbmb/MiniCPM5-1B",
+                    help="HF repo id, local HF directory, or a local .gguf file "
+                         "(the app passes the .gguf it already downloaded)")
     ap.add_argument("--out-dir", required=True, help="<adapterDir>/generations")
     ap.add_argument("--adapter-init", default=None, help="previous generation's PEFT dir")
+    ap.add_argument("--fresh", action="store_true",
+                    help="ignore --adapter-init and start a new persona lineage from the base model")
     ap.add_argument("--llama-cpp", required=True, help="path to the llama.cpp checkout")
     ap.add_argument("--gateway", default="http://127.0.0.1:18765")
     ap.add_argument("--restore-adapter", default=None,
@@ -51,9 +59,11 @@ def main() -> int:
     os.makedirs(args.out_dir, exist_ok=True)
     peft_dir = os.path.join(args.out_dir, "peft_candidate")
     candidate = os.path.join(args.out_dir, "candidate.gguf")
+    base_spec = os.path.join(args.out_dir, "base_spec")
 
     def cleanup_candidate():
         shutil.rmtree(peft_dir, ignore_errors=True)
+        shutil.rmtree(base_spec, ignore_errors=True)
         try:
             os.remove(candidate)
         except OSError:
@@ -73,14 +83,15 @@ def main() -> int:
         shutil.rmtree(peft_dir, ignore_errors=True)
         run_training(
             records, args.base_model, peft_dir,
-            init_adapter=args.adapter_init or None,
+            init_adapter=None if args.fresh else (args.adapter_init or None),
+            base_spec_dir=base_spec,
             progress=lambda step, total, loss: emit("train", step=step, total=total, loss=round(loss, 4)),
         )
         emit("trained", peft_dir=peft_dir)
 
         # 3) convert
         from .convert import convert
-        convert(peft_dir, args.llama_cpp, args.base_model, candidate)
+        convert(peft_dir, args.llama_cpp, args.base_model, candidate, base_spec_dir=base_spec)
         emit("converted", candidate=candidate)
 
         # 4) eval gate (load candidate into the live gateway)

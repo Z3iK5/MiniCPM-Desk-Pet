@@ -1,16 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -25 45 45" width="500" height="500">
-  <!-- clawd 戴巫师帽螃蟹走 v7 dark-hat variant - 2026-05-11
-       基于调参页参数回填:
+  <!-- clawd crab-walking in a wizard hat, v7 dark-hat variant - 2026-05-11
+       Values back-filled from the tuning page:
        dropY=2 dropX=0.7 recoverY=0.8 fallScale=1.11 pushScale=1
        tilt=7.5 counterTilt=-3 brimX=-0.2 brimY=-0.5 brimTilt=7 brimCounterTilt=-1.5
 
-       魔法增强:
-         - hat-drop 负责掉落位移, hat-scale 负责 42/55 帧轻微放大。
-         - 帽身和帽檐分别调角度, 帽檐额外整体上移贴回帽身。
-         - 扶帽时帽子轻微上浮, 帽尖软弹, 帽星闪烁。
-         - 手碰帽后弹出 5 颗像素星尘, 增加巫师帽魔法感。
-         - 成功后眼睛看向用户并眨眼; 眼睛高光常驻显示。
-         - dark variant: 帽子改成更接近拼豆图纸的深蓝紫/靛紫配色。
+       Magic enhancements:
+         - hat-drop handles the fall displacement; hat-scale handles the slight
+           enlargement on frames 42/55.
+         - The hat body and brim are angled separately, with the brim additionally
+           shifted up to sit back against the body.
+         - While the hat is steadied it floats up slightly, the tip soft-bounces,
+           and the hat star twinkles.
+         - After the hand touches the hat, 5 pixel star motes pop out, adding to
+           the wizard hat's magical feel.
+         - On success the eyes look at the user and blink; the eye highlights stay on.
+         - dark variant: the hat is recolored to a deep blue-purple/indigo closer
+           to the perler-bead pattern.
   -->
 
   <defs>
@@ -281,7 +286,7 @@
       <rect x="10" y="8" width="0.35" height="0.35" fill="#FFFFFF"/>
     </g>
 
-    <!-- 巫师帽: 帽身倾斜, 帽檐软碰撞 -->
+    <!-- Wizard hat: tilted body, soft-colliding brim -->
     <g class="hat-drop">
       <g class="hat-scale">
       <g id="wizard-hat-fit" transform="translate(0, 1.5) translate(7.5, 6) scale(0.95) translate(-7.5, -6)">

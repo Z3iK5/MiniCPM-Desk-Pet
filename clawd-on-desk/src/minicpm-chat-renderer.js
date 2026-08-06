@@ -75,6 +75,8 @@ const updPill = document.getElementById("updPill");
 
 // ── module state ──
 let phase = "hidden";        // hidden | starting | ask | thinking | speak | error
+// Phases where the user is mid-conversation and an ambient line must not paint.
+const BUSY_PHASES = new Set(["starting", "ask", "thinking", "think-stream", "speak"]);
 let booted = false;
 let sidecarUrl = null;
 let history = [];            // multi-turn conversation; persists across opens
@@ -86,7 +88,7 @@ let inputEl = null;          // <textarea> while in ask state
 // re-render its label on a language change without losing the version.
 let updPillRevision = null;
 
-// Persisted default lives in minicpm-prefs.json (Settings → 默认思考模式).
+// Persisted default lives in minicpm-prefs.json (Settings → Default thinking mode).
 // thinkingOverride is a per-session override from ⌘⇧T; null means follow
 // the persisted default on each submit.
 let thinkingOverride = null;
@@ -557,11 +559,28 @@ async function tryHandleAsCommand(text, onProgress) {
 // regex so it's safe across languages.
 const TRAILING_PARTICLES = /(吧|啊|呢|了|嘛|哦|哈|喵|よ|ね|ぞ|だ|です|요|네)+$/u;
 
+// clearIsUnqualified lives in minicpm-i18n alongside the patterns it guards,
+// so it stays testable outside the renderer's browser globals.
+
 function matchByRegex(text) {
   // Patterns can be missing if the dictionary load failed — guard each.
   // Reminder list/clear go before `remind` so "cancel my reminders"
   // can't be eaten by the set-reminder patterns.
-  if (RGX.remclear && RGX.remclear.test(text)) return { intent: "reminders_clear" };
+  if (RGX.remclear) {
+    const mc = text.match(RGX.remclear);
+    // The slop window between the verb and "reminder(s)" exists to absorb
+    // "my" / "all my". It also absorbs a qualifier naming ONE reminder
+    // ("cancel my 3pm reminder"), and clearAll() has no undo — so only an
+    // unqualified phrase is allowed to wipe everything. Anything else falls
+    // through to the list, which asks the user which one they meant.
+    if (mc) {
+      const unqualified = minicpmI18n
+        ? minicpmI18n.clearIsUnqualified(text, mc)
+        : false;   // no dictionary → never destroy data on a guess
+      if (unqualified) return { intent: "reminders_clear" };
+      return { intent: "reminders_list" };
+    }
+  }
   if (RGX.remlist && RGX.remlist.test(text)) return { intent: "reminders_list" };
   for (const key of ["remind", "remind2", "remindAt"]) {
     if (!RGX[key]) continue;
@@ -618,7 +637,7 @@ async function classifyIntentWithLLM(text) {
   const d = await resp.json();
   let reply = (d.content || "").trim();
   reply = reply.split(/\r?\n/)[0].replace(/^[`'""'']+|[`'""''.。]+$/g, "").trim();
-  // Sometimes the model echoes the example format "用户：xxx → LABEL".
+  // Sometimes the model echoes the example format "user: xxx → LABEL".
   // Strip everything before the arrow so we get the label cleanly.
   if (reply.includes("→")) reply = reply.split("→").pop().trim();
   console.log("[classifier]", JSON.stringify(text), "→", JSON.stringify(reply));
@@ -713,7 +732,10 @@ async function runReminderSetViaLLM(fullMsg) {
     if (!resp.ok) return { ok: false, text: t("chatReminderParseFail") };
     const d = await resp.json();
     const reply = (d.content || "").trim();
-    const minMatch = reply.match(/MIN\s*=\s*(\d{1,4})/i);
+    // Unbounded digits: {1,4} silently truncated MIN=10080 ("a week") to 1008.
+    // parseReminder already rejects <=0 and anything past MAX_FUTURE_MS, so an
+    // absurd value falls through to chatReminderParseFail instead of scheduling.
+    const minMatch = reply.match(/MIN\s*=\s*(\d+)/i);
     if (!minMatch) return { ok: false, text: t("chatReminderParseFail") };
     const textMatch = reply.match(/TEXT\s*=\s*(.*)$/im);
     return runReminderSet({
@@ -831,13 +853,13 @@ async function runAdapterOff(progress) {
 const DISABLE_ADAPTER_KEYWORDS = new Set([
   // English
   "base", "default", "vanilla", "plain", "original",
-  // 简体中文
+  // Simplified Chinese
   "原版", "默认", "原始", "裸", "纯净", "普通",
-  // 繁體中文
+  // Traditional Chinese
   "原版", "預設", "純淨", "純净",
-  // 한국어
+  // Korean
   "원본", "기본", "순정", "디폴트",
-  // 日本語
+  // Japanese
   "素", "デフォルト", "オリジナル", "ベース",
 ]);
 
@@ -882,7 +904,7 @@ async function runAdapterSwitchByKeyword(keyword, fullMessage, progress) {
   const kw = (keyword || "").toLowerCase().trim();
 
   // Disable keywords short-circuit before we even touch /api/adapters,
-  // so "切回原版" still works when the user has no LoRAs registered.
+  // so "switch back to base" still works when the user has no LoRAs registered.
   if (DISABLE_ADAPTER_KEYWORDS.has(kw)) {
     return runAdapterOff(onProgress);
   }
@@ -1312,7 +1334,7 @@ if (window.minicpm) {
   if (window.minicpm.onUpdateStatus) window.minicpm.onUpdateStatus(updateBadge);
   if (window.minicpm.onUpdateApplying) window.minicpm.onUpdateApplying(showUpdateProgress);
   if (window.minicpm.onNarrate) window.minicpm.onNarrate(showNarration);
-  // Out-of-band system messages (e.g. "已切换到 X" pushed from the
+  // Out-of-band system messages (e.g. "Switched to X" pushed from the
   // Settings panel after an adapter swap). Routed to the same
   // showCommandReply path the in-chat commands use, with optional
   // history wipe so the new persona starts clean.
@@ -1369,8 +1391,19 @@ function exitEditMode() {
 // ── Narration: ambient one-line reaction to coding-agent events ────────
 async function showNarration({ text, kind }) {
   if (!text) return;
-  if (phase === "speak" || phase === "think-stream") return;
-  if (abortCtrl) { try { abortCtrl.abort(); } catch {} abortCtrl = null; }
+  // An ambient line must never cost the user work in progress. Only "speak"
+  // and "think-stream" were guarded, which left the rest of a live
+  // conversation exposed — reachable from a firing reminder, whose path has
+  // no bubbleShown gate at all:
+  //   - "ask": repainting content.innerHTML destroys the textarea and
+  //     anything typed into it, with no undo
+  //   - "thinking": submit() hides the window, so the main process's
+  //     bubbleShown gate is already false; the abort below would kill the
+  //     request and the AbortError is swallowed, silently dropping the
+  //     user's question
+  // Reminders still reach the user — the OS notification fires regardless.
+  if (BUSY_PHASES.has(phase)) return;
+  if (abortCtrl) return;
 
   clearFade();
   phase = "narration";

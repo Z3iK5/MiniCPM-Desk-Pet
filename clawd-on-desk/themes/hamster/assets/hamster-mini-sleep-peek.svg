@@ -22,7 +22,7 @@
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
-      <!-- v4(鹿鹿四轮):手形态完全回到 mini-sleep 定稿,clip 原 rect 不动不补偿 -->
+      <!-- v4 (鹿鹿, round four): the hand shape returns entirely to the final mini-sleep; the clip's original rect is unmoved and uncompensated -->
       <clipPath id="mini-paw-clip-right" clipPathUnits="userSpaceOnUse">
         <rect x="340" y="236" width="78" height="64"/>
       </clipPath>
@@ -45,7 +45,7 @@
           </g>
         </g>
 
-        <!-- sleep 呼吸 wrapper(mini-sleep 定稿同款) -->
+        <!-- sleep breathing wrapper (same as the final mini-sleep) -->
         <g id="sleep-body-breath">
         <g id="body-layer" data-layer="body">
           <g id="body-belly" data-part="body-belly">
@@ -54,7 +54,7 @@
         </g>
         </g><!-- /sleep-body-breath -->
 
-        <!-- sleep 头耷 wrapper(mini-sleep 定稿同款) -->
+        <!-- sleep head-droop wrapper (same as the final mini-sleep) -->
         <g id="sleep-head-tilt">
         <g id="ears-layer" data-layer="ears">
           <g id="left-ear" data-part="left-ear">
@@ -86,7 +86,7 @@
         </g>
 
         <g id="face-layer" data-layer="face">
-          <!-- 睡觉眉 + 闭眼 = mini-sleep 定稿(主线 sleeping 逐字 + 上移 4) -->
+          <!-- Sleeping brows + closed eyes = the final mini-sleep (the main line's sleeping verbatim + shifted up 4) -->
           <g id="brows" data-part="brows" transform="translate(0 -4)">
             <path id="left-brow" d="M 127.1 116 C 135.02 106 147.98 106 155.9 116" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
             <path id="right-brow" d="M 247.9 116 C 239.98 106 227.02 106 219.1 116" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
@@ -124,11 +124,11 @@
         </g>
         </g><!-- /sleep-head-tilt -->
 
-        <!-- peek 手追边 wrapper:屏幕系 x+ = 母版系 y+,纯平移(定稿串不碰、不翻爪);
-             clip 窗口余量(局部 78 宽)实测足够覆盖滞后期暴露的手臂,clip 不动 -->
+        <!-- peek hand-follows-edge wrapper: screen-space x+ = master-space y+, pure translation (the final string is untouched and the paw is not flipped);
+             the clip window's margin (78 wide locally) was measured as enough to cover the arm exposed during the lag, so the clip stays put -->
         <g id="peek-hands-ext">
         <g id="hands-layer" data-layer="hands-above-face">
-          <!-- v4(鹿鹿四轮):摆位=mini-sleep 定稿原串逐字,静止形态零改动;轨迹线另起屏幕系图层 -->
+          <!-- v4 (鹿鹿, round four): the placement is the final mini-sleep string verbatim, with the static shape unchanged; the trail line lives on its own screen-space layer -->
           <g id="left-hand" data-part="left-hand" clip-path="url(#mini-paw-clip-left)"
              transform="translate(122.5 7) rotate(90 -9.5 268) translate(-9.5 268) scale(1.25) translate(9.5 -268)">
             <path id="left-hand-base" d="M118 249.5 L-9.5 249.5 C-19.7 249.5 -28 257.8 -28 268 C-28 278.2 -19.7 286.5 -9.5 286.5 L118 286.5 C123 279.1 123 256.9 118 249.5 Z" fill="#fff8f0"/>
@@ -142,10 +142,10 @@
         </g>
         </g><!-- /peek-hands-ext -->
 
-        <!-- 领带微摆 wrapper(mini-sleep 定稿同款) -->
+        <!-- Tie micro-sway wrapper (same as the final mini-sleep) -->
         <g id="sleep-tie-sway">
         <g id="tie" data-part="tie" transform="translate(153 260)">
-          <!-- v3 领带呼吸(鹿鹿三轮定):领结钉死,只有下摆系(blade wrapper)绕领结点甩;定稿串不碰 -->
+          <!-- v3 tie breathing (settled by 鹿鹿 in round three): the knot is pinned and only the blade wrapper swings around the knot point; the final string is untouched -->
           <g id="tie-blade-sway">
             <path id="tie-shadow" d="M24 27 L44 27 L54 68 C55 72.5 53 76 49 80 L38 93 C35.5 96 31 96 28.5 93 L17.5 80 C14 76 13 72.5 14.5 68 Z" fill="#000000" opacity=".08" transform="translate(7 6.5) rotate(59.5 33.5 14) translate(2 2)"/>
             <path id="tie-blade" d="M24 24 L44 24 L54 66 C55 70.5 53 74 49 78 L38 91 C35.5 94 31 94 28.5 91 L17.5 78 C14 74 13 70.5 14.5 66 Z" fill="#21201e" stroke="#151515" stroke-width="2" stroke-linejoin="round" transform="translate(7 6.5) rotate(59.5 33.5 14)"/>
@@ -159,15 +159,15 @@
       </g>
     </g>
 
-    <!-- Zzz 层(mini-sleep 定稿同款,屏幕坐标) -->
+    <!-- Zzz layer (same as the final mini-sleep, in screen coordinates) -->
     <g id="sleep-zzz-layer" fill="none" stroke="#8a5a3f" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
       <path id="sleep-zzz-small" d="M 0 0 L 16 2 L -2 18 L 14 20" stroke-width="4.6" opacity="0"/>
       <path id="sleep-zzz-mid" d="M 0 0 L 25 3 L -3 27 L 21 30" stroke-width="6" opacity="0"/>
       <path id="sleep-zzz-large" d="M 0 0 L 29 4 L -3 33 L 25 38" stroke-width="7" opacity="0"/>
     </g>
 
-    <!-- v4 手掌运动轨迹层(鹿鹿四轮):手往下推时才出现的细拖尾,手掌同色;
-         手不动=无线,推出中随爪增长,到位后渐隐;屏幕坐标,贴爪头上下缘 -->
+    <!-- v4 palm motion-trail layer (鹿鹿, round four): a thin trail that only appears while the hand pushes down, in the same color as the palm;
+         no motion = no line, it grows with the paw during the push and fades once settled; screen coordinates, hugging the top and bottom edges of the paw tip -->
     <g id="paw-trail-layer" fill="none" stroke="#d8a686" stroke-linecap="round" pointer-events="none">
       <line id="trail-up-top" x1="0" y1="135" x2="0" y2="135" opacity="0"/>
       <line id="trail-up-bottom" x1="0" y1="177" x2="0" y2="177" opacity="0"/>
@@ -185,45 +185,45 @@
     glyphFlipCompensation = !!enabled;
   };
 
-  // ── mini-sleep 定稿参数(2026-06-12 鹿鹿二轮定稿,常量烘焙,不开放调参)──
+  // ── Final mini-sleep parameters (signed off by 鹿鹿 in round two on 2026-06-12; baked as constants, not exposed for tuning) ──
   const SLEEP = {
     cycle: 5.6, tilt: 7, tiltBreath: 1, breathAmp: 1,
     zzzX: 52, zzzY: 86, zzzScale: 1, zzzColor: "#8a5a3f",
     mouthInset: 16, mouthWobble: 2, tuftFloat: 1.5
   };
   const TILT_PIVOT = { x: 187, y: 252 };
-  // 领带甩动锚 = 领结中心 tie 局部 (33.5,19)(blade wrapper 在 tie 组内,直接用局部坐标)
+  // Tie swing anchor = the knot center at tie-local (33.5,19) (the blade wrapper lives inside the tie group, so local coordinates are used directly)
   const ZZZ_PARTS = [
     { id: "sleep-zzz-small", relX: 0,   relY: 0,   delay: 0,    dx: -5, dy: -10, scale0: 0.62, flipX: 14 },
     { id: "sleep-zzz-mid",   relX: -28, relY: -38, delay: 0.23, dx: -7, dy: -13, scale0: 0.68, flipX: 22 },
     { id: "sleep-zzz-large", relX: -52, relY: -85, delay: 0.46, dx: -9, dy: -16, scale0: 0.72, flipX: 26 }
   ];
 
-  // ── peek 可调参数 ──
+  // ── peek tunable parameters ──
   const state = {
-    ext: 51.8,        // M 档:25px × 580/280;S 72.5 / L 40.3
-    speed: 1,         // 慢放系数(<1 = 慢动作看细节)
-    handDelay: 0,     // ms,钉边=与窗口完全同步(鹿鹿三轮:手一直在边缘)
-    handDur: 200,     // ms,= host 窗口 200,同曲线同步,爪全程骑边
-    handEase: 0,      // 0=easeOutQuad(host 同款) 1=linear
-    trailWidth: 1.8,  // 轨迹线宽(鹿鹿四轮:偏细)
+    ext: 51.8,        // M size: 25px × 580/280; S 72.5 / L 40.3
+    speed: 1,         // slow-motion factor (<1 = slow motion for inspecting details)
+    handDelay: 0,     // ms; pinned to the edge = perfectly synced with the window (鹿鹿, round three: the hand stays on the edge)
+    handDur: 200,     // ms; = the host window's 200, synced on the same curve, so the paw rides the edge throughout
+    handEase: 0,      // 0 = easeOutQuad (same as the host), 1 = linear
+    trailWidth: 1.8,  // trail line width (鹿鹿, round four: on the thin side)
     trailOpacity: 0.75,
-    trailFade: 0.45,  // s,推到位后轨迹渐隐时长(手不动=不展示)
-    tieSwayAmp: 2.5   // 领带下摆甩幅(°,blade wrapper 绕领结点;领结钉死)
+    trailFade: 0.45,  // s; how long the trail takes to fade once the push settles (no motion = not shown)
+    tieSwayAmp: 2.5   // tie blade swing amplitude (°; the blade wrapper rotates around the knot point, and the knot is pinned)
   };
   const EASES = [
     { name: "easeOutQuad(host)", fn: (t) => t * (2 - t) },
     { name: "linear", fn: (t) => t }
   ];
-  // 推出模拟时间线:贴边 1.2s → 推出 0.2s(host easeOutQuad) → 保持 2s → 缩回 0.2s
+  // Push-out simulation timeline: 1.2s against the edge → a 0.2s push (host easeOutQuad) → a 2s hold → a 0.2s retract
   const T_REST = 1.2, T_PUSH = 0.2, T_HOLD = 2.0, T_PULL = 0.2;
   const T_TOTAL = T_REST + T_PUSH + T_HOLD + T_PULL;
   const LOOP_MODE = /[?&]loop=1\b/.test(location.search);
   const HOST_HOLD_PHASE = T_REST + T_PUSH + T_HOLD / 2;
   const EDGE_BASE = 235;
-  const hostEase = EASES[0].fn; // 窗口推出/缩回恒用 host 曲线
+  const hostEase = EASES[0].fn; // the window push/retract always uses the host curve
 
-  // ── 工具 ──
+  // ── Utilities ──
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function fract(v) { return v - Math.floor(v); }
@@ -249,8 +249,8 @@
     });
   }
 
-  // ── peek 时间线:窗口边缘进度 + 手进度(带延迟,各自独立缓动)──
-  // 返回 { edgeP, handP } 都是 0..1(0=贴边,1=推出 ext)
+  // ── peek timeline: window-edge progress + hand progress (with a delay, each eased independently) ──
+  // Returns { edgeP, handP }, both 0..1 (0 = against the edge, 1 = pushed out to ext)
   function peekAt(tSec) {
     const freezeControl = document.getElementById("freeze-hold");
     const freeze = !LOOP_MODE || (freezeControl ? freezeControl.checked : false);
@@ -261,26 +261,26 @@
     if (p < T_REST) {
       edgeP = 0; handP = 0;
     } else if (p < T_REST + T_PUSH + T_HOLD) {
-      const since = p - T_REST;             // 自推出开始的秒数(跨 push+hold 连续计)
+      const since = p - T_REST;             // seconds since the push began (counted continuously across push+hold)
       edgeP = hostEase(clamp(since / T_PUSH, 0, 1));
       handP = handEase(clamp((since - dly) / dur, 0, 1));
       pushSince = since;
     } else {
-      const since = p - T_REST - T_PUSH - T_HOLD;  // 自缩回开始
+      const since = p - T_REST - T_PUSH - T_HOLD;  // since the retract began
       edgeP = 1 - hostEase(clamp(since / T_PULL, 0, 1));
       handP = 1 - handEase(clamp((since - dly) / dur, 0, 1));
     }
     return { edgeP, handP, phase: p, pushSince };
   }
 
-  // ── 每帧 ──
+  // ── Per frame ──
   const zzzLayer = document.getElementById("sleep-zzz-layer");
   let t0 = performance.now();
   function frame(now) {
     const tReal = (now - t0) / 1000;
     const t = tReal * state.speed;
 
-    // ① mini-sleep 定稿循环(逐字驱动,参数=定稿常量)
+    // ① The final mini-sleep loop (driven verbatim, with the final constants as parameters)
     const phase = fract(t / SLEEP.cycle);
     const bt = easeBreath(phase);
     const a = SLEEP.breathAmp;
@@ -292,8 +292,8 @@
     const fr = Math.sin(2 * Math.PI * phase + .9) * SLEEP.tuftFloat;
     setT("left-tuft", `rotate(${fmt(-32 + fl)} 182 49)`);
     setT("right-tuft", `rotate(${fmt(-32 + fr)} 200 50)`);
-    // 领带呼吸(鹿鹿三轮定):领结钉死,只有下摆绕领结点甩(滞后 lag=phase+0.08 主线先例);
-    // wrapper 在 tie 组内(局部坐标,锚=领结中心 (33.5,19)),外层 sleep-tie-sway 不再驱动,定稿串不碰
+    // Tie breathing (settled by 鹿鹿 in round three): the knot is pinned and only the blade swings around the knot point (lag = phase+0.08, following the main line);
+    // the wrapper lives inside the tie group (local coordinates, anchored at the knot center (33.5,19)); the outer sleep-tie-sway no longer drives it and the final string is untouched
     const lag = easeBreath(fract(phase + 0.08));
     setT("sleep-tie-sway", "");
     setT("tie-blade-sway", `rotate(${fmt(state.tieSwayAmp * (lag * 2 - 1))} 33.5 19)`);
@@ -313,7 +313,7 @@
       node.setAttribute("opacity", fmt(0.9 * appear * (1 - fade)));
     }
 
-    // ② peek:复用 host 推出曲线驱动手部追赶；生产资产不绘制调试边界
+    // ② peek: reuses the host push curve to drive the hand catching up; the production asset draws no debug boundary
     const pk = peekAt(t);
     const { edgeP, handP } = pk;
     const edgeX = EDGE_BASE + state.ext * edgeP;
@@ -323,17 +323,17 @@
     if (mask) { mask.setAttribute("x", fmt(edgeX)); mask.setAttribute("width", fmt(430 - edgeX + 150)); }
     if (line) { line.setAttribute("x1", fmt(edgeX)); line.setAttribute("x2", fmt(edgeX)); }
     if (text) text.setAttribute("x", fmt(edgeX + 4));
-    // 手钉边(鹿鹿三轮:手一直在显示器边缘):随边平移(屏幕 x+ = 母版 y+),爪全程骑边;
-    // 形态=mini-sleep 定稿原样(鹿鹿四轮),clip 不动不补偿。纯平移、不转,定稿串不碰。
+    // The hand is pinned to the edge (鹿鹿, round three: the hand stays on the display edge): it translates with the edge (screen x+ = master y+) and the paw rides it throughout;
+    // the shape is exactly the final mini-sleep (鹿鹿, round four) and the clip is unmoved and uncompensated. Pure translation, no rotation, and the final string is untouched.
     const off = state.ext * handP;
     setT("peek-hands-ext", off > .01 ? `translate(0 ${fmt(off)})` : "");
 
-    // ③ 手掌运动轨迹(鹿鹿四轮):手往下推时才出现的细拖尾,手掌同色 #d8a686;
-    // 几何=出发位爪头左缘(209)拖到当前爪头左缘(209+off);到位后渐隐;rest/pull 不展示
+    // ③ Palm motion trail (鹿鹿, round four): a thin trail that only appears while the hand pushes down, in the palm color #d8a686;
+    // the geometry runs from the starting paw-tip left edge (209) to the current one (209+off); it fades once settled and is not shown during rest/pull
     const dlyS = state.handDelay / 1000, durS = Math.max(.01, state.handDur / 1000);
     let trailAlpha = 0;
     if (pk.pushSince >= 0 && off > 0.5) {
-      const settled = pk.pushSince - dlyS - durS;   // 手到位后经过的秒数
+      const settled = pk.pushSince - dlyS - durS;   // seconds elapsed since the hand settled
       trailAlpha = settled <= 0 ? 1 : Math.max(0, 1 - settled / Math.max(.01, state.trailFade));
     }
     const trailA = trailAlpha * state.trailOpacity;
@@ -351,7 +351,7 @@
   }
 
 
-  function refreshJson() {} // 面板已剥离(导出无 tuner)
+  function refreshJson() {} // the panel has been stripped (exports carry no tuner)
 
   requestAnimationFrame(frame);
   window.__miniSleepPeek = { state };

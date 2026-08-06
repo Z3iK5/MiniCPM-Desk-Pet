@@ -176,25 +176,25 @@
   // no fetch / external dependency. Only A/L/C/D/E/R/G are read by the look
   // geometry, but the full flattened set is inlined verbatim for fidelity.
   var rawAnchors = {
-    A:  { x: 65,     y: 153,    label: "左边界" },
-    L:  { x: 137.77, y: 162.56, label: "左弧低点" },
-    C:  { x: 171.37, y: 154.02, label: "鼻梁左" },
-    D:  { x: 189.69, y: 147.65, label: "鼻梁峰" },
-    E:  { x: 210.43, y: 157.48, label: "鼻梁右" },
-    R:  { x: 240.66, y: 162.63, label: "右弧低点" },
-    G:  { x: 309,    y: 153,    label: "右边界" },
-    B:  { x: 138,    y: 157,    label: "左眼中心" },
-    F:  { x: 237,    y: 157,    label: "右眼中心" },
-    N:  { x: 187,    y: 170,    label: "鼻中心" },
-    J:  { x: 187,    y: 177,    label: "鼻下" },
-    ML: { x: 163,    y: 192,    label: "嘴左端" },
-    MR: { x: 211,    y: 192,    label: "嘴右端" },
-    BL: { x: 92,     y: 185,    label: "左腮红" },
-    BR: { x: 281,    y: 185,    label: "右腮红" },
-    H:  { x: 187,    y: 48,     label: "头顶" },
-    T:  { x: 203,    y: 16,     label: "呆毛" },
-    EL: { x: 101,    y: 73,     label: "左耳" },
-    ER: { x: 286,    y: 73,     label: "右耳" }
+    A:  { x: 65,     y: 153,    label: "left boundary" },
+    L:  { x: 137.77, y: 162.56, label: "left arc low point" },
+    C:  { x: 171.37, y: 154.02, label: "nose bridge left" },
+    D:  { x: 189.69, y: 147.65, label: "nose bridge peak" },
+    E:  { x: 210.43, y: 157.48, label: "nose bridge right" },
+    R:  { x: 240.66, y: 162.63, label: "right arc low point" },
+    G:  { x: 309,    y: 153,    label: "right boundary" },
+    B:  { x: 138,    y: 157,    label: "left eye center" },
+    F:  { x: 237,    y: 157,    label: "right eye center" },
+    N:  { x: 187,    y: 170,    label: "nose center" },
+    J:  { x: 187,    y: 177,    label: "below nose" },
+    ML: { x: 163,    y: 192,    label: "mouth left end" },
+    MR: { x: 211,    y: 192,    label: "mouth right end" },
+    BL: { x: 92,     y: 185,    label: "left blush" },
+    BR: { x: 281,    y: 185,    label: "right blush" },
+    H:  { x: 187,    y: 48,     label: "top of head" },
+    T:  { x: 203,    y: 16,     label: "ahoge" },
+    EL: { x: 101,    y: 73,     label: "left ear" },
+    ER: { x: 286,    y: 73,     label: "right ear" }
   };
 
   // ── look-geometry constants (verbatim from idle-look-v2) ──────────────────

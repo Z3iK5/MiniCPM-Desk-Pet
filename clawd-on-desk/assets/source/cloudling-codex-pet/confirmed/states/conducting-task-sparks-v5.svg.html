@@ -126,8 +126,8 @@ body.light #taskDFront { filter: url(#task-glow); }
 
 <h1>Cloudling — conducting task sparks <span class="tag">SVG · WIP C v5</span></h1>
 <div class="meta">
-  C 方向: 保留双椭圆 orbit 数学, 但把大五角星改成 4 个小 task sparks. Cloudling 用眼神按 A/B/C/D 点名; 被点名的 spark 亮起并归位, 最后一拍同步 pulse.
-  默认隐藏完整轨道, 用短尾迹提示流动路径. 调参 demo, 不是最终视觉精修.
+  Direction C: keeps the twin-ellipse orbit math but replaces the large five-pointed star with 4 small task sparks. Cloudling calls them out A/B/C/D with its gaze; the called spark brightens and moves into place, with a synchronized pulse on the final beat.
+  The full orbit is hidden by default, with a short trail hinting at the flow path. This is a tuning demo, not the final visual polish.
 </div>
 
 <div class="workspace">
@@ -281,33 +281,33 @@ body.light #taskDFront { filter: url(#task-glow); }
   </div>
 
   <div class="params">
-    <h3 class="starA">A/C 流 (横向, 蓝青)</h3>
-    <label><span>周期</span><input id="durA" type="range" min="2.5" max="6" step="0.1" value="4.0"><span class="v" id="durAV">4.0s</span></label>
-    <label><span>横半径 rx</span><input id="rxA" type="range" min="8" max="20" step="0.2" value="14"><span class="v" id="rxAV">14.0</span></label>
-    <label><span>纵半径 ry</span><input id="ryA" type="range" min="2" max="8" step="0.1" value="4"><span class="v" id="ryAV">4.0</span></label>
-    <label><span>倾斜角</span><input id="tiltA" type="range" min="-40" max="40" step="1" value="-10"><span class="v" id="tiltAV">-10°</span></label>
-    <label><span>起始相位</span><input id="theta0A" type="range" min="0" max="360" step="5" value="0"><span class="v" id="theta0AV">0°</span></label>
+    <h3 class="starA">A/C stream (horizontal, blue-cyan)</h3>
+    <label><span>Period</span><input id="durA" type="range" min="2.5" max="6" step="0.1" value="4.0"><span class="v" id="durAV">4.0s</span></label>
+    <label><span>Horizontal radius rx</span><input id="rxA" type="range" min="8" max="20" step="0.2" value="14"><span class="v" id="rxAV">14.0</span></label>
+    <label><span>Vertical radius ry</span><input id="ryA" type="range" min="2" max="8" step="0.1" value="4"><span class="v" id="ryAV">4.0</span></label>
+    <label><span>Tilt angle</span><input id="tiltA" type="range" min="-40" max="40" step="1" value="-10"><span class="v" id="tiltAV">-10°</span></label>
+    <label><span>Start phase</span><input id="theta0A" type="range" min="0" max="360" step="5" value="0"><span class="v" id="theta0AV">0°</span></label>
 
-    <h3 class="starB">B/D 流 (纵向, 紫粉)</h3>
-    <label><span>周期</span><input id="durB" type="range" min="3" max="9" step="0.1" value="6.0"><span class="v" id="durBV">6.0s</span></label>
-    <label><span>横半径 rx</span><input id="rxB" type="range" min="2" max="10" step="0.2" value="4"><span class="v" id="rxBV">4.0</span></label>
-    <label><span>纵半径 ry</span><input id="ryB" type="range" min="6" max="16" step="0.2" value="11"><span class="v" id="ryBV">11.0</span></label>
-    <label><span>倾斜角</span><input id="tiltB" type="range" min="-40" max="40" step="1" value="20"><span class="v" id="tiltBV">20°</span></label>
-    <label><span>起始相位</span><input id="theta0B" type="range" min="0" max="360" step="5" value="180"><span class="v" id="theta0BV">180°</span></label>
+    <h3 class="starB">B/D stream (vertical, purple-pink)</h3>
+    <label><span>Period</span><input id="durB" type="range" min="3" max="9" step="0.1" value="6.0"><span class="v" id="durBV">6.0s</span></label>
+    <label><span>Horizontal radius rx</span><input id="rxB" type="range" min="2" max="10" step="0.2" value="4"><span class="v" id="rxBV">4.0</span></label>
+    <label><span>Vertical radius ry</span><input id="ryB" type="range" min="6" max="16" step="0.2" value="11"><span class="v" id="ryBV">11.0</span></label>
+    <label><span>Tilt angle</span><input id="tiltB" type="range" min="-40" max="40" step="1" value="20"><span class="v" id="tiltBV">20°</span></label>
+    <label><span>Start phase</span><input id="theta0B" type="range" min="0" max="360" step="5" value="180"><span class="v" id="theta0BV">180°</span></label>
 
     <h3>Task sparks</h3>
-    <label><span>尺寸</span><input id="starSize" type="range" min="0.55" max="2.4" step="0.05" value="1.75"><span class="v" id="starSizeV">1.75</span></label>
-    <label><span>背面缩放</span><input id="backScale" type="range" min="0.55" max="0.95" step="0.02" value="0.74"><span class="v" id="backScaleV">0.74</span></label>
-    <label><span>背面透明</span><input id="backOpacity" type="range" min="0.08" max="0.65" step="0.02" value="0.28"><span class="v" id="backOpacityV">0.28</span></label>
-    <label><span>前景阈值</span><input id="depthSnap" type="range" min="0.04" max="0.30" step="0.01" value="0.16"><span class="v" id="depthSnapV">0.16</span></label>
-    <label><span>自转速度</span><input id="starSpin" type="range" min="0" max="180" step="5" value="65"><span class="v" id="starSpinV">65°/s</span></label>
+    <label><span>Size</span><input id="starSize" type="range" min="0.55" max="2.4" step="0.05" value="1.75"><span class="v" id="starSizeV">1.75</span></label>
+    <label><span>Back-face scale</span><input id="backScale" type="range" min="0.55" max="0.95" step="0.02" value="0.74"><span class="v" id="backScaleV">0.74</span></label>
+    <label><span>Back-face opacity</span><input id="backOpacity" type="range" min="0.08" max="0.65" step="0.02" value="0.28"><span class="v" id="backOpacityV">0.28</span></label>
+    <label><span>Foreground threshold</span><input id="depthSnap" type="range" min="0.04" max="0.30" step="0.01" value="0.16"><span class="v" id="depthSnapV">0.16</span></label>
+    <label><span>Spin speed</span><input id="starSpin" type="range" min="0" max="180" step="5" value="65"><span class="v" id="starSpinV">65°/s</span></label>
 
-    <h3>最终队形</h3>
-    <label><span>队形半径</span><input id="slotRadius" type="range" min="9" max="18" step="0.1" value="14.0"><span class="v" id="slotRadiusV">14.0</span></label>
-    <label><span>纵向压缩</span><input id="slotSquash" type="range" min="0.60" max="1.25" step="0.02" value="0.96"><span class="v" id="slotSquashV">0.96</span></label>
-    <label><span>队形旋转</span><input id="slotRot" type="range" min="-45" max="45" step="1" value="0"><span class="v" id="slotRotV">0°</span></label>
+    <h3>Final formation</h3>
+    <label><span>Formation radius</span><input id="slotRadius" type="range" min="9" max="18" step="0.1" value="14.0"><span class="v" id="slotRadiusV">14.0</span></label>
+    <label><span>Vertical compression</span><input id="slotSquash" type="range" min="0.60" max="1.25" step="0.02" value="0.96"><span class="v" id="slotSquashV">0.96</span></label>
+    <label><span>Formation rotation</span><input id="slotRot" type="range" min="-45" max="45" step="1" value="0"><span class="v" id="slotRotV">0°</span></label>
 
-    <h3>点位微调</h3>
+    <h3>Slot fine-tuning</h3>
     <label><span>A X</span><input id="slotAX" type="range" min="-4" max="4" step="0.1" value="0"><span class="v" id="slotAXV">0.0</span></label>
     <label><span>A Y</span><input id="slotAY" type="range" min="-4" max="4" step="0.1" value="0"><span class="v" id="slotAYV">0.0</span></label>
     <label><span>B X</span><input id="slotBX" type="range" min="-4" max="4" step="0.1" value="0"><span class="v" id="slotBXV">0.0</span></label>
@@ -318,23 +318,23 @@ body.light #taskDFront { filter: url(#task-glow); }
     <label><span>D Y</span><input id="slotDY" type="range" min="-4" max="4" step="0.1" value="0"><span class="v" id="slotDYV">0.0</span></label>
 
     <h3>Cloudling</h3>
-    <label><span>球化幅度</span><input id="morphAmt" type="range" min="0" max="0.20" step="0.005" value="0.04"><span class="v" id="morphAmtV">4%</span></label>
-    <label><span>球化周期</span><input id="morphPeriod" type="range" min="3" max="8" step="0.5" value="5"><span class="v" id="morphPeriodV">5.0s</span></label>
-    <label><span>目标 R</span><input id="cloudR" type="range" min="6.5" max="9" step="0.1" value="7.5"><span class="v" id="cloudRV">7.5</span></label>
+    <label><span>Ballification amount</span><input id="morphAmt" type="range" min="0" max="0.20" step="0.005" value="0.04"><span class="v" id="morphAmtV">4%</span></label>
+    <label><span>Ballification period</span><input id="morphPeriod" type="range" min="3" max="8" step="0.5" value="5"><span class="v" id="morphPeriodV">5.0s</span></label>
+    <label><span>Target R</span><input id="cloudR" type="range" min="6.5" max="9" step="0.1" value="7.5"><span class="v" id="cloudRV">7.5</span></label>
 
-    <h3>眼睛</h3>
-    <label><span>追随强度</span><input id="eyeShift" type="range" min="0.4" max="1.6" step="0.05" value="1.10"><span class="v" id="eyeShiftV">1.10</span></label>
-    <label><span>点名节拍</span><input id="eyeSwitchT" type="range" min="0.8" max="2.4" step="0.05" value="1.15"><span class="v" id="eyeSwitchTV">1.15s</span></label>
-    <label><span>saccade 时长</span><input id="saccade" type="range" min="0.05" max="0.35" step="0.01" value="0.13"><span class="v" id="saccadeV">0.13s</span></label>
+    <h3>Eyes</h3>
+    <label><span>Tracking strength</span><input id="eyeShift" type="range" min="0.4" max="1.6" step="0.05" value="1.10"><span class="v" id="eyeShiftV">1.10</span></label>
+    <label><span>Call-out beat</span><input id="eyeSwitchT" type="range" min="0.8" max="2.4" step="0.05" value="1.15"><span class="v" id="eyeSwitchTV">1.15s</span></label>
+    <label><span>saccade duration</span><input id="saccade" type="range" min="0.05" max="0.35" step="0.01" value="0.13"><span class="v" id="saccadeV">0.13s</span></label>
 
-    <h3>调试</h3>
-    <label class="cb"><input id="showTracks" type="checkbox"><span>显示轨道线</span></label>
-    <label class="cb"><input id="pause" type="checkbox"><span>暂停</span></label>
-    <label class="cb"><input id="bg" type="checkbox"><span>浅色背景</span></label>
+    <h3>Debug</h3>
+    <label class="cb"><input id="showTracks" type="checkbox"><span>Show orbit lines</span></label>
+    <label class="cb"><input id="pause" type="checkbox"><span>Pause</span></label>
+    <label class="cb"><input id="bg" type="checkbox"><span>Light background</span></label>
     <label><span>scrub</span><input id="scrub" type="range" min="0" max="12" step="0.05" value="0"><span class="v" id="scrubV">0.00s</span></label>
     <div class="btn-row">
-      <button id="play">播放</button>
-      <button id="snap" class="secondary">打印当前参数</button>
+      <button id="play">Play</button>
+      <button id="snap" class="secondary">Print current parameters</button>
     </div>
   </div>
 </div>
@@ -755,10 +755,10 @@ function renderAt(now) {
 `t=${now.toFixed(2)}s
 beat=${beat.beatIndex + 1}/5 target=${target.target}${target.saccading ? ' (saccading)' : ''} sync=${beat.sync ? 'yes' : 'no'} ordered=${orderedCount}/4
 ${taskStates.map(s => `${s.key}: theta=${s.theta.toFixed(0)}° depth=${s.depth.toFixed(2)} slot=${s.slotMix.toFixed(2)} pos=(${s.p.x.toFixed(2)}, ${s.p.y.toFixed(2)})`).join('\n')}
-A/C 周期=${P.durA}s  B/D 周期=${P.durB}s  比例=${(P.durB/P.durA).toFixed(3)}:1  点名循环=${(P.eyeSwitchT*5).toFixed(2)}s
+A/C period=${P.durA}s  B/D period=${P.durB}s  ratio=${(P.durB/P.durA).toFixed(3)}:1  call-out cycle=${(P.eyeSwitchT*5).toFixed(2)}s
 called=${calledState ? calledState.key : 'all'}  blink=${blinkScale.toFixed(2)}  closest=${closestPair.pair} ${closestPair.dist.toFixed(2)}u
 body: morph=${morph.toFixed(3)} call=${body.callPulse.toFixed(2)} sync=${body.syncPulse.toFixed(2)} tilt=${body.rot.toFixed(2)}°
-note: C 方向 = orbit 只做流动路径; conducting 读感靠眼神点名 + spark 响应 + 归位同步.`;
+note: direction C = the orbit only provides the flow path; conducting reads through the gaze calling out sparks + the sparks responding + synchronized settling.`;
 }
 
 function gcd(a, b) { return b ? gcd(b, a % b) : a; }

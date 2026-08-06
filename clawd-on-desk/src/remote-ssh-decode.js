@@ -5,7 +5,7 @@
 // Remote ssh stderr can arrive in any locale's encoding. Windows OpenSSH
 // server (with cmd.exe as default shell) on Simplified Chinese Windows
 // emits CP936/GBK bytes; default `Buffer.toString()` decodes those as
-// UTF-8 and produces mojibake (the original "[fail] 创建远端 hook 目录 -
+// UTF-8 and produces mojibake (the original "[fail] create remote hook directory -
 // ????????j??" symptom). Same risk on Linux hosts with a non-UTF-8 locale.
 //
 // We accumulate raw Buffer chunks and run a single decode attempt at the

@@ -47,6 +47,35 @@
     return pickDict(COMMAND_PATTERNS, lang);
   }
 
+  // Filler that does NOT name a specific reminder: quantifiers, possessives,
+  // politeness, grammatical particles. Longest-first so "해 주세요" is consumed
+  // before "주세요".
+  const CLEAR_FILLER = new RegExp(
+    [
+      "please", "pls", "for me", "all my", "all the", "every", "all", "any", "my", "the", "of", "me", "now",
+      "所有", "全部", "这些", "那些", "我的", "一下", "的", "吧", "啊", "呢", "了",
+      "해 주세요", "주세요", "해줘", "전부", "모든", "좀", "내", "제", "줘", "다",
+      "すべて", "全て", "ください", "して", "の", "を", "て",
+    ].sort(function (a, b) { return b.length - a.length; }).join("|"),
+    "giu",
+  );
+
+  // A clear-all wipes every reminder with no undo, so it must only fire on a
+  // phrase that means "all of them". The qualifier naming ONE reminder can sit
+  // inside the remclear slop window ("cancel my 3pm reminder") OR outside the
+  // matched span entirely — Korean and Japanese put it before the noun
+  // ("3시 알림 취소해줘", "ピザのリマインド削除") — so weigh the whole message,
+  // not just the capture group. Anything left over means "ask which one".
+  function clearIsUnqualified(text, m) {
+    if (!m) return false;
+    const outside = String(text).slice(0, m.index) + " " + String(text).slice(m.index + m[0].length);
+    const qual = (m.groups && (m.groups.qual || m.groups.qual2)) || "";
+    const residue = (outside + " " + qual)
+      .replace(CLEAR_FILLER, " ")
+      .replace(/[\s,，.。!！?？~、'"]/gu, "");
+    return residue === "";
+  }
+
   function getClassifierPrompt(lang) {
     return pickDict(CLASSIFIER_PROMPTS, lang).prompt || CLASSIFIER_PROMPTS.en.prompt;
   }
@@ -124,6 +153,7 @@
     makeTranslator,
     getStrings,
     getCommandPatterns,
+    clearIsUnqualified,
     getClassifierPrompt,
     getReminderParsePrompt,
     getNarration,
@@ -274,12 +304,16 @@
     // Reminders. All languages normalize to NAMED groups so the shared
     // parser (src/reminders.js parseReminder) is language-agnostic:
     //   remind / remind2 → {amt, unit, text}   remindAt → {hh, mm, ampm, text}
-    remind: /\bremind(?:\s+me)?\b.*?\b(?:in|after)\s+(?<amt>\d{1,4})\s*(?<unit>hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b\s*(?:to|that|about)?\s*(?<text>.*)$/i,
+    // `text2` catches the task when it precedes the time clause ("remind me
+    // to X in 20 min"); parseReminder falls back to it when `text` is empty.
+    // Without it the leading `.*?` swallowed the task and the reminder fired
+    // as a bare "time's up!".
+    remind: /\bremind(?:\s+me)?\b\s*(?:to|that|about)?\s*(?<text2>.*?)\s*\b(?:in|after)\s+(?<amt>\d{1,4})\s*(?<unit>hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b\s*(?:to|that|about)?\s*(?<text>.*)$/i,
     remind2: /\b(?:in|after)\s+(?<amt>\d{1,4})\s*(?<unit>hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b[,，]?\s*remind(?:\s+me)?\b\s*(?:to|that|about)?\s*(?<text>.*)$/i,
-    remindAt: /\bremind(?:\s+me)?\b.*?\bat\s+(?<hh>\d{1,2})(?::(?<mm>\d{2}))?\s*(?<ampm>am|pm)?\b\s*(?:to|that|about)?\s*(?<text>.*)$/i,
+    remindAt: /\bremind(?:\s+me)?\b\s*(?:to|that|about)?\s*(?<text2>.*?)\s*\bat\s+(?<hh>\d{1,2})(?::(?<mm>\d{2}))?\s*(?<ampm>am|pm)?\b\s*(?:to|that|about)?\s*(?<text>.*)$/i,
     recap: /\b(recap|daily summary|today'?s summary|what did i do today)\b/i,
     remlist: /\b(?:list|show|what(?:'s| is| are)?|any)\b.{0,16}\breminders?\b|^\s*reminders\??\s*$/i,
-    remclear: /\b(?:clear|cancel|delete|remove)\b.{0,16}\b(?:reminders?|timers?)\b/i,
+    remclear: /\b(?:clear|cancel|delete|remove)\b(?<qual>.{0,16})\b(?:reminders?|timers?)\b/i,
     hints: /\b(adapter|lora|persona|skin|model|update|upgrade|version|switch|load|disable|unload|hf|huggingface|default|vanilla|base|remind|reminders?|timer)\b/i,
   };
   const EN_CLASSIFIER =
@@ -456,7 +490,7 @@
     remindAt: /(?:提醒|叫)(?:我|一下)?[^\d]{0,8}(?<hh>\d{1,2})[:：点](?<mm>\d{1,2})?分?\s*(?<text>.*)$/,
     recap: /(今日|今天).{0,4}(总结|回顾|干了什么|做了什么)|回顾一下今天/,
     remlist: /(?:查看|列出|看看|看下|有什么|有哪些|显示).{0,6}提醒|提醒列表/,
-    remclear: /(?:清空|取消|删除|删掉|全部取消).{0,6}提醒/,
+    remclear: /(?:清空|取消|删除|删掉|全部取消)(?<qual>.{0,6})提醒/,
     hints: /(adapter|lora|人格|皮肤|风格|默认|原版|裸|纯净|普通|猫娘|宝宝|更新|升级|新版|hf|hugging|切|换|装|穿|戴|脱|关掉|关闭|启用|禁用|卸|挂上|套上|不要|别|去掉|取消|废|废掉|model|模型|皮|提醒|定时|计时|闹钟)/i,
   };
   const ZH_CLASSIFIER =
@@ -632,7 +666,7 @@
     remindAt: /(?:提醒|叫)(?:我|一下)?[^\d]{0,8}(?<hh>\d{1,2})[:：點](?<mm>\d{1,2})?分?\s*(?<text>.*)$/,
     recap: /(今日|今天).{0,4}(總結|回顧|幹了什麼|做了什麼)|回顧一下今天/,
     remlist: /(?:查看|列出|看看|看一下|有什麼|有哪些|顯示).{0,6}提醒|提醒列表/,
-    remclear: /(?:清空|取消|刪除|刪掉|全部取消).{0,6}提醒/,
+    remclear: /(?:清空|取消|刪除|刪掉|全部取消)(?<qual>.{0,6})提醒/,
     hints: /(adapter|lora|人格|皮膚|風格|預設|原版|裸|純淨|普通|貓娘|寶寶|更新|升級|新版|hf|hugging|切|換|裝|穿|戴|脫|關掉|關閉|啟用|禁用|卸|掛上|套上|不要|別|去掉|取消|廢|model|模型|皮|提醒|定時|計時|鬧鐘)/i,
   };
   const ZH_TW_CLASSIFIER =
@@ -808,7 +842,7 @@
     remindAt: /(?<hh>\d{1,2}):(?<mm>\d{2})\s*(?:에)?\s*(?<text>.*?)\s*(?:을|를)?\s*(?:알려|리마인드|알림)/,
     recap: /오늘.{0,6}(요약|정리|뭐 했|뭐했)|리캡/,
     remlist: /(?:리마인드|알림)\s*(?:목록|리스트|뭐|보여|있어)/,
-    remclear: /(?:리마인드|알림).{0,8}(?:취소|삭제|지워)|(?:취소|삭제|지워).{0,8}(?:리마인드|알림)/,
+    remclear: /(?:리마인드|알림)(?<qual>.{0,8})(?:취소|삭제|지워)|(?:취소|삭제|지워)(?<qual2>.{0,8})(?:리마인드|알림)/,
     hints: /(adapter|lora|페르소나|스킨|모델|업데이트|업그레이드|버전|전환|로드|해제|hf|hugging|기본|디폴트|순정|네코|猫娘|model|알려|리마인드|알림|타이머)/i,
   };
   const KO_CLASSIFIER =
@@ -984,7 +1018,7 @@
     remindAt: /(?<hh>\d{1,2}):(?<mm>\d{2})\s*(?:に)?\s*(?<text>.*?)\s*(?:を|って)?(?:教えて|リマインド|知らせて|通知して)/,
     recap: /今日.{0,6}(まとめ|振り返り|何した)|リキャップ/,
     remlist: /(?:リマインド|通知)\s*(?:一覧|リスト|見せて|ある)/,
-    remclear: /(?:リマインド|通知).{0,8}(?:キャンセル|削除|消して|全部消)/,
+    remclear: /(?:リマインド|通知)(?<qual>.{0,8})(?:キャンセル|削除|消して|全部消)/,
     hints: /(adapter|lora|人格|スキン|モデル|アップデート|アップグレード|バージョン|切り替え|装着|外|hf|hugging|デフォルト|素|オリジナル|猫娘|ねこ|model|リマインド|教えて|知らせて|タイマー|通知)/i,
   };
   const JA_CLASSIFIER =

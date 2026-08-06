@@ -1,6 +1,6 @@
 <svg id="mini-stage" xmlns="http://www.w3.org/2000/svg" width="580" height="480" viewBox="-150 -40 580 480" role="img" aria-labelledby="title desc" style="pointer-events:none">
   <title id="title">Hamster mini-peek v1 (scripted)</title>
-  <desc id="desc">Mini-mode peek state for clawd-on-desk / MiniCPM-Desk-Pet, right-edge variant (host mirrors for left edge). Triggered when the cursor is over the pet (mouseOverPet): the host pushes the window ~25px into the screen (200ms easeOutQuad) and the hamster reacts curiously — head-tilt about the neck (187,252) via the peek-head-tilt wrapper, raised brows (表情板 surprised path), a small happy open-mouth (attention/happy door-rig, doorInset tuned smaller so the mouth corners stay rounded at low opening), tuft perk from the gravity rest (-32° -> -14°), and a damped sunglasses inertia bob — while both paws stay clamped to the screen edge and slide along it (peek-hands-ext, screen x+ = master y+, paw transforms untouched) with a palm motion-trail (#d8a686, appears during the slide, fades after settle), and the tie blade swings from the push inertia about the knot. NO head turn — the cursor sits on the face so gaze-tracking is meaningless (this is the difference from mini-idle). Default host mode holds the post-peek pose because the real window push/pull is handled by the app; add ?loop=1 for the self-contained showcase/demo rest→push→hold→pull cycle. svg root keeps pointer-events:none. Exposes window.__miniPeek. Pure paths + soft-lift filter, no image/gradient/fetch.</desc>
+  <desc id="desc">Mini-mode peek state for clawd-on-desk / MiniCPM-Desk-Pet, right-edge variant (host mirrors for left edge). Triggered when the cursor is over the pet (mouseOverPet): the host pushes the window ~25px into the screen (200ms easeOutQuad) and the hamster reacts curiously — head-tilt about the neck (187,252) via the peek-head-tilt wrapper, raised brows (the expression sheet surprised path), a small happy open-mouth (attention/happy door-rig, doorInset tuned smaller so the mouth corners stay rounded at low opening), tuft perk from the gravity rest (-32° -> -14°), and a damped sunglasses inertia bob — while both paws stay clamped to the screen edge and slide along it (peek-hands-ext, screen x+ = master y+, paw transforms untouched) with a palm motion-trail (#d8a686, appears during the slide, fades after settle), and the tie blade swings from the push inertia about the knot. NO head turn — the cursor sits on the face so gaze-tracking is meaningless (this is the difference from mini-idle). Default host mode holds the post-peek pose because the real window push/pull is handled by the app; add ?loop=1 for the self-contained showcase/demo rest→push→hold→pull cycle. svg root keeps pointer-events:none. Exposes window.__miniPeek. Pure paths + soft-lift filter, no image/gradient/fetch.</desc>
   <defs>
     <filter id="soft-lift" x="-14%" y="-14%" width="128%" height="128%" color-interpolation-filters="sRGB">
       <feMorphology in="SourceAlpha" operator="dilate" radius="1.45" result="edge-spread"/>
@@ -22,7 +22,7 @@
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
-      <!-- 手 clip = mini-sleep 定稿原 rect 不动不补偿（sleep-peek 同款）-->
+      <!-- Hand clip = the original rect from the final mini-sleep, unmoved and uncompensated (same as sleep-peek) -->
       <clipPath id="mini-paw-clip-right" clipPathUnits="userSpaceOnUse">
         <rect x="340" y="236" width="78" height="64"/>
       </clipPath>
@@ -51,7 +51,7 @@
           </g>
         </g>
 
-        <!-- 歪头 wrapper（好奇歪头，被推一拍歪到角度，绕脖根；爪/领带在它外面不跟）-->
+        <!-- Head-tilt wrapper (a curious tilt: one beat after being pushed it tilts to angle, rotating around the neck root; the paws/tie sit outside it and do not follow) -->
         <g id="peek-head-tilt">
         <g id="ears-layer" data-layer="ears">
           <g id="left-ear" data-part="left-ear">
@@ -83,17 +83,17 @@
         </g>
 
         <g id="face-layer" data-layer="face">
-          <!-- 眉 = 母版 neutral path（JS lerp 到 surprised 挑眉）-->
+          <!-- Brows = the master neutral path (JS lerps them to the surprised raised brows) -->
           <g id="brows" data-part="brows">
             <path id="left-brow" d="M127 116 C137 108 148 110 154 118" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
             <path id="right-brow" d="M247 116 C237 108 226 110 220 118" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
           </g>
-          <!-- 醒着 = 睁眼椭圆（墨镜挡住，语义上是醒的）-->
+          <!-- Awake = the open-eye ellipse (hidden behind the sunglasses, but semantically awake) -->
           <g id="eyes" data-part="eyes">
             <ellipse id="left-eye" cx="138" cy="157" rx="12.5" ry="17" fill="#5a300f"/>
             <ellipse id="right-eye" cx="237" cy="157" rx="12.5" ry="17" fill="#5a300f"/>
           </g>
-          <!-- 墨镜惯性微晃 wrapper：被推那下墨镜阻尼振荡一下再归位 -->
+          <!-- Sunglasses inertia wobble wrapper: on the push they damp-oscillate once before returning to rest -->
           <g id="peek-glasses-bob">
             <g id="sunglasses" data-part="sunglasses">
               <g id="left-sunglass" data-part="left-sunglass">
@@ -123,7 +123,7 @@
         </g>
         </g><!-- /peek-head-tilt -->
 
-        <!-- peek 手追边 wrapper：屏幕系 x+ = 母版系 y+，纯平移（定稿串不碰、不翻爪）-->
+        <!-- peek hand-follows-edge wrapper: screen-space x+ = master-space y+, pure translation (the final string is untouched and the paw is not flipped) -->
         <g id="peek-hands-ext">
         <g id="hands-layer" data-layer="hands-above-face">
           <g id="left-hand" data-part="left-hand" clip-path="url(#mini-paw-clip-left)"
@@ -139,7 +139,7 @@
         </g>
         </g><!-- /peek-hands-ext -->
 
-        <!-- 领带微摆 wrapper（领结钉死、下摆甩，sleep-peek 同款）-->
+        <!-- Tie micro-sway wrapper (the knot is pinned and the blade swings, same as sleep-peek) -->
         <g id="peek-tie-sway">
         <g id="tie" data-part="tie" transform="translate(153 260)">
           <g id="tie-blade-sway">
@@ -155,7 +155,7 @@
       </g>
     </g>
 
-    <!-- 手掌运动轨迹层（sleep-peek 同款）：手随边平移时贴爪头上下缘的细拖尾，手掌同色，到位渐隐 -->
+    <!-- Palm motion-trail layer (same as sleep-peek): a thin trail hugging the top and bottom edges of the paw tip as the hand translates with the edge, in the palm color, fading once settled -->
     <g id="paw-trail-layer" fill="none" stroke="#d8a686" stroke-linecap="round" pointer-events="none">
       <line id="trail-up-top" x1="0" y1="135" x2="0" y2="135" opacity="0"/>
       <line id="trail-up-bottom" x1="0" y1="177" x2="0" y2="177" opacity="0"/>
@@ -168,19 +168,19 @@
   "use strict";
   const svg = document.getElementById("mini-stage");
 
-  // ── confirmed 常量 ──
-  const TILT_PIVOT = { x: 187, y: 252 };   // 歪头轴 = 母版系脖根（sleep-peek/alert 同款）
-  const TUFT_GRAVITY = -32;                 // 呆毛重力下垂角（mini base pose 定稿）
+  // ── confirmed constants ──
+  const TILT_PIVOT = { x: 187, y: 252 };   // head-tilt axis = the neck root in master space (same as sleep-peek/alert)
+  const TUFT_GRAVITY = -32;                 // ahoge gravity droop angle (from the final mini base pose)
   const BLUSH_BASE_OP = 0.9;
   const BLUSH_CENTERS = { "left-blush": { x: 92, y: 185 }, "right-blush": { x: 281, y: 185 } };
-  // 挑眉 = 表情板 v1 surprised path（逐字）；neutral = 母版默认眉
+  // Raised brows = the expression sheet v1 surprised path (verbatim); neutral = the master default brows
   const BROW = {
     leftNeutral: "M127 116 C137 108 148 110 154 118",
     rightNeutral: "M247 116 C237 108 226 110 220 118",
     leftRaised: "M123 106 C134 96 151 98 160 109",
     rightRaised: "M251 106 C240 96 223 98 214 109"
   };
-  // 开心嘴 = attention/happy 定稿 rig（task-complete-loop-v1 逐字搬运：opening clip > door clip > 三层 fill）
+  // Happy mouth = the final attention/happy rig (ported verbatim from task-complete-loop-v1: opening clip > door clip > three fill layers)
   const MOUTH = {
     cx: 187, cavityY: 205, lowerCavityY: 218,
     sideY: 200, bottomY: 219.5, halfW: 6, doorInset: 8.5, doorRound: 13,
@@ -188,13 +188,13 @@
     bottomPulse: 1.25, insetPulse: 1.1, halfPulse: 0.45, roundPulse: 0.75
   };
 
-  // ── peek 可调参数（tuner state）──
+  // ── peek tunable parameters (tuner state) ──
   const state = {
-    // 推出（sleep-peek 同款）
+    // Push out (same as sleep-peek)
     ext: 51.8, speed: 0.7,
     handDelay: 0, handDur: 200, handEase: 0,
     trailWidth: 1.8, trailOpacity: 0.75, trailFade: 0.45,
-    // 好奇表情
+    // Curious expression
     reactDur: 0.35, tiltAngle: 10, browRaise: 1, mouthOpen: 0.5,
     doorInset: 4, doorRound: 14,
     tuftPerk: -14, glassBob: 5, blushBoost: 0.18, holdMicro: 1.2,
@@ -207,7 +207,7 @@
     { name: "easeOutQuad(host)", fn: (t) => t * (2 - t) },
     { name: "linear", fn: (t) => t }
   ];
-  // 推出时间线（sleep-peek 同款）：贴边 1.2s → 推出 0.2s → 保持 2s → 缩回 0.2s
+  // Push-out timeline (same as sleep-peek): 1.2s against the edge → a 0.2s push → a 2s hold → a 0.2s retract
   const T_REST = 1.2, T_PUSH = 0.2, T_HOLD = 2.0, T_PULL = 0.2;
   const T_TOTAL = T_REST + T_PUSH + T_HOLD + T_PULL;
   const LOOP_MODE = /[?&]loop=1\b/.test(location.search);
@@ -215,7 +215,7 @@
   const EDGE_BASE = 235;
   const hostEase = EASES[0].fn;
 
-  // ── 工具 ──
+  // ── Utilities ──
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smooth01(v) { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); }
@@ -239,7 +239,7 @@
     return from.replace(/-?\d*\.?\d+/g, () => { const v = lerp(a[i], b[i], t); i += 1; return fmt(v); });
   }
 
-  // ── 开心嘴 rig（attention/happy 定稿逐字搬运：opening clip > door clip > 三层 fill；W 线最上）──
+  // ── Happy-mouth rig (ported verbatim from the final attention/happy: opening clip > door clip > three fill layers; the W line on top) ──
   function installMouthRig() {
     const noseMouth = svg.querySelector("#nose-mouth");
     const nose = svg.querySelector("#nose-fill");
@@ -372,7 +372,7 @@
     }
   }
 
-  // ── 腮红被逗到（淡显）：boost 0..1 → opacity 微增 + 绕中心轻微放大 ──
+  // ── Amused blush (a faint appearance): boost 0..1 → a slight opacity increase + a small scale-up around the center ──
   function applyBlush(boost) {
     Object.keys(BLUSH_CENTERS).forEach((id) => {
       const node = svg.querySelector(`#${id}`);
@@ -384,7 +384,7 @@
     });
   }
 
-  // ── 推出时间线（sleep-peek 同款）：返回 edgeP / handP（0=贴边,1=推出 ext）+ phase + pushSince ──
+  // ── Push-out timeline (same as sleep-peek): returns edgeP / handP (0 = against the edge, 1 = pushed out to ext) + phase + pushSince ──
   function peekAt(tSec) {
     const fz = document.getElementById("freeze-hold");
     const freeze = !LOOP_MODE || (fz ? fz.checked : false);
@@ -407,7 +407,7 @@
     return { edgeP, handP, phase: p, pushSince };
   }
 
-  // ── 好奇表情进度：rest=0 → push 后 reactDur 内 easeOutBack ramp → hold 满 → pull 收回 ──
+  // ── Curious-expression progress: rest=0 → an easeOutBack ramp over reactDur after the push → full during the hold → withdrawn on the pull ──
   function exprAt(phase) {
     if (phase < T_REST) return 0;
     if (phase < T_REST + T_PUSH + T_HOLD) {
@@ -418,14 +418,14 @@
     return 1 - hostEase(clamp(sincePull / T_PULL, 0, 1));
   }
 
-  // ── 每帧 ──
+  // ── Per frame ──
   let t0 = performance.now();
   function frame(now) {
     const t = (now - t0) / 1000 * state.speed;
     const pk = peekAt(t);
     const { edgeP, handP } = pk;
 
-    // ① 推出模拟：边 + 遮罩（sleep-peek 逐字）
+    // ① Push-out simulation: the edge + the mask (verbatim from sleep-peek)
     const edgeX = EDGE_BASE + state.ext * edgeP;
     const mask = document.getElementById("edge-mask");
     const line = document.getElementById("edge-line");
@@ -434,11 +434,11 @@
     if (line) { line.setAttribute("x1", fmt(edgeX)); line.setAttribute("x2", fmt(edgeX)); }
     if (text) text.setAttribute("x", fmt(edgeX + 4));
 
-    // ② 手随边平移（sleep-peek 逐字）：屏幕 x+ = 母版 y+，爪钉边纯平移，定稿串不碰
+    // ② The hand translates with the edge (verbatim from sleep-peek): screen x+ = master y+, the paw is pinned to the edge with pure translation, and the final string is untouched
     const off = state.ext * handP;
     setT("peek-hands-ext", off > .01 ? `translate(0 ${fmt(off)})` : "");
 
-    // ③ 手掌运动轨迹（sleep-peek 逐字）：推出时贴爪头出现、到位渐隐
+    // ③ Palm motion trail (verbatim from sleep-peek): it appears along the paw tip during the push and fades once settled
     const dlyS = state.handDelay / 1000, durS = Math.max(.01, state.handDur / 1000);
     let trailAlpha = 0;
     if (pk.pushSince >= 0 && off > 0.5) {
@@ -455,46 +455,46 @@
       n.setAttribute("opacity", fmt(trailA));
     });
 
-    // ④ 好奇表情（被推出来同步 ramp，pull 收回）
+    // ④ Curious expression (ramping in sync with being pushed out, withdrawn on the pull)
     const exprP = exprAt(pk.phase);
     const holdActive = pk.phase >= T_REST + T_PUSH && pk.phase < T_REST + T_PUSH + T_HOLD;
     const holdT = Math.max(0, pk.phase - T_REST - T_PUSH);
     const holdRamp = holdActive ? smooth01(holdT / 0.3) : 0;
 
-    // 歪头：exprP 含 easeOutBack 过冲（被推歪一下回弹）+ 保持段呼吸微摆
+    // Head tilt: exprP includes an easeOutBack overshoot (tilted by the push, then springing back) + a breathing micro-sway during the hold
     const microSway = Math.sin(2 * Math.PI * holdT / 2.6) * state.holdMicro * holdRamp;
     const tilt = state.tiltAngle * exprP + microSway;
     setT("peek-head-tilt", Math.abs(tilt) > .02 ? `rotate(${fmt(tilt)} ${TILT_PIVOT.x} ${TILT_PIVOT.y})` : "");
 
-    // 挑眉：neutral → surprised raised；单挑只挑右眉
+    // Raised brows: neutral → surprised raised; a single raise lifts only the right brow
     const raise = clamp(exprP, 0, 1) * state.browRaise;
     const lb = svg.querySelector("#left-brow");
     const rb = svg.querySelector("#right-brow");
     if (lb) lb.setAttribute("d", lerpPathNumbers(BROW.leftNeutral, BROW.leftRaised, browSingle ? 0 : raise));
     if (rb) rb.setAttribute("d", lerpPathNumbers(BROW.rightNeutral, BROW.rightRaised, raise));
 
-    // 开心小笑嘴：exprP 控开口 + 保持段脉动
+    // A small happy smile: exprP controls the opening + pulsing during the hold
     mouthProgress = state.mouthOpen * 100 * clamp(exprP, 0, 1);
     mouthPulseT = holdActive ? (0.5 + 0.5 * Math.sin(2 * Math.PI * holdT / 2.2)) * holdRamp : 0;
     applyMouthPose();
 
-    // 呆毛：从重力垂(-32) 竖到 tuftPerk + 保持段轻飘（错相）
+    // Ahoge: rises from the gravity droop (-32) to tuftPerk + a light drift during the hold (out of phase)
     const floatL = Math.sin(2 * Math.PI * 0.7 * holdT) * 2 * holdRamp;
     const floatR = Math.sin(2 * Math.PI * 0.7 * holdT + 0.9) * 2 * holdRamp;
     const tuftBase = lerp(TUFT_GRAVITY, state.tuftPerk, clamp(exprP, 0, 1));
     setT("left-tuft", `rotate(${fmt(tuftBase + floatL)} 182 49)`);
     setT("right-tuft", `rotate(${fmt(tuftBase + floatR)} 200 50)`);
 
-    // 墨镜被推惯性晃：push 起阻尼振荡，约 0.7s 衰减归位
+    // Sunglasses inertia wobble from the push: a damped oscillation that decays back to rest in about 0.7s
     const bob = pk.pushSince >= 0
       ? -state.glassBob * Math.sin(2 * Math.PI * 2.4 * pk.pushSince) * Math.exp(-pk.pushSince * 3.0)
       : 0;
     setT("peek-glasses-bob", Math.abs(bob) > .02 ? `translate(0 ${fmt(bob)})` : "");
 
-    // 腮红被逗到
+    // Amused blush
     applyBlush(clamp(exprP, 0, 1) * state.blushBoost);
 
-    // 领带下摆：被推那下惯性甩（阻尼振荡，软部件被推反应，幅度比 hold 大）+ 保持段轻摆
+    // Tie blade: an inertial swing on the push (a damped oscillation — the soft-part reaction to being pushed, with a larger amplitude than the hold) + a light sway during the hold
     const tiePush = pk.pushSince >= 0
       ? state.tieSwayAmp * 2.4 * Math.sin(2 * Math.PI * 1.7 * pk.pushSince) * Math.exp(-pk.pushSince * 2.0)
       : 0;
@@ -506,7 +506,7 @@
     requestAnimationFrame(frame);
   }
 
-  function refreshJson() {} // 面板已剥离(导出无 tuner)
+  function refreshJson() {} // the panel has been stripped (exports carry no tuner)
 
   installMouthRig();
   requestAnimationFrame(frame);

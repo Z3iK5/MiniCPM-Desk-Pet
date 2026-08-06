@@ -6,7 +6,7 @@
 </g>
 <script type="application/ecmascript"><![CDATA[
 /* =========================================================================
- * Cloudling 主体几何 (沿用 V2 视觉定稿, 跟 carrying-v5 / idle-to-sleeping-v1 同源)
+ * Cloudling body geometry (follows the final V2 visual, same source as carrying-v5 / idle-to-sleeping-v1)
  * ========================================================================= */
 const CLOUD_D = "M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388z";
 
@@ -58,22 +58,24 @@ function catmullRomClosedPath(points, tension = 1) {
 }
 
 /* =========================================================================
- * 径向射线投影: 从中心 (cx,cy) 沿角度 angle 射出, 与圆角矩形边界求交.
- * 这是 building 通用 morph 工具 — 后续 7 个形状只要换边界几何就能复用.
+ * Radial ray projection: cast from the center (cx,cy) at the given angle and intersect
+ * with a rounded-rectangle boundary.
+ * This is building's general-purpose morph utility — the other 7 shapes reuse it by
+ * swapping only the boundary geometry.
  * ========================================================================= */
 function rayToRoundedRect(angle, cx, cy, halfW, halfH, r) {
   const dx = Math.cos(angle), dy = Math.sin(angle);
-  // 1. 先求射线与无圆角矩形的最近交点
+  // 1. First find the nearest intersection of the ray with the un-rounded rectangle
   let t = Infinity;
   if (Math.abs(dx) > 1e-9) t = Math.min(t, halfW / Math.abs(dx));
   if (Math.abs(dy) > 1e-9) t = Math.min(t, halfH / Math.abs(dy));
   let px = cx + dx * t;
   let py = cy + dy * t;
-  // 2. 检查交点是否落在圆角象限内
+  // 2. Check whether that intersection falls inside a corner-radius quadrant
   const lx = Math.abs(px - cx);
   const ly = Math.abs(py - cy);
   if (lx > halfW - r - 1e-6 && ly > halfH - r - 1e-6) {
-    // 落在圆角象限 → 用射线与圆求交
+    // Inside a corner quadrant → intersect the ray with the circle instead
     const sx = px >= cx ? 1 : -1;
     const sy = py >= cy ? 1 : -1;
     const ccx = cx + sx * (halfW - r);
@@ -102,7 +104,7 @@ function makeRoundedRectTargetPoints(halfW, halfH, r) {
 }
 
 /* =========================================================================
- * 多形态 body path: cloud / terminal / module / monitor / envelope
+ * Multi-shape body path: cloud / terminal / module / monitor / envelope
  * ========================================================================= */
 function softenTargetPoints(targetPoints, amount) {
   return SOFT_CLOUD_POINTS.map((cp, i) => ({
@@ -140,7 +142,7 @@ function makeShapePointSets() {
 }
 
 /* =========================================================================
- * 默认参数
+ * Default parameters
  * ========================================================================= */
 const DEFAULTS = {
   T_CYCLE: 5.4,
@@ -162,22 +164,22 @@ const DEFAULTS = {
   monitorMorphAmount: 0.93,
   envelopeMorphAmount: 0.93,
 
-  // 终端窗口几何
+  // Terminal window geometry
   terminalHalfW: 11.2,
   terminalHalfH: 7.3,
   terminalCornerR: 1.15,
 
-  // 终端装饰
-  titleBarH: 1.35,         // 标题栏高度
-  screenInset: 1.20,       // 屏幕距主体边距, 留出更厚白色边框
+  // Terminal decoration
+  titleBarH: 1.35,         // title bar height
+  screenInset: 1.20,       // inset from the body edge to the screen, leaving a thicker white border
 
-  // 模块方块几何
+  // Module block geometry
   squareHalfW: 9.4,
   squareHalfH: 9.0,
   squareCornerR: 2.35,
   moduleDepth: 1.15,
 
-  // 显示器
+  // Monitor
   monitorHalfW: 10.8,
   monitorHalfH: 6.25,
   monitorCornerR: 1.0,
@@ -189,7 +191,7 @@ const DEFAULTS = {
   standBaseH: 0.9,
   standBaseR: 0.38,
 
-  // 信封
+  // Envelope
   envHalfW: 11.0,
   envHalfH: 6.6,
   envCornerR: 1.05,
@@ -205,19 +207,19 @@ const DEFAULTS = {
   springDamping: 5.5,
   springDuration: 0.65,
 
-  // 呼吸
+  // Breathing
   breathLow: 0.97,
   breathHigh: 1.02,
 
-  // 眼睛
+  // Eyes
   eyeLeftX: 9,
   eyeRightX: 15,
   eyeWidth: 2.6,
   eyeHeight: 5,
   eyeY: 9.5,
-  eyeFlashStrength: 0.5,    // 变身瞬间眼睛亮度增强 (0-1)
+  eyeFlashStrength: 0.5,    // eye brightness boost at the moment of transformation (0-1)
 
-  // 阴影
+  // Shadow
   cloudShadowOpacity: 0.28,
 };
 
@@ -226,7 +228,7 @@ let paused = false;
 let scrubbing = false;
 
 /* =========================================================================
- * defs (复用 cloudling 标准件)
+ * defs (reusing the standard cloudling parts)
  * ========================================================================= */
 function commonDefs(p, cloudD) {
   return `
@@ -257,7 +259,7 @@ function commonDefs(p, cloudD) {
 }
 
 /* =========================================================================
- * cloudling 主体 (edge-system + drop shadow + 高光) — 跟 carrying-v5 同款
+ * cloudling body (edge-system + drop shadow + highlight) — same as carrying-v5
  * ========================================================================= */
 function makeCloudlingBody(p, f) {
   const terminalOpacity = f.opacities.terminal;
@@ -384,7 +386,7 @@ function makeCloudlingBody(p, f) {
 }
 
 /* =========================================================================
- * 眼睛 (capsule + 闭眼线 + smile, 锚点固定 9,12 / 15,12)
+ * Eyes (capsule + closed-eye line + smile, anchored at 9,12 / 15,12)
  * ========================================================================= */
 function makeEyes(p, f) {
   const mode = f.eyeMode;
@@ -435,7 +437,7 @@ function makeEyes(p, f) {
 }
 
 /* =========================================================================
- * duang duang spring overshoot (跟 carrying-v5 同款)
+ * duang duang spring overshoot (same as carrying-v5)
  * ========================================================================= */
 function springOvershoot(tLocal, amp, freq, damping) {
   if (tLocal < 0) return 0;
@@ -443,7 +445,7 @@ function springOvershoot(tLocal, amp, freq, damping) {
 }
 
 /* =========================================================================
- * 时间线计算
+ * Timeline computation
  * ========================================================================= */
 const EYE_STYLES = {
   cloud:    { left: 9.00, right: 15.00, width: 2.60, height: 5.00, y: 9.50 },
@@ -585,7 +587,7 @@ function computeFrame(t) {
 }
 
 /* =========================================================================
- * 渲染
+ * Rendering
  * ========================================================================= */
 const stage = document.getElementById('stage');
 
@@ -637,7 +639,7 @@ function renderFrame(t) {
 }
 
 /* =========================================================================
- * 主循环 + 控件 (复用 carrying-v5 模板)
+ * Main loop + controls (reusing the carrying-v5 template)
  * ========================================================================= */
 let startT = performance.now();
 let elapsedOffset = 0;

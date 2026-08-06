@@ -10,10 +10,10 @@
 const CLOUD_D = "M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388z";
 
 /* =========================================================================
- * 默认锁定参数
+ * Default locked parameters
  * ========================================================================= */
 const DEFAULTS = {
-  // 静帧摆位 (鹿鹿 2026-04-28 调好)
+  // Static-frame placement (tuned by 鹿鹿 on 2026-04-28)
   bodyTilt: -6,
   hatTx: -2,
   hatTy: -0.4,
@@ -24,16 +24,16 @@ const DEFAULTS = {
   maskRot: -9,
   maskScale: 1.00,
 
-  // 主层: 呼吸
+  // Main layer: breathing
   breathPeriod: 4,
   breathLow: 0.96,
   breathHigh: 1.02,
 
-  // 次层: 帽子独立 sway (异步)
+  // Secondary layer: the hat sways independently (asynchronous)
   hatSwayPeriod: 6,
   hatSwayAmp: 2,
 
-  // 梦境层: Z 字
+  // Dream layer: the Z's
   zEnable: 1,
   zInterval: 1.8,
   zLifetime: 2.9,
@@ -109,7 +109,7 @@ function commonDefs(p) {
 }
 
 /* =========================================================================
- * 部件 (从 sleeping-static-pose v1 复制)
+ * Parts (copied from sleeping-static-pose v1)
  * ========================================================================= */
 function makeFluffyCuff(p, cx, cy, rx, ry, asym, bumps) {
   let parts = [];
@@ -298,20 +298,20 @@ function makeCloudling(p) {
 }
 
 /* =========================================================================
- * Z 字 path - 苹果精致风手写体
- *   流畅手写 Z = 上横 + 下笔斜对角(略带圆滑) + 下横
- *   用 stroke 描边 + linecap=round + 紫蓝渐变 + glow
+ * Z path - refined Apple-style handwriting
+ *   A flowing handwritten Z = top bar + a slightly rounded downward diagonal + bottom bar
+ *   Drawn with a stroke + linecap=round + a purple-blue gradient + glow
  * ========================================================================= */
 function makeZPath() {
-  // 在局部坐标 (-1, -1) 到 (1, 1) 区间内画 Z
-  // 上横: (-1, -1) → (1, -1) 但末端略弯 (Q 控制点)
-  // 斜杠: (1, -1) → (-1, 1) 略带 S 弧
-  // 下横: (-1, 1) → (1, 1) 末端略弯
+  // Draw the Z within local coordinates (-1, -1) to (1, 1)
+  // Top bar: (-1, -1) → (1, -1) with a slight bend at the end (a Q control point)
+  // Diagonal: (1, -1) → (-1, 1) with a slight S curve
+  // Bottom bar: (-1, 1) → (1, 1) with a slight bend at the end
   return "M -1.0 -1.0 Q 0.0 -1.0 1.0 -1.0 Q 1.05 -0.85 0.6 -0.4 Q 0 0.1 -0.6 0.6 Q -1.05 0.95 -1.0 1.0 Q 0.0 1.0 1.0 1.0";
 }
 
 /* =========================================================================
- * 渲染静态结构 + 用 JS RAF 驱动 transform / Z 字
+ * Render the static structure + drive the transform / Z's with a JS RAF
  * ========================================================================= */
 const stage = document.getElementById('stage');
 let svgRoot = null;
@@ -328,8 +328,8 @@ function renderStage() {
   const cloudling = makeCloudling(p);
   const mask = makeSleepMask(p, params.maskTx, params.maskTy, params.maskRot, params.maskScale);
 
-  // 帽子结构: 整顶帽子作为一个 group, transform-origin 在 cuff 底部 (12, 5.4)
-  // 帽子 sway 围绕这个点 rotate
+  // Hat structure: the whole hat is one group with transform-origin at the bottom of the cuff (12, 5.4)
+  // The hat sway rotates around that point
   const hatStaticTransform = `translate(${params.hatTx} ${params.hatTy}) rotate(${params.hatRot} 12 5.4) scale(${params.hatScale})`;
   const hatInner = `
     <g filter="url(#${p}-shadow)">
@@ -365,10 +365,10 @@ function renderStage() {
         <path id="${p}-cloud-shape" d="${CLOUD_D}"/>
       </defs>
       <g class="scene" transform="rotate(${params.bodyTilt} 12 12)">
-        <!-- 主层: 呼吸 group, 包住 cloudling + hat + mask 整体 scale -->
+        <!-- Main layer: the breathing group, wrapping cloudling + hat + mask in one scale -->
         <g id="breath-group" style="transform-box: fill-box;">
           ${cloudling}
-          <!-- 帽子: 自己的 sway transform 套在静态摆位之上 -->
+          <!-- Hat: its own sway transform layered on top of the static placement -->
           <g id="hat-static" transform="${hatStaticTransform}">
             <g id="hat-sway" style="transform-origin: 12px 5.4px;">
               ${hatInner}
@@ -376,7 +376,7 @@ function renderStage() {
           </g>
           ${mask}
         </g>
-        <!-- 梦境层: Z 字 (在呼吸外, 不跟着主体起伏) -->
+        <!-- Dream layer: the Z's (outside the breathing group, so they don't rise and fall with the body) -->
         <g id="z-container"></g>
       </g>
   `;
@@ -388,7 +388,7 @@ function renderStage() {
 }
 
 /* =========================================================================
- * Z 字 lifecycle 管理
+ * Z lifecycle management
  * ========================================================================= */
 const zList = []; // { bornAt, el }
 let lastZSpawn = -999;
@@ -407,13 +407,13 @@ function spawnZ(now) {
 }
 
 function updateZs(t) {
-  // 出生新 Z
+  // Spawn a new Z
   if (params.zEnable && t - lastZSpawn >= params.zInterval) {
     spawnZ(t);
     lastZSpawn = t;
   }
 
-  // 更新所有 Z 的 transform / opacity
+  // Update the transform / opacity of every Z
   for (let i = zList.length - 1; i >= 0; i--) {
     const z = zList[i];
     const age = t - z.bornAt;
@@ -427,14 +427,14 @@ function updateZs(t) {
 
     const u = age / life; // 0 → 1
 
-    // 位置: 起点 (zStartX, zStartY) → 飘升 + 右飘
+    // Position: from (zStartX, zStartY) → drifting up and to the right
     const x = params.zStartX + params.zDriftX * u;
     const y = params.zStartY - params.zRiseDist * u;
 
-    // 大小: 出生 max → 末段 min
+    // Size: max at birth → min at the end
     const size = params.zMaxSize + (params.zMinSize - params.zMaxSize) * u;
 
-    // 透明度: 三段: 淡入 (0-0.18) → 平稳 (0.18-0.7) → 淡出 (0.7-1)
+    // Opacity in three parts: fade in (0-0.18) → steady (0.18-0.7) → fade out (0.7-1)
     let opacity;
     if (u < 0.18) {
       opacity = (u / 0.18) * params.zMaxOpacity;
@@ -444,7 +444,7 @@ function updateZs(t) {
       opacity = params.zMaxOpacity * (1 - (u - 0.7) / 0.3);
     }
 
-    // 微小的 sway (Z 字飘动时左右摆一点)
+    // A tiny sway (the Z's rock slightly as they drift)
     const sway = Math.sin(age * 2.0) * 0.3;
 
     z.el.setAttribute('transform', `translate(${(x + sway).toFixed(2)} ${y.toFixed(2)}) scale(${size.toFixed(2)})`);
@@ -453,7 +453,7 @@ function updateZs(t) {
 }
 
 /* =========================================================================
- * 主循环
+ * Main loop
  * ========================================================================= */
 let startT = performance.now();
 let pausedAt = 0;
@@ -466,21 +466,21 @@ function loop(now) {
   }
   const t = (now - startT) / 1000 + elapsedOffset;
 
-  // 主层呼吸: scale 在 breathLow .. breathHigh 之间正弦
+  // Main-layer breathing: scale oscillates sinusoidally between breathLow .. breathHigh
   const breathPhase = (Math.cos(2 * Math.PI * t / params.breathPeriod) + 1) / 2; // 0..1
   const breathScale = params.breathLow + (params.breathHigh - params.breathLow) * breathPhase;
   if (cloudGroup) {
     cloudGroup.setAttribute('transform', `translate(12 12) scale(${breathScale.toFixed(4)}) translate(-12 -12)`);
   }
 
-  // 次层帽子 sway: 异步 sin, 围绕 (12, 5.4) rotate
+  // Secondary-layer hat sway: an asynchronous sin, rotating around (12, 5.4)
   const hatPhase = Math.sin(2 * Math.PI * t / params.hatSwayPeriod);
   const hatRotDeg = hatPhase * params.hatSwayAmp;
   if (hatGroup) {
     hatGroup.setAttribute('transform', `rotate(${hatRotDeg.toFixed(3)} 12 5.4)`);
   }
 
-  // Z 字
+  // The Z's
   updateZs(t);
 
   requestAnimationFrame(loop);

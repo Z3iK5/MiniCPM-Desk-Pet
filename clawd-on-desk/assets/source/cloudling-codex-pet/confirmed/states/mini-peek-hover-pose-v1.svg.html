@@ -126,7 +126,7 @@ body.light .cloud-drop-shadow { flood-opacity: .13; }
 
 <h1>Cloudling — mini-peek <span class="tag">eye morph v3</span></h1>
 <div class="meta">
-  Mini-peek 修正版: <b>runtime 负责探出, SVG 负责 hover 后眼睛从 mini-idle morph 到正常 idle-follow + 身体 duangduang</b>。正式文件保留完整 Cloudling, 贴边遮挡交给运行时窗口位置。
+  The corrected mini-peek: <b>the runtime handles the peek-out; the SVG handles morphing the eyes from mini-idle to normal idle-follow on hover + the body duangduang</b>. The final file keeps the complete Cloudling, with edge occlusion left to the runtime window position.
 </div>
 
 <div class="workspace">
@@ -186,63 +186,63 @@ body.light .cloud-drop-shadow { flood-opacity: .13; }
   </div>
 
   <aside class="controls">
-    <h2>hover duang 参数</h2>
+    <h2>hover duang parameters</h2>
     <label>
-      <span>停住 X</span>
+      <span>Settle X</span>
       <input id="settle-tx" type="range" min="-0.80" max="0.35" step="0.05" value="-0.22">
       <span class="v" id="settle-tx-v">-0.22</span>
     </label>
     <label>
-      <span>停住 scale</span>
+      <span>Settle scale</span>
       <input id="settle-scale" type="range" min="0.98" max="1.05" step="0.005" value="1.012">
       <span class="v" id="settle-scale-v">1.012</span>
     </label>
     <label>
-      <span>停住倾角</span>
+      <span>Settle tilt</span>
       <input id="settle-rot" type="range" min="-4" max="3" step="0.25" value="-0.65">
       <span class="v" id="settle-rot-v">-0.65</span>
     </label>
     <label>
-      <span>回 idle 眼</span>
+      <span>Return to idle eyes</span>
       <input id="eye-return" type="range" min="0.12" max="0.46" step="0.02" value="0.24">
       <span class="v" id="eye-return-v">0.24</span>
     </label>
     <label>
-      <span>duang 力度</span>
+      <span>duang power</span>
       <input id="duang-power" type="range" min="0" max="1.80" step="0.05" value="1.16">
       <span class="v" id="duang-power-v">1.16</span>
     </label>
     <label>
-      <span>duang 时长</span>
+      <span>duang duration</span>
       <input id="duang-dur" type="range" min="0.70" max="1.60" step="0.05" value="1.12">
       <span class="v" id="duang-dur-v">1.12</span>
     </label>
     <label>
-      <span>duang 次数</span>
+      <span>duang cycles</span>
       <input id="duang-cycles" type="range" min="3.20" max="6.20" step="0.10" value="4.80">
       <span class="v" id="duang-cycles-v">4.80</span>
     </label>
     <label>
-      <span>rim 强度</span>
+      <span>rim strength</span>
       <input id="rim-power" type="range" min="0.70" max="1.80" step="0.05" value="1.30">
       <span class="v" id="rim-power-v">1.30</span>
     </label>
     <label class="cb">
       <input id="light-mode" type="checkbox">
-      <span>浅色背景</span>
+      <span>Light background</span>
     </label>
     <div class="readout">
-      <div>base: runtime 先探出; SVG 从 mini-idle 眼睛 morph 到正常 idle-follow 眼睛。</div>
+      <div>base: the runtime peeks out first; the SVG morphs the eyes from mini-idle to normal idle-follow.</div>
       <div id="pose-readout">pose: tx -0.22, scale 1.012, rot -0.65deg</div>
       <div id="shake-readout">duang: power 1.16 / 1.12s / cycles 4.80</div>
       <div id="eye-readout">eyes: mini 2.2×4.65 gap 4.4 -> idle 2.6×5 gap 6</div>
-      <div>confirmed 保留完整 Cloudling; 贴边遮挡由 runtime 处理。</div>
+      <div>confirmed: the complete Cloudling is kept; edge occlusion is handled by the runtime.</div>
     </div>
   </aside>
 </div>
 
 <div class="hint">
-  这是 hover 后的反应动画, 不内置 25px 探出动画；眼睛从 mini-idle 软变到正常 idle-follow, 身体随后 duangduang, 探出/收回由主仓库 mini runtime 完成。
+  This is the post-hover reaction animation and does not include the 25px peek-out itself; the eyes soften from mini-idle into normal idle-follow and the body then duangduangs, while the peek-out/retract is done by the main repo's mini runtime.
 </div>
 
 <script>

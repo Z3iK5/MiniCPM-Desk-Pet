@@ -288,7 +288,7 @@ function applyEvent({ state, prefs, files }, event) {
 
   if (event.type === EVENTS.SIDECAR_START_FAILED) {
     if (state !== STATES.SWITCHING_TO_LEGACY) return illegal(state);
-    // Per plan §"切 native → legacy" rule 4: stay legacy-selected with failed
+    // Per plan §"switch native → legacy" rule 4: stay legacy-selected with failed
     // status. State still resolves to LEGACY_ACTIVE (so the UI doesn't snap
     // back to NATIVE_ACTIVE and confuse the user about which mode is
     // "selected"), but we emit a runtime-status side-effect so the UI can

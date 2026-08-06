@@ -1,118 +1,124 @@
 ---
 name: custom-lora-persona
 description: >-
-  帮用户给 MiniCPM-Desk-Pet 桌宠做一个自定义人格 / 皮肤：微调一个 LoRA、转成 GGUF、
-  在 App 里上传并切换。覆盖"训练 → 转 GGUF → 上传 → 启用"的完整链路。
-  Use when the user wants a custom desktop-pet persona, asks
-  "做一个自己的桌宠人格 / 角色", "训练 / 上传自定义 LoRA", "把我的 LoRA 用到桌宠上",
-  "convert LoRA to GGUF for the pet", or hits errors uploading a .gguf adapter in Settings.
+  Help the user build a custom persona / skin for the MiniCPM-Desk-Pet: fine-tune a LoRA,
+  convert it to GGUF, then upload and switch to it in the app. Covers the full
+  "train → convert to GGUF → upload → enable" chain.
+  Use when the user wants a custom desktop-pet persona, asks to
+  "make my own pet persona / character", "train / upload a custom LoRA",
+  "use my LoRA on the desk pet", "convert LoRA to GGUF for the pet",
+  or hits errors uploading a .gguf adapter in Settings.
 ---
 
-# 给桌宠做一个自定义 LoRA 人格
+# Building A Custom LoRA Persona For The Desk Pet
 
-MiniCPM-Desk-Pet 支持上传你自己的 **LoRA 适配器**，给桌宠换一套说话风格 / 人格（内置的「猫娘」就是这么来的）。这条 Skill 把整个链路串起来：
+MiniCPM-Desk-Pet lets you upload your own **LoRA adapter** to give the pet a different speaking style / persona (the built-in 猫娘 "catgirl" persona was made this way). This skill ties the whole chain together:
 
 ```
-  微调 LoRA            转成 GGUF              在 App 里
- (任一框架)   ──►   (llama.cpp 转换)   ──►   上传 + 启用
- PEFT adapter        adapter.gguf            Settings → MiniCPM
+  Fine-tune a LoRA        Convert to GGUF            In the app
+  (any framework)  ──►  (llama.cpp conversion)  ──►  upload + enable
+  PEFT adapter          adapter.gguf                Settings → MiniCPM
 ```
 
-> **关键认知**：App 的后端是 `llama-server`，它只认 **GGUF 格式的 LoRA 适配器**（通过 `--lora` 加载）。
-> 大多数微调框架产出的是 PEFT 格式（`adapter_model.safetensors`），**不能直接上传**——中间必须做一次
-> `safetensors → GGUF` 的转换。这是最容易卡住的地方。
+> **Key thing to understand**: the app's backend is `llama-server`, which only accepts
+> **LoRA adapters in GGUF format** (loaded via `--lora`).
+> Most fine-tuning frameworks emit PEFT format (`adapter_model.safetensors`), which
+> **cannot be uploaded directly** — a `safetensors → GGUF` conversion must happen in between.
+> This is where people get stuck most often.
 
-## 前提：必须针对 MiniCPM5-1B 训练
+## Prerequisite: You Must Train Against MiniCPM5-1B
 
-桌宠跑的就是 MiniCPM5-1B（GGUF）。你的 LoRA **必须基于同一个 base 模型**训练，否则适配器套上去等于乱码。
+The pet runs MiniCPM5-1B (GGUF). Your LoRA **must be trained on the same base model**, or applying the adapter produces gibberish.
 
-- base 模型：`openbmb/MiniCPM5-1B`（fp16 HF 版，用于训练）。
-- 训练数据：messages 格式 JSONL，例如
-  `[{"messages":[{"role":"user","content":"..."},{"role":"assistant","content":"..."}]}]`。
+- Base model: `openbmb/MiniCPM5-1B` (the fp16 HF version, used for training).
+- Training data: messages-format JSONL, e.g.
+  `[{"messages":[{"role":"user","content":"..."},{"role":"assistant","content":"..."}]}]`.
 
-## 完整步骤
+## Full Steps
 
-### 1. 训练一个 LoRA（在 OpenBMB/MiniCPM 仓库里做）
+### 1. Train a LoRA (in the OpenBMB/MiniCPM repo)
 
-训练相关的 Skill 都在上游 [`OpenBMB/MiniCPM`](https://github.com/OpenBMB/MiniCPM) 仓库的 `skills/` 下，**不在本仓库**。按硬件挑一个：
+The training-related skills all live under `skills/` in the upstream [`OpenBMB/MiniCPM`](https://github.com/OpenBMB/MiniCPM) repo — **not in this repo**. Pick one based on your hardware:
 
-| 你的情况 | 用哪个 Skill |
+| Your situation | Which skill |
 | --- | --- |
-| 第一次微调，想最省心 | `minicpm5-finetune-llamafactory` |
-| 单张消费级显卡 / 显存吃紧（≤24GB） | `minicpm5-finetune-unsloth`（`load_in_4bit=True` 走 QLoRA） |
-| 还没想好 / 想看全部选项 | `minicpm5-finetune`（路由总览） |
+| First fine-tune, want the easiest path | `minicpm5-finetune-llamafactory` |
+| A single consumer GPU / tight VRAM (≤24GB) | `minicpm5-finetune-unsloth` (`load_in_4bit=True` for QLoRA) |
+| Undecided / want to see all the options | `minicpm5-finetune` (routing overview) |
 
-产物是一个目录，里面有 `adapter_config.json` + `adapter_model.safetensors`。
+The output is a directory containing `adapter_config.json` + `adapter_model.safetensors`.
 
-### 2. 转成 GGUF 适配器（这一步桌宠才认）
+### 2. Convert to a GGUF adapter (this is the format the pet accepts)
 
-同样在上游仓库，有专门的 Skill：**`minicpm5-finetune-gguf-lora`**。核心命令：
+Also upstream, there's a dedicated skill for this: **`minicpm5-finetune-gguf-lora`**. The core command:
 
 ```bash
-# 在 llama.cpp 仓库目录下
-python convert_lora_to_gguf.py /path/to/你的adapter目录 \
+# From inside the llama.cpp repo directory
+python convert_lora_to_gguf.py /path/to/your/adapter-directory \
     --base openbmb/MiniCPM5-1B \
     --outtype f16 \
     --outfile ~/my-pet-persona.gguf
 ```
 
-> 🔑 **最大的坑**：`adapter_config.json` 里记录的 `base_model_name_or_path` 往往是**训练那台机器的绝对路径**，
-> 换到你的机器上找不到。所以**一定要显式传 `--base openbmb/MiniCPM5-1B`**（或 `--base-model-id openbmb/MiniCPM5-1B`）
-> 覆盖它。`--base` 只需要 base 模型的 config，不需要完整权重。
+> 🔑 **The biggest trap**: the `base_model_name_or_path` recorded in `adapter_config.json` is
+> usually an **absolute path on the training machine**, which doesn't exist on yours.
+> So you **must pass `--base openbmb/MiniCPM5-1B` explicitly** (or
+> `--base-model-id openbmb/MiniCPM5-1B`) to override it. `--base` only needs the base model's
+> config, not its full weights.
 
-转出来的 `.gguf` 很小（r=16 的适配器大约几十 MB），这就是要上传的文件。
+The resulting `.gguf` is small (an r=16 adapter is a few tens of MB) — that's the file you upload.
 
-> 本仓库 `adapters/` 下那个内置「猫娘」适配器，旁边的 `adapter_model.f16.gguf` 就是这么从
-> `adapter_model.safetensors` 转出来的——可以照着对。
+> The bundled 猫娘 adapter under this repo's `adapters/` has an `adapter_model.f16.gguf` next to it
+> that was produced from `adapter_model.safetensors` exactly this way — use it as a reference.
 
-### 3. 在 App 里上传
+### 3. Upload it in the app
 
-1. 打开 **Settings → 🐾 MiniCPM**，找到「适配器 (LoRA)」区。
-2. 点 **上传**，选你的 `.gguf` 文件。App 会把它复制进 `<userData>/adapters/uploads/` 并登记。
-3. 填一个**显示名**和**别名**（逗号分隔）。别名用于语音 / 聊天切换，例如设了别名「小狐狸」，之后对桌宠说"换成小狐狸"就能切。
-4. 在适配器列表里**选中**它即可启用——sidecar 会带上你的 `--lora` 重启 `llama-server`。
+1. Open **Settings → 🐾 MiniCPM** and find the "Adapters (LoRA)" section.
+2. Click **Upload** and select your `.gguf` file. The app copies it into `<userData>/adapters/uploads/` and registers it.
+3. Fill in a **display name** and **aliases** (comma-separated). Aliases are used for voice / chat switching — for example, set the alias "little fox" and you can later tell the pet "switch to little fox".
+4. **Select** it in the adapter list to enable it — the sidecar restarts `llama-server` with your `--lora`.
 
-App 的校验（不满足会被拒）：
+The app's validation (uploads that fail it are rejected):
 
-- **只接受单个 `.gguf` 文件**（第 2 步转出来的那个，不是 `.safetensors`，也不是合并后的整模型）。
-- 适配器是叠在 App 自带的 MiniCPM5-1B GGUF base 上跑的，所以**必须针对 MiniCPM5-1B 训练**。
+- **A single `.gguf` file only** (the one from step 2 — not a `.safetensors`, and not a merged full model).
+- The adapter runs on top of the app's bundled MiniCPM5-1B GGUF base, so it **must be trained against MiniCPM5-1B**.
 
-### 4. 验证
+### 4. Verify
 
-切到你的适配器后，对桌宠说几句，看人格 / 语气有没有变。
+After switching to your adapter, chat with the pet a bit and see whether the persona / tone changed.
 
-- **变了** → 成功。
-- **跟原来一模一样** → 适配器没真正生效：多半是第 2 步 `--base` 没对上（base 不匹配），或者你上传错了文件。
-- 想确认 GGUF 是不是合法的 LoRA：`python -c "import gguf; r=gguf.GGUFReader('~/my-pet-persona.gguf'); print(len(r.tensors),'tensors')"`，tensor 数应大于 0。
+- **It changed** → success.
+- **Identical to before** → the adapter isn't really active: most likely `--base` didn't match in step 2 (base mismatch), or you uploaded the wrong file.
+- To confirm the GGUF is a valid LoRA: `python -c "import gguf; r=gguf.GGUFReader('~/my-pet-persona.gguf'); print(len(r.tensors),'tensors')"` — the tensor count should be greater than 0.
 
-## 常见问题
+## FAQ
 
-### 上传时提示「必须是 .gguf 文件」
-你选的是 `.safetensors`（PEFT 原始产物）。回到第 2 步先转成 GGUF。
+### Upload says "must be a .gguf file"
+You picked a `.safetensors` (the raw PEFT output). Go back to step 2 and convert it to GGUF first.
 
-### 上传成功但桌宠没反应 / 像没装一样
-- LoRA 只做**风格偏置**，分量不够时效果不明显——可以加大训练数据 / epoch，或调高 `lora_alpha`。
-- 内置人格（如猫娘）除了 LoRA 还配了**系统提示词**；自定义上传目前主要靠 LoRA 本身的风格。想要更强的人格感，训练数据里就把目标语气/口头禅喂足。
+### Upload succeeded but the pet doesn't react / acts as if nothing is installed
+- A LoRA only applies a **style bias**; when it's too weak the effect is subtle. Increase the training data / epochs, or raise `lora_alpha`.
+- The built-in personas (like 猫娘) also come with a **system prompt** on top of the LoRA; custom uploads currently rely on the LoRA's own style. For a stronger persona, feed plenty of the target tone and catchphrases into the training data.
 
-### 转换报 `can't load base model config` / `FileNotFoundError`
-就是第 2 步那个坑：`adapter_config.json` 里的 base 路径在你机器上不存在。用 `--base openbmb/MiniCPM5-1B` 覆盖。
+### Conversion reports `can't load base model config` / `FileNotFoundError`
+That's the trap from step 2: the base path in `adapter_config.json` doesn't exist on your machine. Override it with `--base openbmb/MiniCPM5-1B`.
 
-### 想删掉上传的适配器
-在同一个适配器列表里删除即可（只能删自己上传的，内置预置删不掉）。如果删的正好是当前启用的，App 会先在 sidecar 侧卸载再删文件。
+### I want to delete an uploaded adapter
+Delete it from the same adapter list (you can only delete your own uploads; built-in presets can't be removed). If you delete the one currently in use, the app unloads it on the sidecar side first, then deletes the file.
 
-### 适配器去哪了 / 文件在哪
-上传的文件在 `<userData>/adapters/uploads/`（dev 模式下是仓库的 `adapters/`）。sidecar 启动时扫描这个目录里的 `*.gguf`。
+### Where did my adapter go / where are the files
+Uploads live in `<userData>/adapters/uploads/` (in dev mode, the repo's `adapters/`). The sidecar scans that directory for `*.gguf` at startup.
 
-## 这条 Skill 不负责什么
+## What This Skill Doesn't Cover
 
-- **怎么训练**（数据准备、超参、跑训练）→ 上游 `minicpm5-finetune*` 系列。
-- **转换命令的全部细节** → 上游 `minicpm5-finetune-gguf-lora`。
-- **从源码部署桌宠** → 本仓库的 `deploy-minicpm-pet`。
+- **How to train** (data preparation, hyperparameters, running the training) → the upstream `minicpm5-finetune*` family.
+- **Every detail of the conversion command** → upstream `minicpm5-finetune-gguf-lora`.
+- **Deploying the pet from source** → this repo's `deploy-minicpm-pet`.
 
-本 Skill 是把上面这些串成"给桌宠做人格"的一条用户视角主线。
+This skill strings those together into a single user-facing path for "give the desk pet a persona".
 
-## 参考
+## References
 
-- 上游训练 / 转换 Skills：[`OpenBMB/MiniCPM`](https://github.com/OpenBMB/MiniCPM) 仓库 `skills/`（`minicpm5-finetune`、`minicpm5-finetune-gguf-lora`）。
-- App 内入口：**Settings → 🐾 MiniCPM → 适配器 (LoRA)**。
-- README 的 Persona Adapters 段落也有简述。
+- Upstream training / conversion skills: the [`OpenBMB/MiniCPM`](https://github.com/OpenBMB/MiniCPM) repo's `skills/` (`minicpm5-finetune`, `minicpm5-finetune-gguf-lora`).
+- In-app entry point: **Settings → 🐾 MiniCPM → Adapters (LoRA)**.
+- The README's Persona Adapters section also gives a brief summary.

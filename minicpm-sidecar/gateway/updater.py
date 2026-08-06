@@ -12,7 +12,7 @@ Backends:
                                   first .gguf sibling in the repo.
 - file://<absolute-path>       a single local .gguf — used when the user
                                   has pre-staged the weight file via
-                                  Settings ("本地模型路径"). Treated as
+                                  Settings ("Local model path"). Treated as
                                   always up-to-date.
 """
 
@@ -31,8 +31,11 @@ from typing import Callable, Iterable, List, Optional
 
 DEFAULT_SOURCE = os.environ.get(
     "MINICPM_UPDATE_SOURCE",
-    # Conservative default until the user supplies an official GGUF repo.
-    "hf://openbmb/MiniCPM5-0.9B-GGUF",
+    # Must match the repo the onboarding download uses (see
+    # clawd-on-desk/src/minicpm-model-download.js). It previously pointed at
+    # openbmb/MiniCPM5-0.9B-GGUF, which does not exist — every update check
+    # failed on a 401 that reads like an auth problem rather than a typo.
+    "hf://openbmb/MiniCPM5-1B-GGUF:MiniCPM5-1B-Q8_0.gguf",
 )
 
 # Suffix for in-flight download files — atomic-renamed on completion so

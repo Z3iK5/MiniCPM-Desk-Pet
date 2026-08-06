@@ -166,10 +166,10 @@ body.light .cloud-drop-shadow { flood-opacity: .13; }
 </head>
 <body>
 
-<h1>Cloudling — paper plane orbit <span class="tag">SVG · 调参 demo</span></h1>
+<h1>Cloudling — paper plane orbit <span class="tag">SVG · tuning demo</span></h1>
 <div class="meta">
-  Cloudling 远端接近完整云朵、近端收缩成好奇小球, 纸飞机用机身 pivot 贴着倾斜椭圆轨道循环绕行.
-  这版验证蓝紫清晰默认配色 / 短尾迹 / 前后掠过球化 / 假 3D 翻面 / idle 眼睛流动与眨眼, 不是最终视觉精修.
+  Cloudling approaches a full cloud shape at the far end and contracts into a curious little ball at the near end, while the paper plane rides its fuselage pivot around a tilted elliptical orbit on a loop.
+  This version validates the clear blue-purple default palette / the short trail / ballification on the near passes / the pseudo-3D flip / the idle eye flow and blinking. It is not the final visual polish.
 </div>
 
 <div class="workspace">
@@ -289,52 +289,52 @@ body.light .cloud-drop-shadow { flood-opacity: .13; }
   </div>
 
   <div class="params">
-    <h3 class="star">主节奏</h3>
-    <label><span>总周期</span><input id="duration" type="range" min="3.8" max="7.2" step="0.1" value="5.2"><span class="v" id="durationV">5.2s</span></label>
+    <h3 class="star">Main rhythm</h3>
+    <label><span>Total period</span><input id="duration" type="range" min="3.8" max="7.2" step="0.1" value="5.2"><span class="v" id="durationV">5.2s</span></label>
 
-    <h3 class="star">小行星轨道</h3>
-    <label><span>横半径 rx</span><input id="rx" type="range" min="10" max="22" step="0.2" value="17.8"><span class="v" id="rxV">17.8</span></label>
-    <label><span>纵半径 ry</span><input id="ry" type="range" min="3.5" max="10" step="0.1" value="4.9"><span class="v" id="ryV">4.9</span></label>
-    <label><span>倾斜角</span><input id="tilt" type="range" min="-40" max="-5" step="1" value="-13"><span class="v" id="tiltV">-13°</span></label>
-    <label><span>起始角</span><input id="theta" type="range" min="0" max="360" step="1" value="0"><span class="v" id="thetaV">0°</span></label>
+    <h3 class="star">Asteroid orbit</h3>
+    <label><span>Horizontal radius rx</span><input id="rx" type="range" min="10" max="22" step="0.2" value="17.8"><span class="v" id="rxV">17.8</span></label>
+    <label><span>Vertical radius ry</span><input id="ry" type="range" min="3.5" max="10" step="0.1" value="4.9"><span class="v" id="ryV">4.9</span></label>
+    <label><span>Tilt angle</span><input id="tilt" type="range" min="-40" max="-5" step="1" value="-13"><span class="v" id="tiltV">-13°</span></label>
+    <label><span>Start angle</span><input id="theta" type="range" min="0" max="360" step="1" value="0"><span class="v" id="thetaV">0°</span></label>
 
-    <h3>纸飞机</h3>
-    <label><span>配色</span><select id="planePalette"><option value="happyPop">Happy 撞色</option><option value="happySoft">Happy 柔和</option><option value="ticketWarm">Ticket 暖橙</option><option value="bluePractical">蓝紫清晰</option></select><span class="v" id="planePaletteV">Happy</span></label>
-    <label><span>尺寸</span><input id="planeScale" type="range" min="0.12" max="0.32" step="0.01" value="0.20"><span class="v" id="planeScaleV">0.20</span></label>
-    <label><span>全局 X</span><input id="planeOffsetX" type="range" min="-8" max="8" step="0.1" value="0"><span class="v" id="planeOffsetXV">0.0</span></label>
-    <label><span>全局 Y</span><input id="planeOffsetY" type="range" min="-8" max="8" step="0.1" value="0"><span class="v" id="planeOffsetYV">0.0</span></label>
-    <label><span>方向修正</span><input id="planeRotOffset" type="range" min="-180" max="180" step="1" value="123"><span class="v" id="planeRotOffsetV">123deg</span></label>
+    <h3>Paper plane</h3>
+    <label><span>Palette</span><select id="planePalette"><option value="happyPop">Happy contrast</option><option value="happySoft">Happy soft</option><option value="ticketWarm">Ticket warm orange</option><option value="bluePractical">Blue-purple clear</option></select><span class="v" id="planePaletteV">Happy</span></label>
+    <label><span>Size</span><input id="planeScale" type="range" min="0.12" max="0.32" step="0.01" value="0.20"><span class="v" id="planeScaleV">0.20</span></label>
+    <label><span>Global X</span><input id="planeOffsetX" type="range" min="-8" max="8" step="0.1" value="0"><span class="v" id="planeOffsetXV">0.0</span></label>
+    <label><span>Global Y</span><input id="planeOffsetY" type="range" min="-8" max="8" step="0.1" value="0"><span class="v" id="planeOffsetYV">0.0</span></label>
+    <label><span>Direction correction</span><input id="planeRotOffset" type="range" min="-180" max="180" step="1" value="123"><span class="v" id="planeRotOffsetV">123deg</span></label>
     <label><span>pivot X</span><input id="pivotX" type="range" min="10" max="28" step="0.1" value="19"><span class="v" id="pivotXV">19.0</span></label>
     <label><span>pivot Y</span><input id="pivotY" type="range" min="10" max="30" step="0.1" value="19"><span class="v" id="pivotYV">19.0</span></label>
-    <label><span>背面缩放</span><input id="backScale" type="range" min="0.55" max="0.90" step="0.01" value="0.71"><span class="v" id="backScaleV">0.71</span></label>
-    <label><span>背面透明</span><input id="backOpacity" type="range" min="0.25" max="0.80" step="0.05" value="0.65"><span class="v" id="backOpacityV">0.65</span></label>
-    <label><span>翻面压缩</span><input id="rollMinScale" type="range" min="0.30" max="0.85" step="0.01" value="0.85"><span class="v" id="rollMinScaleV">0.85</span></label>
+    <label><span>Back-face scale</span><input id="backScale" type="range" min="0.55" max="0.90" step="0.01" value="0.71"><span class="v" id="backScaleV">0.71</span></label>
+    <label><span>Back-face opacity</span><input id="backOpacity" type="range" min="0.25" max="0.80" step="0.05" value="0.65"><span class="v" id="backOpacityV">0.65</span></label>
+    <label><span>Flip compression</span><input id="rollMinScale" type="range" min="0.30" max="0.85" step="0.01" value="0.85"><span class="v" id="rollMinScaleV">0.85</span></label>
 
-    <h3 class="star">手动调飞机</h3>
-    <label class="cb"><input id="manualRotOverride" type="checkbox"><span>手动角度 (保留轨道)</span></label>
-    <label class="cb"><input id="manualPlane" type="checkbox"><span>手动位置 (覆盖轨道)</span></label>
-    <label><span>手动 X</span><input id="manualX" type="range" min="-12" max="40" step="0.1" value="26"><span class="v" id="manualXV">26.0</span></label>
-    <label><span>手动 Y</span><input id="manualY" type="range" min="-10" max="38" step="0.1" value="24"><span class="v" id="manualYV">24.0</span></label>
-    <label><span>手动角度</span><input id="manualRot" type="range" min="-180" max="180" step="1" value="-35"><span class="v" id="manualRotV">-35deg</span></label>
-    <label><span>手动缩放</span><input id="manualScale" type="range" min="0.10" max="0.38" step="0.01" value="0.22"><span class="v" id="manualScaleV">0.22</span></label>
+    <h3 class="star">Manual plane adjustment</h3>
+    <label class="cb"><input id="manualRotOverride" type="checkbox"><span>Manual angle (keep orbit)</span></label>
+    <label class="cb"><input id="manualPlane" type="checkbox"><span>Manual position (override orbit)</span></label>
+    <label><span>Manual X</span><input id="manualX" type="range" min="-12" max="40" step="0.1" value="26"><span class="v" id="manualXV">26.0</span></label>
+    <label><span>Manual Y</span><input id="manualY" type="range" min="-10" max="38" step="0.1" value="24"><span class="v" id="manualYV">24.0</span></label>
+    <label><span>Manual angle</span><input id="manualRot" type="range" min="-180" max="180" step="1" value="-35"><span class="v" id="manualRotV">-35deg</span></label>
+    <label><span>Manual scale</span><input id="manualScale" type="range" min="0.10" max="0.38" step="0.01" value="0.22"><span class="v" id="manualScaleV">0.22</span></label>
     <div class="btn-row">
-      <button id="capturePlane" class="secondary">取当前飞机值</button>
+      <button id="capturePlane" class="secondary">Capture current plane values</button>
     </div>
 
     <h3>Cloudling</h3>
-    <label><span>远端球化</span><input id="morphMin" type="range" min="0" max="0.40" step="0.01" value="0.08"><span class="v" id="morphMinV">8%</span></label>
-    <label><span>近端球化</span><input id="morphMax" type="range" min="0.45" max="0.92" step="0.01" value="0.60"><span class="v" id="morphMaxV">60%</span></label>
-    <label><span>目标 R</span><input id="cloudR" type="range" min="5.5" max="9.0" step="0.1" value="7.0"><span class="v" id="cloudRV">7.0</span></label>
-    <label><span>眼睛追随</span><input id="eyeShift" type="range" min="0" max="1.2" step="0.05" value="1.20"><span class="v" id="eyeShiftV">1.20</span></label>
+    <label><span>Far-end ballification</span><input id="morphMin" type="range" min="0" max="0.40" step="0.01" value="0.08"><span class="v" id="morphMinV">8%</span></label>
+    <label><span>Near-end ballification</span><input id="morphMax" type="range" min="0.45" max="0.92" step="0.01" value="0.60"><span class="v" id="morphMaxV">60%</span></label>
+    <label><span>Target R</span><input id="cloudR" type="range" min="5.5" max="9.0" step="0.1" value="7.0"><span class="v" id="cloudRV">7.0</span></label>
+    <label><span>Eye tracking</span><input id="eyeShift" type="range" min="0" max="1.2" step="0.05" value="1.20"><span class="v" id="eyeShiftV">1.20</span></label>
 
-    <h3>调试</h3>
-    <label class="cb"><input id="showTrail" type="checkbox" checked><span>显示短尾迹</span></label>
-    <label class="cb"><input id="pause" type="checkbox"><span>暂停</span></label>
-    <label class="cb"><input id="bg" type="checkbox"><span>浅色背景</span></label>
+    <h3>Debug</h3>
+    <label class="cb"><input id="showTrail" type="checkbox" checked><span>Show short trail</span></label>
+    <label class="cb"><input id="pause" type="checkbox"><span>Pause</span></label>
+    <label class="cb"><input id="bg" type="checkbox"><span>Light background</span></label>
     <label><span>scrub</span><input id="scrub" type="range" min="0" max="1" step="0.001" value="0"><span class="v" id="scrubV">0%</span></label>
     <div class="btn-row">
-      <button id="play">播放</button>
-      <button id="snap" class="secondary">打印当前参数</button>
+      <button id="play">Play</button>
+      <button id="snap" class="secondary">Print current parameters</button>
     </div>
   </div>
 </div>
@@ -345,7 +345,7 @@ body.light .cloud-drop-shadow { flood-opacity: .13; }
 const CLOUD_D = "M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388z";
 
 const CENTER = { x: 12, y: 12 };
-/* A 版配色下, 视觉机头会被读成右侧白色尖角 TR, 不是命名里的 N 点。 */
+/* With the A palette, the nose reads visually as the white point TR on the right, not the N point in the naming. */
 function visualForwardDeg() {
   return Math.atan2(15.7 - P.pivotY, 34 - P.pivotX) * 180 / Math.PI;
 }

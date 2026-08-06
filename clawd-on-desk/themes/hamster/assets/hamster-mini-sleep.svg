@@ -44,7 +44,7 @@
           </g>
         </g>
 
-        <!-- sleep 呼吸 wrapper:绕 (187,322) 胀缩 = 主线 sleeping-loop 串逐字;横躺后语义=躺着肚子起伏 -->
+        <!-- sleep breathing wrapper: scaling around (187,322) = the main line's sleeping-loop string verbatim; once lying down this reads as the belly rising and falling -->
         <g id="sleep-body-breath">
         <g id="body-layer" data-layer="body">
           <g id="body-belly" data-part="body-belly">
@@ -53,7 +53,7 @@
         </g>
         </g><!-- /sleep-body-breath -->
 
-        <!-- sleep 头耷 wrapper:静态耷角+呼吸微抬,绕脖根 (187,252)(alert 头摆 wrapper 同款结构) -->
+        <!-- sleep head-droop wrapper: a static droop angle + a slight lift on the inhale, around the neck root (187,252) (the same structure as alert's head-sway wrapper) -->
         <g id="sleep-head-tilt">
         <g id="ears-layer" data-layer="ears">
           <g id="left-ear" data-part="left-ear">
@@ -85,19 +85,19 @@
         </g>
 
         <g id="face-layer" data-layer="face">
-          <!-- 睡觉眉 = 主线 sleeping 定稿对称放松拱(逐字),上移滑块离墨镜更远(鹿鹿二轮) -->
+          <!-- Sleeping brows = the main line's final symmetric relaxed sleeping arch (verbatim), with a slider shifting them further from the sunglasses (鹿鹿, round two) -->
           <g id="brows" data-part="brows">
             <path id="left-brow" d="M 127.1 116 C 135.02 106 147.98 106 155.9 116" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
             <path id="right-brow" d="M 247.9 116 C 239.98 106 227.02 106 219.1 116" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
           </g>
-          <!-- 闭眼 = 主线 sleeping 定稿(逐字):睁眼椭圆 opacity 0 + 闭眼弧(墨镜留一丝透,镜后可见,鹿鹿二轮) -->
+          <!-- Closed eyes = the main line's final sleeping (verbatim): the open-eye ellipse at opacity 0 + the closed-eye arc (the sunglasses stay slightly translucent so it shows through, 鹿鹿 round two) -->
           <g id="eyes" data-part="eyes">
             <ellipse id="left-eye" cx="138" cy="157" rx="12.5" ry="17" fill="#5a300f" opacity="0"/>
             <ellipse id="right-eye" cx="237" cy="157" rx="12.5" ry="17" fill="#5a300f" opacity="0"/>
             <path id="sleep-left-eye-arc" data-part="left-sleep-eye-arc" d="M 125.85 158.5 C 132.53 164.5 143.47 164.5 150.15 158.5" fill="none" stroke="#5a300f" stroke-width="4.6" stroke-linecap="round"/>
             <path id="sleep-right-eye-arc" data-part="right-sleep-eye-arc" d="M 224.85 158.5 C 231.53 164.5 242.47 164.5 249.15 158.5" fill="none" stroke="#5a300f" stroke-width="4.6" stroke-linecap="round"/>
           </g>
-          <!-- 腮红:层级在墨镜下面(鹿鹿 2026-06-14;与 mini-enter-sleep 终点一致,切换零跳变) -->
+          <!-- Blush: layered below the sunglasses (鹿鹿, 2026-06-14; matching mini-enter-sleep's end state so the switch has zero jump) -->
           <g id="blushes" data-part="blushes">
             <ellipse id="left-blush" cx="92" cy="185" rx="17" ry="11" fill="#f8aaa2" opacity=".9"/>
             <ellipse id="right-blush" cx="281" cy="185" rx="17" ry="11" fill="#f8aaa2" opacity=".9"/>
@@ -125,7 +125,7 @@
         </g>
         </g><!-- /sleep-head-tilt -->
 
-        <!-- mini 专用 z 序:爪层在脸之上(鹿鹿定稿);睡觉爪扒边不动(鹿鹿拍板) -->
+        <!-- mini-specific z order: the paw layer sits above the face (signed off by 鹿鹿); while sleeping the paw stays gripping the edge, motionless (鹿鹿's call) -->
         <g id="hands-layer" data-layer="hands-above-face">
           <g id="left-hand" data-part="left-hand" clip-path="url(#mini-paw-clip-left)"
              transform="translate(122.5 7) rotate(90 -9.5 268) translate(-9.5 268) scale(1.25) translate(9.5 -268)">
@@ -139,8 +139,8 @@
           </g>
         </g>
 
-        <!-- mini 专用 z 序:领带在手臂之上(鹿鹿定稿);组内 blade 前 knot 后;定稿串写死为 base -->
-        <!-- sleep 领带微摆 wrapper:绕领结中心母版系 (186.5,279) 滞后微摆,可关 0 -->
+        <!-- mini-specific z order: the tie sits above the arms (signed off by 鹿鹿); within the group the blade is in front and the knot behind; the final string is hardcoded as the base -->
+        <!-- sleep tie micro-sway wrapper: a lagging micro-sway around the knot center at master-space (186.5,279), can be turned off with 0 -->
         <g id="sleep-tie-sway">
         <g id="tie" data-part="tie" transform="translate(153 260)">
           <path id="tie-shadow" d="M24 27 L44 27 L54 68 C55 72.5 53 76 49 80 L38 93 C35.5 96 31 96 28.5 93 L17.5 80 C14 76 13 72.5 14.5 68 Z" fill="#000000" opacity=".08" transform="translate(7 6.5) rotate(59.5 33.5 14) translate(2 2)"/>
@@ -154,7 +154,7 @@
       </g>
     </g>
 
-    <!-- Zzz 层:屏幕坐标,头上方往左上(屏幕内上方)飘;几何/节奏=主线 sleeping-loop 三段错相搬运 -->
+    <!-- Zzz layer: screen coordinates, drifting up and to the left above the head (upward within the screen); the geometry and rhythm are the main line's three out-of-phase sleeping-loop segments, ported over -->
     <g id="sleep-zzz-layer" fill="none" stroke="#8a5a3f" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
       <path id="sleep-zzz-large" d="M 0 0 L 29 4 L -3 33 L 25 38" stroke-width="7" opacity="0"/>
       <path id="sleep-zzz-mid" d="M 0 0 L 25 3 L -3 27 L 21 30" stroke-width="6" opacity="0"/>
@@ -171,35 +171,35 @@
     glyphFlipCompensation = !!enabled;
   };
 
-  // ── 可调参数(tuner state)──
+  // ── Tunable parameters (tuner state) ──
   const state = {
-    cycle: 4,                // 2026-06-15 鹿鹿拍板:客户「太木」反馈把节奏从主线 5.6s 调到 4s,与放大幅度配套(快节奏深呼吸);原口径「主线 sleeping-loop 5.6s 同款」已让位给客户「幅度大」要求
-    tilt: 7, tiltBreath: 7.1,  // 头耷角(正值=耷拉程度,apply 取负——呆毛重力同口径)+ 吸气微抬。tiltBreath 2026-06-15 鹿鹿拍板 7.1°(原 1°,客户「太木」反馈;视觉=深呼吸吸气脖子伸直,峰值头抬到水平 +0.1°,几乎归零非反向穿帮);滑块上限 8°
-    breathAmp: 5,            // 身体呼吸系数(×主线 0.024/0.018/1.6)。2026-06-15 鹿鹿拍板 ×5(原 1,客户「喜欢幅度大的」反馈;远端扰动 ~17px,sx ±12%/sy ±9%);滑块上限 5
-    zzzX: 52, zzzY: 86, zzzScale: 1, zzzColor: 0,  // 锚=冒出点(贴上耳,屏幕系上耳(30,131)),鹿鹿二轮:别遮脑袋
-    mouthInset: 16, mouthWobble: 2,  // 主线睡觉 19→22 = base+3*t 同语义
-    browLift: 4,                     // 眉毛放松上移(离墨镜更远,鹿鹿二轮)
+    cycle: 4,                // 2026-06-15, 鹿鹿's call: per the client's "too stiff" feedback, the rhythm moved from the main line's 5.6s to 4s, paired with the larger amplitude (a fast-tempo deep breath); the original convention was "the main line sleeping-loop 5.6s 同款」已让位给客户「幅度大」要求
+    tilt: 7, tiltBreath: 7.1,  // head droop angle (a positive value = how far it droops, negated in apply — the same convention as ahoge gravity) + a slight lift on the inhale. tiltBreath was set to 7.1° by 鹿鹿 on 2026-06-15 (originally 1°, per the client's "too stiff" feedback;视觉=深呼吸吸气脖子伸直,峰值头抬到水平 +0.1°,几乎归零非反向穿帮);滑块上限 8°
+    breathAmp: 5,            // body breathing coefficient (× the main line's 0.024/0.018/1.6). Set to ×5 by 鹿鹿 on 2026-06-15 (originally 1, per the client's "prefers a bigger amplitude" feedback; the far-end excursion is ~17px, sx ±12%/sy ±9%);滑块上限 5
+    zzzX: 52, zzzY: 86, zzzScale: 1, zzzColor: 0,  // anchor = the emission point (against the upper ear, at screen-space (30,131)); 鹿鹿, round two: do not cover the head
+    mouthInset: 16, mouthWobble: 2,  // the main line's sleeping 19→22 = base+3*t, same semantics
+    browLift: 4,                     // brows relax upward (further from the sunglasses, 鹿鹿 round two)
     tuftFloat: 1.5,
     tieSway: 0.4
   };
-  const TILT_PIVOT = { x: 187, y: 252 };   // 脖根(alert 摆心同款)
-  const TIE_PIVOT = { x: 186.5, y: 279 };  // 领结中心母版系(153+33.5, 260+5+14)
+  const TILT_PIVOT = { x: 187, y: 252 };   // neck root (the same pivot as alert's sway)
+  const TIE_PIVOT = { x: 186.5, y: 279 };  // knot center in master space (153+33.5, 260+5+14)
 
-  // Zzz 三段:错相/淡入淡出/飘移节奏 = 主线 sleeping-loop zzzParts 搬运(dx 取负=往屏幕内上方飘)。
-  // 鹿鹿二轮重排:锚(zzzX/zzzY)=冒出点贴上耳(屏幕系上耳(30,131)),小 Z 先冒(delay 0),
-  // 中/大 Z 依次往左上逐级飘大——「一颗 z 从耳朵冒出来越飘越大」,默认全程不压头盖(head-cap y≥107)。
+  // The three Zzz segments: phase offsets / fades / drift rhythm are ported from the main line's sleeping-loop zzzParts (a negative dx = drifting up into the screen).
+  // Rearranged by 鹿鹿 in round two: the anchor (zzzX/zzzY) is the emission point against the upper ear (screen-space (30,131)), with the small Z emitted first (delay 0),
+  // then the medium and large Z drift up-left and grow in turn — "one z emerges from the ear and grows as it drifts" — and by default never overlap the head cap (head-cap y≥107).
   const ZZZ_PARTS = [
     { id: "sleep-zzz-small", relX: 0,   relY: 0,   delay: 0,    dx: -5, dy: -10, scale0: 0.62, flipX: 14 },
     { id: "sleep-zzz-mid",   relX: -28, relY: -38, delay: 0.23, dx: -7, dy: -13, scale0: 0.68, flipX: 22 },
     { id: "sleep-zzz-large", relX: -52, relY: -85, delay: 0.46, dx: -9, dy: -16, scale0: 0.72, flipX: 26 }
   ];
   const ZZZ_PALETTES = [
-    { name: "暖棕", color: "#8a5a3f" },   // 主线 sleeping-loop 同款
-    { name: "灰蓝", color: "#5a6a8a" },
-    { name: "青蓝", color: "#4fb8d8" }    // alert 音波系
+    { name: "warm brown", color: "#8a5a3f" },   // same as the main line's sleeping-loop
+    { name: "grey blue", color: "#5a6a8a" },
+    { name: "cyan blue", color: "#4fb8d8" }    // from alert's sound-wave family
   ];
 
-  // ── 工具(主线 sleeping-loop / alert tuner 同款)──
+  // ── Utilities (the same as the main line's sleeping-loop / alert tuner) ──
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function fract(v) { return v - Math.floor(v); }
@@ -215,7 +215,7 @@
     }
   }
 
-  // thinking 定稿闭嘴收口搬运(alert 同款 applyMouthInset)
+  // Ported from thinking's final mouth-close (the same applyMouthInset as alert)
   function applyMouthInset(inset) {
     ["mouth-left", "mouth-right"].forEach((id) => {
       const node = svg.querySelector(`#${id}`);
@@ -232,14 +232,14 @@
     });
   }
 
-  // ── 每帧 ──
+  // ── Per frame ──
   const zzzLayer = document.getElementById("sleep-zzz-layer");
   let t0 = performance.now();
   function frame(now) {
     const phase = fract((now - t0) / 1000 / state.cycle);
-    const t = easeBreath(phase);   // 0..1..0 正弦呼吸(主线同款)
+    const t = easeBreath(phase);   // 0..1..0 sinusoidal breathing (same as the main line)
 
-    // 身体呼吸:主线串逐字 ×幅度系数(横躺后视觉=躺着肚子起伏,方向数学自洽)
+    // Body breathing: the main line's string verbatim × an amplitude coefficient (once lying down this reads as the belly rising and falling; the direction is mathematically self-consistent)
     const a = state.breathAmp;
     const sx = 1 + 0.024 * a * t;
     const sy = 1 - 0.018 * a * t;
@@ -247,18 +247,18 @@
     setT("sleep-body-breath",
       `translate(187 322) translate(0 ${fmtFine(by)}) scale(${fmtFine(sx)} ${fmtFine(sy)}) translate(-187 -322)`);
 
-    // 头耷:静态耷角 + 吸气微抬;屏幕系下垂=母版负角(呆毛重力同款取负)
+    // Head droop: a static droop angle + a slight lift on the inhale; drooping in screen space = a negative master angle (negated the same way as ahoge gravity)
     const tiltDeg = -(state.tilt - state.tiltBreath * t);
     setT("sleep-head-tilt", Math.abs(tiltDeg) > .01
       ? `rotate(${fmt(tiltDeg)} ${TILT_PIVOT.x} ${TILT_PIVOT.y})` : "");
 
-    // 呆毛缓飘:底座重力角 -32 上叠加,与呼吸同周期,两根错相(alert 错相先例)
+    // Ahoge slow drift: layered on top of the -32 base gravity angle, on the same period as the breathing, with the two strands out of phase (following the alert precedent)
     const fl = Math.sin(2 * Math.PI * phase) * state.tuftFloat;
     const fr = Math.sin(2 * Math.PI * phase + .9) * state.tuftFloat;
     setT("left-tuft", `rotate(${fmt(-32 + fl)} 182 49)`);
     setT("right-tuft", `rotate(${fmt(-32 + fr)} 200 50)`);
 
-    // 领带微摆:主线 tieLag(phase+0.08 滞后)语义,对称小角,可关 0
+    // Tie micro-sway: the main line's tieLag semantics (a phase+0.08 lag), a small symmetric angle, can be turned off with 0
     if (state.tieSway > .01) {
       const lag = easeBreath(fract(phase + 0.08));
       const sway = state.tieSway * (lag * 2 - 1);
@@ -267,15 +267,15 @@
       setT("sleep-tie-sway", "");
     }
 
-    // 嘴:睡觉小嘴 + 呼吸波动(主线 19→22 同语义 base+wobble*t)
+    // Mouth: the small sleeping mouth + a breathing wobble (the same semantics as the main line's 19→22, base+wobble*t)
     applyMouthInset(state.mouthInset + state.mouthWobble * t);
 
-    // 眉毛放松上移(鹿鹿二轮:离墨镜更远;眉形已换主线 sleeping 对称放松拱,母版系 y- = 远离镜框)
+    // Brows relax upward (鹿鹿, round two: further from the sunglasses; the brow shape has been swapped for the main line's symmetric relaxed sleeping arch, and master-space y- = away from the frames)
     const browT = state.browLift > .01 ? `translate(0 ${fmt(-state.browLift)})` : "";
     setT("left-brow", browT);
     setT("right-brow", browT);
 
-    // Zzz 三段错相(主线 render 的 zzz 段逐字:appear/fade/rise/scale)
+    // The three out-of-phase Zzz segments (the main line render's zzz section verbatim: appear/fade/rise/scale)
     for (const part of ZZZ_PARTS) {
       const node = document.getElementById(part.id);
       if (!node) continue;
@@ -297,7 +297,7 @@
     requestAnimationFrame(frame);
   }
 
-  function refreshJson() {} // 面板已剥离(导出无 tuner)
+  function refreshJson() {} // the panel has been stripped (exports carry no tuner)
 
   requestAnimationFrame(frame);
   window.__miniSleep = { state };

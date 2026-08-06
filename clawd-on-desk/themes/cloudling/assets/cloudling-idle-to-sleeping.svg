@@ -69,58 +69,58 @@ function makeSoftCloudPath(pressure) {
 }
 
 const DEFAULTS = {
-  // 时间线 (秒)
+  // Timeline (seconds)
   T_LAMP_APPEAR: 0.55,
-  T_NOTICE_BEGIN: 0.35,   // notice 跟 lamp_appear 重叠 0.2s
+  T_NOTICE_BEGIN: 0.35,   // notice overlaps lamp_appear by 0.2s
   T_NOTICE_END: 0.95,
   T_CROUCH: 0.35,
   T_JUMP_UP: 0.34,
-  T_CONTACT_LEAD: 0.28,  // 压扁起点略早于视觉接触, 让 1.39s 已经有形变
-  T_IMPACT_HOLD: 0.16,    // 给撞击和压扁一个可读停顿
+  T_CONTACT_LEAD: 0.28,  // the flatten starts slightly before visual contact so there is already deformation at 1.39s
+  T_IMPACT_HOLD: 0.16,    // gives the impact and flatten a readable pause
   T_FALL_BACK: 0.34,
   T_SATISFIED: 0.72,
   T_HAT_DROP: 0.72,
   T_MASK_SLIDE: 0.72,
   T_SETTLE: 0.55,
-  T_LAMP_FADE_OUT: 0.35,  // 灯渐隐时长, 起点 = satisfied 结束
+  T_LAMP_FADE_OUT: 0.35,  // lamp fade-out duration, starting when satisfied ends
 
-  // notice 段眼睛朝灯方向偏移
+  // During notice the eyes shift toward the lamp
   noticeEyeOffsetX: -1.6,
   noticeEyeOffsetY: -1.4,
   noticeBodyTilt: -6,
 
-  // 跳跃路径 (云宝从中心跳到 capsule 下方)
+  // Jump path (the cloud baby jumps from the center to below the capsule)
   jumpTx: -8.7,
-  jumpTy: -4.0,          // 头顶进入灯底, 由接触形变表现压扁
+  jumpTy: -4.0,          // the head enters the lamp base; the flattening is expressed by contact deformation
   crouchScaleY: 0.88,
   jumpUpScaleY: 1.08,
   impactScaleY: 0.88,
 
-  // 灯位置
+  // Lamp position
   lampCx: 3,
   lampCy: -3,
-  lampImpactDip: 0.90,   // 撞击瞬间灯 dip 峰值
+  lampImpactDip: 0.90,   // peak lamp dip at the moment of impact
 
-  // toggle knob X 偏移 (相对 capsule 中心, 跟原版 sleeping toggle 锁定值)
+  // toggle knob X offset (relative to the capsule center, matching the original sleeping toggle locked value)
   toggleDayKnobOffsetX: -3,
   toggleNightKnobOffsetX: -0.2,
 
-  // 满意眼 (happy 微笑弧 锁定值)
+  // Satisfied eyes (the locked happy smile-arc values)
   smileH: 1.0,
   smileW: 3.5,
 
-  // 帽子起点
+  // Hat start
   hatStartTx: 3,
   hatStartTy: -15,
   hatStartRot: -30,
   hatStartScale: 0.7,
 
-  // 眼罩起点
+  // Eye mask start
   maskStartTx: 8,
   maskStartTy: -4.5,
   maskStartRot: 14,
 
-  // sleeping 锁定终点
+  // The locked sleeping endpoint
   sleepingBodyTilt: -6,
   sleepingHatTx: -2,
   sleepingHatTy: -0.4,
@@ -137,7 +137,7 @@ let paused = false;
 let scrubbing = false;
 
 /* =========================================================================
- * defs (复用 v1)
+ * defs (reused from v1)
  * ========================================================================= */
 function commonDefs(p, cloudD = makeSoftCloudPath(0)) {
   return `
@@ -290,31 +290,31 @@ function makeSleepMask(p, tx, ty, rot, scale) {
 }
 
 /* =========================================================================
- * 眼睛 (多模式: capsule / arrows / smile / closed)
+ * Eyes (multi-mode: capsule / arrows / smile / closed)
  * ========================================================================= */
 function makeEyes(p, mode, openness, offX, offY) {
-  const lcx = 9, rcx = 15, cy = 12;  // 双眼默认位置
+  const lcx = 9, rcx = 15, cy = 12;  // default position of both eyes
   let lEye, rEye;
 
   if (mode === 'arrows') {
-    // > < 用力表情 (左眼 > 朝右开, 右眼 < 朝左开)
-    // 用 typing spec stroke 1.25 + linecap=round, 字符尺寸 1.40
+    // > < straining expression (the left eye > opens right, the right eye < opens left)
+    // Uses the typing spec: stroke 1.25 + linecap=round, character size 1.40
     const sz = 1.4;
-    // > path (左眼): 左上 → 中右 → 左下
+    // > path (left eye): upper left → middle right → lower left
     const gtPath = `M ${(-sz*0.7).toFixed(2)} ${(-sz*0.85).toFixed(2)} L ${(sz*0.7).toFixed(2)} 0 L ${(-sz*0.7).toFixed(2)} ${(sz*0.85).toFixed(2)}`;
-    // < path (右眼): 右上 → 中左 → 右下
+    // < path (right eye): upper right → middle left → lower right
     const ltPath = `M ${(sz*0.7).toFixed(2)} ${(-sz*0.85).toFixed(2)} L ${(-sz*0.7).toFixed(2)} 0 L ${(sz*0.7).toFixed(2)} ${(sz*0.85).toFixed(2)}`;
     lEye = `<g transform="translate(${lcx} ${cy})"><path d="${gtPath}" fill="none" stroke="url(#${p}-eye)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     rEye = `<g transform="translate(${rcx} ${cy})"><path d="${ltPath}" fill="none" stroke="url(#${p}-eye)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   } else if (mode === 'smile') {
-    // happy 微笑弧 h=1.0 w=3.5 stroke=1.25 cy=12.7
+    // happy smile arc h=1.0 w=3.5 stroke=1.25 cy=12.7
     const w = params.smileW, h = params.smileH;
     const smileCY = 12.7;
     const smilePath = (cx) => `M ${(cx-w/2).toFixed(2)} ${smileCY} Q ${cx} ${(smileCY-2*h).toFixed(2)} ${(cx+w/2).toFixed(2)} ${smileCY}`;
     lEye = `<path d="${smilePath(lcx)}" fill="none" stroke="url(#${p}-eye)" stroke-width="1.25" stroke-linecap="round"/>`;
     rEye = `<path d="${smilePath(rcx)}" fill="none" stroke="url(#${p}-eye)" stroke-width="1.25" stroke-linecap="round"/>`;
   } else {
-    // capsule (default) 或 closed (h 极小)
+    // capsule (default) or closed (a very small h)
     const baseH = 5;
     const minH = 0.3;
     const h = Math.max(minH, baseH * openness);
@@ -423,7 +423,7 @@ function makeLamp(p, cx, cy, dipY, toggleMix, dayOff, nightOff, opacity, scale, 
 }
 
 /* =========================================================================
- * 时间线 + 插值
+ * Timeline + interpolation
  * ========================================================================= */
 function lerp(a, b, t) { return a + (b - a) * t; }
 function easeOut(t) { return 1 - Math.pow(1 - t, 2); }
@@ -465,25 +465,25 @@ function computeFrame(t) {
   const T = getTimeline();
   const f = {};
 
-  // ---------- 灯渐显 → 满意后渐隐 ----------
+  // ---------- Lamp fades in → fades out after satisfied ----------
   const tFadeStart = T.tSatisfiedEnd;
   const tFadeEnd = tFadeStart + params.T_LAMP_FADE_OUT;
   if (t < params.T_LAMP_APPEAR) {
-    // 渐显 (lamp_appear 段)
+    // Fade in (the lamp_appear segment)
     const p = easeOut(progress(t, 0, params.T_LAMP_APPEAR));
     f.lampOpacity = p;
     f.lampScale = lerp(0.85, 1.0, p);
   } else if (t < tFadeStart) {
-    // 全显 (lamp_appear 完成 → satisfied 结束)
+    // Fully visible (from the end of lamp_appear to the end of satisfied)
     f.lampOpacity = 1;
     f.lampScale = 1;
   } else if (t < tFadeEnd) {
-    // 渐隐 (满意后 → 完全消失)
+    // Fade out (after satisfied → fully gone)
     const p = easeIn(progress(t, tFadeStart, tFadeEnd));
     f.lampOpacity = lerp(1, 0, p);
     f.lampScale = 1;
   } else {
-    // 完全消失
+    // Fully gone
     f.lampOpacity = 0;
     f.lampScale = 1;
   }
@@ -502,52 +502,52 @@ function computeFrame(t) {
     ? Math.sqrt(contactAmount / 0.82) * 0.82
     : contactAmount;
 
-  // ---------- cloudling 整体 transform ----------
+  // ---------- cloudling overall transform ----------
   let cloudTx = 0, cloudTy = 0, cloudRot = 0, cloudScaleX = 1, cloudScaleY = 1;
 
   if (t < T.tNoticeBegin) {
-    // idle 默认
+    // idle default
   } else if (t < T.tNoticeEnd) {
-    // notice: 微歪头朝灯方向
+    // notice: a slight head tilt toward the lamp
     const p = easeOut(progress(t, T.tNoticeBegin, T.tNoticeEnd));
     cloudRot = lerp(0, params.noticeBodyTilt, p);
   } else if (t < T.tCrouchEnd) {
-    // crouch: scaleY 压扁
+    // crouch: scaleY flatten
     const p = easeIn(progress(t, T.tCrouchStart, T.tCrouchEnd));
     cloudTy = lerp(0, 0.45, p);
     cloudScaleY = lerp(1, params.crouchScaleY, p);
     cloudRot = params.noticeBodyTilt;
   } else if (t < T.tJumpUpEnd) {
-    // jump up: 斜向上弧线顶到 capsule, 不是直线飘过去
+    // jump up: an upward diagonal arc into the capsule, not a straight drift
     const p = easeOutCubic(progress(t, T.tCrouchEnd, T.tJumpUpEnd));
     cloudTx = lerp(0, params.jumpTx, p);
     cloudTy = lerp(0.45, params.jumpTy, p) - Math.sin(p * Math.PI) * 0.85;
     const jumpScaleY = lerp(params.crouchScaleY, params.jumpUpScaleY, p);
     cloudScaleX = lerp(1, 1.13, f.pressAmount);
     cloudScaleY = lerp(jumpScaleY, params.impactScaleY, f.pressAmount);
-    cloudRot = lerp(params.noticeBodyTilt, 0, p); // 起跳过程歪头回正
+    cloudRot = lerp(params.noticeBodyTilt, 0, p); // the head tilt straightens during the launch
   } else if (t < T.tImpactEnd) {
-    // impact: 撞 capsule, 继续加深压扁, 不硬切
+    // impact: hits the capsule and keeps deepening the flatten, with no hard cut
     cloudTx = params.jumpTx;
     cloudTy = params.jumpTy;
     cloudScaleX = lerp(1, 1.13, f.pressAmount);
     cloudScaleY = lerp(params.jumpUpScaleY, params.impactScaleY, f.pressAmount);
     cloudRot = 0;
   } else if (t < T.tFallEnd) {
-    // fall back: 从顶位回到中心, 压扁量逐渐释放
+    // fall back: from the top position back to center, gradually releasing the flatten
     const p = easeInOut(progress(t, T.tImpactEnd, T.tFallEnd));
     cloudTx = lerp(params.jumpTx, 0, p);
     cloudTy = lerp(params.jumpTy, 0, p) + Math.sin(p * Math.PI) * 0.55;
     cloudScaleX = lerp(1, 1.13, f.pressAmount);
     cloudScaleY = lerp(1, params.impactScaleY, f.pressAmount);
   } else if (t < T.tSatisfiedEnd) {
-    // satisfied: 落地后的满足小弹跳, 给表情留时间
+    // satisfied: a small contented bounce after landing, leaving time for the expression
     const p = progress(t, T.tFallEnd, T.tSatisfiedEnd);
     const settleBounce = Math.sin(p * Math.PI * 2) * Math.exp(-p * 3.2);
     cloudTy = settleBounce * 0.22;
     cloudRot = Math.sin(p * Math.PI) * 1.4;
   } else {
-    // hat/mask/settle: bodyTilt 渐进到 sleeping -6°
+    // hat/mask/settle: bodyTilt eases toward sleeping's -6°
     const p = easeInOut(progress(t, T.tSatisfiedEnd, T.tSettleEnd));
     cloudRot = lerp(0, params.sleepingBodyTilt, p);
   }
@@ -558,7 +558,7 @@ function computeFrame(t) {
   f.cloudScaleX = cloudScaleX;
   f.cloudScaleY = cloudScaleY;
 
-  // ---------- 灯反馈: 跟 contactAmount 同步渐进下压, 离开后轻微余震 ----------
+  // ---------- Lamp feedback: presses down in step with contactAmount, with a light aftershock once clear ----------
   f.lampDipY = params.lampImpactDip * f.pressAmount;
   if (t >= T.tContactStart && t < T.tFallEnd + 0.35) {
     const contactShake = t < T.tImpactStart
@@ -576,39 +576,39 @@ function computeFrame(t) {
     }
   }
 
-  // ---------- toggle state: 撞击后滑过去, 咔哒感比硬切清楚 ----------
+  // ---------- toggle state: slides over after the impact; the click reads better than a hard cut ----------
   f.toggleMix = easeOutCubic(progress(t, T.tImpactStart + 0.03, T.tImpactStart + 0.24));
   f.toggleState = f.toggleMix >= 0.5 ? 'night' : 'day';
 
-  // ---------- 眼睛 mode ----------
-  // v7: 接触加深时进入 ><, 落地后给清楚的满意弧线.
+  // ---------- Eye mode ----------
+  // v7: switches to >< as the contact deepens, then a clear satisfied arc after landing.
   let eyeMode, eyeOpenness = 1, eyeOffX = 0, eyeOffY = 0;
   if (t < T.tNoticeBegin) {
     eyeMode = 'capsule';
   } else if (t < T.tNoticeEnd) {
-    // notice: capsule 朝灯偏移
+    // notice: the capsule shifts toward the lamp
     const p = easeOut(progress(t, T.tNoticeBegin, T.tNoticeEnd));
     eyeMode = 'capsule';
     eyeOffX = lerp(0, params.noticeEyeOffsetX, p);
     eyeOffY = lerp(0, params.noticeEyeOffsetY, p);
   } else if (t < T.tImpactStart && f.contactAmount < 0.42) {
-    // crouch + jump up: 保持朝灯偏移, 微微眯眼像在瞄准
+    // crouch + jump up: keeps the offset toward the lamp with a slight squint, as if aiming
     eyeMode = 'capsule';
     eyeOpenness = 0.82;
     eyeOffX = params.noticeEyeOffsetX;
     eyeOffY = params.noticeEyeOffsetY;
   } else if (t < T.tImpactEnd + 0.08) {
-    // 接触加深后进入用力表情
+    // Switches to the straining expression once contact deepens
     eyeMode = 'arrows';
   } else if (t < T.tFallEnd) {
-    // fall_back: 解除用力表情, 避免像被打疼
+    // fall_back: drops the straining expression so it does not look hurt
     eyeMode = 'capsule';
     eyeOpenness = 0.72;
   } else if (t < T.tSatisfiedEnd) {
-    // 落地满意 beat
+    // The satisfied landing beat
     eyeMode = 'smile';
   } else if (t < T.tMaskSlideEnd) {
-    // 戴帽时还保持一点满意, 眼罩靠近时渐困
+    // Keeps a little satisfaction while the hat goes on, growing sleepy as the mask approaches
     const p = progress(t, T.tSatisfiedEnd, T.tMaskSlideEnd);
     if (p < 0.45) {
       eyeMode = 'smile';
@@ -617,7 +617,7 @@ function computeFrame(t) {
       eyeOpenness = lerp(0.72, 0.18, progress(p, 0.45, 1));
     }
   } else {
-    // settle + sleeping loop: 几乎闭眼 (被 mask 遮住)
+    // settle + sleeping loop: almost fully closed (covered by the mask)
     eyeMode = 'capsule';
     eyeOpenness = 0.05;
   }
@@ -626,7 +626,7 @@ function computeFrame(t) {
   f.eyeOffX = eyeOffX;
   f.eyeOffY = eyeOffY;
 
-  // ---------- 帽子 ----------
+  // ---------- Hat ----------
   if (t < T.tSatisfiedEnd) {
     f.hatVisible = false;
   } else if (t < T.tHatDropEnd) {
@@ -645,7 +645,7 @@ function computeFrame(t) {
     f.hatScale = params.sleepingHatScale;
   }
 
-  // ---------- 眼罩 ----------
+  // ---------- Eye mask ----------
   if (t < T.tHatDropEnd) {
     f.maskVisible = false;
   } else if (t < T.tMaskSlideEnd) {
@@ -680,7 +680,7 @@ function computeFrame(t) {
 }
 
 /* =========================================================================
- * 渲染
+ * Rendering
  * ========================================================================= */
 const stage = document.getElementById('stage');
 
@@ -707,7 +707,7 @@ function renderFrame(t) {
   const hat = f.hatVisible ? `<g transform="rotate(${f.hatSwayDeg.toFixed(3)} 12 5.4)">${makeHat(p, f.hatTx, f.hatTy, f.hatRot, f.hatScale)}</g>` : '';
   const mask = f.maskVisible ? makeSleepMask(p, f.maskTx, f.maskTy, f.maskRot, f.maskScale) : '';
 
-  // Z 字 (sleeping loop)
+  // The Z's (sleeping loop)
   let zHTML = '';
   if (f.inSleepingLoop) {
     const T = getTimeline();
@@ -733,8 +733,9 @@ function renderFrame(t) {
     }
   }
 
-  // squash origin: impact + fall_back 段用云宝头顶 (12, 4.45) 模拟"被灯顶部压扁"
-  // 其他段用中心 (12, 12) 正常 squash & stretch
+  // squash origin: during impact + fall_back, use the top of the cloud baby's head (12, 4.45)
+  // to simulate "being flattened by the underside of the lamp"; other segments use the center
+  // (12, 12) for normal squash & stretch
   const T2 = getTimeline();
   const squashOY = (t >= T2.tImpactStart && t < T2.tFallEnd) ? 4.45 : 12;
 
@@ -763,7 +764,7 @@ function renderFrame(t) {
         ${commonDefs(p, cloudD)}
         <path id="${p}-cloud-shape" d="${cloudD}"/>
       </defs>
-      <!-- cloudling 在灯下面 (先渲染, 灯后渲染压在上面) -->
+      <!-- cloudling below the lamp (rendered first so the lamp draws over it) -->
       <g class="scene" transform="translate(${f.cloudTx.toFixed(3)} ${f.cloudTy.toFixed(3)}) rotate(${f.cloudRot.toFixed(3)} 12 12)">
         <g class="squash" transform="translate(12 ${squashOY}) scale(${f.cloudScaleX.toFixed(4)} ${f.cloudScaleY.toFixed(4)}) translate(-12 ${(-squashOY).toFixed(3)})">
           <g class="breath" transform="translate(12 12) scale(${f.breathScale.toFixed(4)}) translate(-12 -12)">
@@ -773,14 +774,14 @@ function renderFrame(t) {
           </g>
         </g>
       </g>
-      <!-- 灯在云宝上面 (云宝顶到灯底, 灯压云宝). v6 去掉拉绳三角坠. -->
+      <!-- The lamp sits above the cloud baby (the baby hits the lamp base and the lamp presses down on it). v6 removed the pull-cord triangle pendant. -->
       ${lamp}
       ${zHTML}
   `;
 }
 
 /* =========================================================================
- * 主循环 + 控件
+ * Main loop + controls
  * ========================================================================= */
 let startT = performance.now();
 let elapsedOffset = 0;

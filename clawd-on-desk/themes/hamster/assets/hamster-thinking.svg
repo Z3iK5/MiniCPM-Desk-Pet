@@ -512,197 +512,197 @@
           "A": {
                 "x": 65,
                 "y": 153,
-                "label": "左边界"
+                "label": "left boundary"
           },
           "L": {
                 "x": 137.77,
                 "y": 162.56,
-                "label": "左弧低点"
+                "label": "left arc low point"
           },
           "C": {
                 "x": 171.37,
                 "y": 154.02,
-                "label": "鼻梁左"
+                "label": "nose bridge left"
           },
           "D": {
                 "x": 189.69,
                 "y": 147.65,
-                "label": "鼻梁峰"
+                "label": "nose bridge peak"
           },
           "E": {
                 "x": 210.43,
                 "y": 157.48,
-                "label": "鼻梁右"
+                "label": "nose bridge right"
           },
           "R": {
                 "x": 240.66,
                 "y": 162.63,
-                "label": "右弧低点"
+                "label": "right arc low point"
           },
           "G": {
                 "x": 309,
                 "y": 153,
-                "label": "右边界"
+                "label": "right boundary"
           },
           "B": {
                 "x": 138,
                 "y": 157,
-                "label": "左眼中心"
+                "label": "left eye center"
           },
           "F": {
                 "x": 237,
                 "y": 157,
-                "label": "右眼中心"
+                "label": "right eye center"
           },
           "N": {
                 "x": 187,
                 "y": 170,
-                "label": "鼻中心"
+                "label": "nose center"
           },
           "J": {
                 "x": 187,
                 "y": 177,
-                "label": "鼻下"
+                "label": "below nose"
           },
           "ML": {
                 "x": 163,
                 "y": 192,
-                "label": "嘴左端"
+                "label": "mouth left end"
           },
           "MR": {
                 "x": 211,
                 "y": 192,
-                "label": "嘴右端"
+                "label": "mouth right end"
           },
           "BL": {
                 "x": 92,
                 "y": 185,
-                "label": "左腮红"
+                "label": "left blush"
           },
           "BR": {
                 "x": 281,
                 "y": 185,
-                "label": "右腮红"
+                "label": "right blush"
           },
           "H": {
                 "x": 187,
                 "y": 48,
-                "label": "头顶"
+                "label": "top of head"
           },
           "T": {
                 "x": 203,
                 "y": 16,
-                "label": "呆毛"
+                "label": "ahoge"
           },
           "EL": {
                 "x": 101,
                 "y": 73,
-                "label": "左耳"
+                "label": "left ear"
           },
           "ER": {
                 "x": 286,
                 "y": 73,
-                "label": "右耳"
+                "label": "right ear"
           },
           "LS": {
                 "x": 62,
                 "y": 238,
-                "label": "左腮影起"
+                "label": "left cheek shadow start"
           },
           "LC1": {
                 "x": 70,
                 "y": 250,
-                "label": "左腮影控1"
+                "label": "left cheek shadow control 1"
           },
           "LC2": {
                 "x": 84,
                 "y": 256,
-                "label": "左腮影控2"
+                "label": "left cheek shadow control 2"
           },
           "LE": {
                 "x": 100,
                 "y": 256,
-                "label": "左腮影止"
+                "label": "left cheek shadow end"
           },
           "RS": {
                 "x": 312,
                 "y": 238,
-                "label": "右腮影起"
+                "label": "right cheek shadow start"
           },
           "RC1": {
                 "x": 304,
                 "y": 250,
-                "label": "右腮影控1"
+                "label": "right cheek shadow control 1"
           },
           "RC2": {
                 "x": 290,
                 "y": 256,
-                "label": "右腮影控2"
+                "label": "right cheek shadow control 2"
           },
           "RE": {
                 "x": 274,
                 "y": 256,
-                "label": "右腮影止"
+                "label": "right cheek shadow end"
           },
           "ELR": {
                 "x": 88,
                 "y": 102,
-                "label": "左耳根"
+                "label": "left ear root"
           },
           "ELC": {
                 "x": 101,
                 "y": 73,
-                "label": "左耳心"
+                "label": "left ear center"
           },
           "ELI": {
                 "x": 101,
                 "y": 73,
-                "label": "左内耳"
+                "label": "left inner ear"
           },
           "ERR": {
                 "x": 274,
                 "y": 102,
-                "label": "右耳根"
+                "label": "right ear root"
           },
           "ERC": {
                 "x": 286,
                 "y": 73,
-                "label": "右耳心"
+                "label": "right ear center"
           },
           "ERI": {
                 "x": 286,
                 "y": 73,
-                "label": "右内耳"
+                "label": "right inner ear"
           },
           "TLR": {
                 "x": 182,
                 "y": 49,
-                "label": "左呆毛根"
+                "label": "left ahoge root"
           },
           "TLC": {
                 "x": 184,
                 "y": 35,
-                "label": "左呆毛控"
+                "label": "left ahoge control"
           },
           "TLT": {
                 "x": 192,
                 "y": 15,
-                "label": "左呆毛尖"
+                "label": "left ahoge tip"
           },
           "TRR": {
                 "x": 200,
                 "y": 50,
-                "label": "右呆毛根"
+                "label": "right ahoge root"
           },
           "TRC": {
                 "x": 203,
                 "y": 34,
-                "label": "右呆毛控"
+                "label": "right ahoge control"
           },
           "TRT": {
                 "x": 214,
                 "y": 16,
-                "label": "右呆毛尖"
+                "label": "right ahoge tip"
           }
     };
       prepareBlushClip();
@@ -731,18 +731,22 @@
       return defs;
     }
 
-    // v2 腮红坐标合同（逆向 confirmed 的 head-motion-mixer-v1 修好版）。
+    // The v2 blush coordinate contract (reverse-engineered from the confirmed, fixed head-motion-mixer-v1).
     //
-    // 翻车根因不是"裁切几何 vs 内容仿射"，而是【呼吸 headMotion 被手动分别糊到
-    // 裁切框和内容上、绕不同中心旋转】。mixer 没有呼吸，那套
-    //   wrapper(裁切, 无 transform) > transformGroup(blushPlaneTransform 看向滑动) > 单颗腮红(per-blush 偏移)
-    // 既不抖又跟随看向，是鹿鹿确认过的状态。v1 加呼吸时给裁切框加 transform=headMotion、
-    // 给内容加 blushPlaneTransform+headMotion，两边各绕自己中心转 → 每帧错位抖动。
+    // The root cause of the earlier failure was not "clip geometry vs. content affine" but that
+    // the breathing headMotion was manually smeared onto the clip box and the content separately,
+    // rotating around different centers. The mixer has no breathing, and its arrangement
+    //   wrapper(clip, no transform) > transformGroup(blushPlaneTransform gaze slide) > individual blush(per-blush offset)
+    // neither jitters nor stops following the gaze — the state 鹿鹿 signed off on. When v1 added
+    // breathing it put transform=headMotion on the clip box and blushPlaneTransform+headMotion on
+    // the content, each rotating around its own center → a per-frame misalignment jitter.
     //
-    // v2 修法：原样复刻 mixer 的 wrapper>transformGroup>blushes 结构，但把 wrapper
-    // 作为 head-layer 的子节点 → 呼吸 headMotion 由父层【只施加一次】，裁切(在 wrapper)
-    // 与内容(在 transformGroup)同源继承、绕同一中心动 → 不抖。看向滑动 blushPlaneTransform
-    // 仍在 transformGroup 内（在裁切内部滑动，不拖动裁切）→ 腮红跟随看向、被脸边裁。
+    // The v2 fix: replicate the mixer's wrapper>transformGroup>blushes structure exactly, but make
+    // the wrapper a child of head-layer → the breathing headMotion is applied by the parent exactly
+    // once, so the clip (on the wrapper) and the content (on the transformGroup) inherit from the
+    // same source and move around the same center → no jitter. The gaze slide blushPlaneTransform
+    // stays inside transformGroup (sliding within the clip without dragging it) → the blush follows
+    // the gaze and is clipped by the edge of the face.
     function prepareBlushClip() {
       const blushes = svg.querySelector("#blushes");
       const headLayer = svg.querySelector("#head-layer");
@@ -756,19 +760,19 @@
       clip.appendChild(clipPath);
       ensureDefs().appendChild(clip);
 
-      // wrapper：套裁切、自身不加 transform（呼吸由 head-layer 父层承载）。
+      // wrapper: applies the clip and carries no transform of its own (the breathing is carried by the head-layer parent).
       const wrapper = document.createElementNS(NS, "g");
       wrapper.setAttribute("id", "idle-look-blush-clip-wrapper");
       wrapper.setAttribute("data-layer", "idle-blush-clip-host");
       wrapper.setAttribute("clip-path", "url(#idle-look-blush-clip)");
 
-      // transformGroup：吃看向滑动 blushPlaneTransform（在裁切内部移动腮红，不动裁切）。
+      // transformGroup: takes the gaze-slide blushPlaneTransform (moving the blush inside the clip without moving the clip).
       const transformGroup = document.createElementNS(NS, "g");
       transformGroup.setAttribute("id", "idle-look-blush-transform");
       transformGroup.appendChild(blushes);
       wrapper.appendChild(transformGroup);
 
-      // wrapper 作为 head-layer 末尾子节点：与白脸同父 → 呼吸 headMotion 只在父层施加一次。
+      // The wrapper is the last child of head-layer: it shares a parent with the white face → the breathing headMotion is applied once, at the parent.
       headLayer.appendChild(wrapper);
     }
 
@@ -893,9 +897,9 @@
         jsonOut.textContent = text;
         try {
           await navigator.clipboard.writeText(text);
-          statusEl.textContent = "当前参数已复制。";
+          statusEl.textContent = "Current parameters copied.";
         } catch {
-          statusEl.textContent = "当前参数已显示，浏览器没有开放剪贴板权限。";
+          statusEl.textContent = "Current parameters shown; the browser did not grant clipboard permission.";
         }
       });
 
@@ -1095,7 +1099,7 @@
       drawThinkingSticker(stickerArmLayer, stickerPawLayer, shoulderEditLayer);
       drawThinkingFrontHand(thinkingHandLayer);
       drawThoughtDots(thoughtDotsLayer);
-      if (statusEl) statusEl.textContent = `${state.loopPlaying ? "播放中" : "定帧"} ${fmt(state.breathProgress)}%；${lookStatus()}；眉毛 ${fmt(clamp(state.browExpression, 0, 2))} / 微弧 ${fmt(effectiveBrowMicro().level)}；嘴巴收口 ${state.mouthMaskVisible ? fmt(effectiveMouthMaskInset()) : "关"}；贴片绑定 小臂${fmt(state.stickerArmExhaleDrop)} / 爪尖${fmt(state.stickerPawExhaleDrop)}`;
+      if (statusEl) statusEl.textContent = `${state.loopPlaying ? "playing" : "frozen"} ${fmt(state.breathProgress)}%; ${lookStatus()}; brows ${fmt(clamp(state.browExpression, 0, 2))} / micro-arc ${fmt(effectiveBrowMicro().level)}; mouth close ${state.mouthMaskVisible ? fmt(effectiveMouthMaskInset()) : "off"}; sticker binding forearm ${fmt(state.stickerArmExhaleDrop)} / paw tip ${fmt(state.stickerPawExhaleDrop)}`;
       const now = performance.now();
       if (jsonOut && (!state.loopPlaying || now - lastJsonUpdate > 250)) {
         jsonOut.textContent = JSON.stringify(snapshot(), null, 2);
@@ -1147,8 +1151,9 @@
 
       setAttr("head-cap-fill", "d", headCapPath());
       setAttr("cheek-muzzle-fill", "d", cheek);
-      // v2: 裁切框只设 d（=白脸同一帧 cheek，local 坐标），【绝不加 transform】；
-      // 呼吸 headMotion 由 head-layer 父层统一承载（wrapper 是 head-layer 子节点）。
+      // v2: the clip box only sets d (= the same frame's cheek as the white face, in local
+      // coordinates) and NEVER gets a transform; the breathing headMotion is carried uniformly by
+      // the head-layer parent (the wrapper is a child of head-layer).
       setAttr("idle-look-blush-clip-path", "d", cheek);
       setAttr("left-cheek-crease", "d", creasePath("left"));
       setAttr("right-cheek-crease", "d", creasePath("right"));
@@ -1157,8 +1162,9 @@
 
       setLayerTransform("head-layer", headMotion);
       setLayerTransform("face-layer", composeBreathTransforms(lookActive ? facePlaneTransform(true) : "", faceMotion));
-      // v2: wrapper 在 head-layer 内、继承呼吸 headMotion，自身【保持无 transform】；
-      // 看向滑动 blushPlaneTransform 只放 transformGroup（在裁切内部滑、不拖动裁切）→ 跟随看向且不抖。
+      // v2: the wrapper sits inside head-layer and inherits the breathing headMotion while keeping
+      // NO transform of its own; the gaze-slide blushPlaneTransform goes only on transformGroup
+      // (sliding inside the clip without dragging it) → it follows the gaze without jittering.
       setLayerTransform("idle-look-blush-clip-wrapper", "");
       setElementTransform("idle-look-blush-transform", lookActive ? blushPlaneTransform() : "");
       setLayerTransform("ears-layer", earMotion);
@@ -1178,7 +1184,7 @@
       setAttr("right-eye", "ry", fmt(lerp(17, 4.2, blink)));
       setAttr("left-eye", "transform", centeredTransform({ x: 138, y: 157 }, elem.leftEye.dx, elem.leftEye.dy));
       setAttr("right-eye", "transform", centeredTransform({ x: 237, y: 157 }, elem.rightEye.dx, elem.rightEye.dy));
-      // v2: 恢复 mixer 的每颗腮红看向偏移（在 transformGroup 的 blushPlaneTransform 之内再微调）。
+      // v2: restore the mixer's per-blush gaze offset (a further tweak inside transformGroup's blushPlaneTransform).
       setAttr("left-blush", "transform", centeredTransform({ x: 92, y: 185 }, elem.leftBlush.dx, elem.leftBlush.dy, elem.leftBlush.sx, elem.leftBlush.sy));
       setAttr("right-blush", "transform", centeredTransform({ x: 281, y: 185 }, elem.rightBlush.dx, elem.rightBlush.dy, elem.rightBlush.sx, elem.rightBlush.sy));
       setAttr("nose-mouth", "transform", "");
@@ -1641,9 +1647,9 @@
     }
 
     function lookStatus() {
-      const yawText = state.yaw < 0 ? `左 ${Math.abs(state.yaw)}%` : state.yaw > 0 ? `右 ${state.yaw}%` : "中";
-      const pitchText = state.pitch < 0 ? `上 ${Math.abs(state.pitch)}%` : state.pitch > 0 ? `下 ${state.pitch}%` : "中";
-      return `看向 ${yawText} / ${pitchText}`;
+      const yawText = state.yaw < 0 ? `left ${Math.abs(state.yaw)}%` : state.yaw > 0 ? `right ${state.yaw}%` : "center";
+      const pitchText = state.pitch < 0 ? `up ${Math.abs(state.pitch)}%` : state.pitch > 0 ? `down ${state.pitch}%` : "center";
+      return `gaze ${yawText} / ${pitchText}`;
     }
 
     function breathAmount(curve = THINKING_BREATH_CURVES.body) {
@@ -2500,7 +2506,7 @@
     }
 
     function drawInnerArmEdgeShadow(group, data) {
-      // 居中暗带:沿手臂中线居中盖一条暗影,宽度窄于面条宽(37),两侧各露白边
+      // Centered dark band: lay a shadow along the arm centerline, narrower than the noodle width (37), leaving a white margin on each side
       const start = clamp(data.sleeveAlong + 4, 0, data.curve.L);
       const tipAlong = data.curve.targetStops[4] != null ? data.curve.targetStops[4] : data.curve.L;
       const end = clamp(tipAlong - 4, start + 8, data.curve.L);
@@ -2649,8 +2655,10 @@
       return { x: edgeX + direction * inset, y };
     }
 
-    // 把描边折线按「在身体内」切成若干段,在身体边界处用交点精确截断(几何裁断,末端干净)。
-    // 露出身体外的部分既不画、也不沿身体边桥接。调用方不要再套 body clip。
+    // Split the stroked polyline into segments by "inside the body", truncating precisely at the
+    // intersections with the body boundary (a geometric cut, so the ends stay clean).
+    // Anything outside the body is neither drawn nor bridged along the body edge. Callers must not
+    // additionally apply a body clip.
     function clipContourInside(pts, poly) {
       if (!poly || poly.length < 3) return [pts];
       const inside = pts.map((p) => pointInPolygon(p, poly));
@@ -2660,14 +2668,14 @@
         if (inside[i]) {
           if (!cur) {
             cur = [];
-            if (i > 0 && !inside[i - 1]) {                       // 从身体外进入:起点截到交点
+            if (i > 0 && !inside[i - 1]) {                       // entering from outside the body: clamp the start to the intersection
               const x = firstPolyCross(pts[i - 1], pts[i], poly);
               if (x) cur.push(x.point);
             }
           }
           cur.push(pts[i]);
         } else if (cur) {
-          const x = firstPolyCross(pts[i - 1], pts[i], poly);    // 走出身体:终点截到交点
+          const x = firstPolyCross(pts[i - 1], pts[i], poly);    // leaving the body: clamp the end to the intersection
           if (x) cur.push(x.point);
           if (cur.length >= 2) runs.push(cur);
           cur = null;

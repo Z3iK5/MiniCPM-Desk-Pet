@@ -588,10 +588,10 @@ function renderAt(now) {
 `t=${now.toFixed(2)}s
 beat=${beat.beatIndex + 1}/5 target=${target.target}${target.saccading ? ' (saccading)' : ''} sync=${beat.sync ? 'yes' : 'no'} ordered=${orderedCount}/4
 ${taskStates.map(s => `${s.key}: theta=${s.theta.toFixed(0)}° depth=${s.depth.toFixed(2)} slot=${s.slotMix.toFixed(2)} pos=(${s.p.x.toFixed(2)}, ${s.p.y.toFixed(2)})`).join('\n')}
-A/C 周期=${P.durA}s  B/D 周期=${P.durB}s  比例=${(P.durB/P.durA).toFixed(3)}:1  点名循环=${(P.eyeSwitchT*5).toFixed(2)}s
+A/C period=${P.durA}s  B/D period=${P.durB}s  ratio=${(P.durB/P.durA).toFixed(3)}:1  call-out cycle=${(P.eyeSwitchT*5).toFixed(2)}s
 called=${calledState ? calledState.key : 'all'}  blink=${blinkScale.toFixed(2)}  closest=${closestPair.pair} ${closestPair.dist.toFixed(2)}u
 body: morph=${morph.toFixed(3)} call=${body.callPulse.toFixed(2)} sync=${body.syncPulse.toFixed(2)} tilt=${body.rot.toFixed(2)}°
-note: C 方向 = orbit 只做流动路径; conducting 读感靠眼神点名 + spark 响应 + 归位同步.`;
+note: direction C = the orbit only provides the flow path; conducting reads through the gaze calling out sparks + the sparks responding + synchronized settling.`;
 }
 
 function gcd(a, b) { return b ? gcd(b, a % b) : a; }

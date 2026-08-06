@@ -76,16 +76,16 @@ let pausedAt = 0;
 let manualT = 0;
 
 const TIMING_CONTROLS = [
-  { key: 'idleHold', label: '起始停顿', min: 0.10, max: 1.20, step: 0.01 },
-  { key: 'halfClose1', label: '半闭 1', min: 0.25, max: 1.60, step: 0.01 },
-  { key: 'wake1', label: '睁眼 1', min: 0.12, max: 0.80, step: 0.01 },
-  { key: 'hold1', label: '撑住 1', min: 0.10, max: 1.40, step: 0.01 },
-  { key: 'halfClose2', label: '半闭 2', min: 0.25, max: 1.80, step: 0.01 },
-  { key: 'wake2', label: '睁眼 2', min: 0.12, max: 0.90, step: 0.01 },
-  { key: 'hold2', label: '撑住 2', min: 0.10, max: 1.50, step: 0.01 },
-  { key: 'finalClose', label: '最终闭眼', min: 0.25, max: 1.70, step: 0.01 },
-  { key: 'slump', label: '软塌下移', min: 0.45, max: 2.20, step: 0.01 },
-  { key: 'finalHold', label: '末尾停顿', min: 0.05, max: 0.80, step: 0.01 },
+  { key: 'idleHold', label: 'Initial pause', min: 0.10, max: 1.20, step: 0.01 },
+  { key: 'halfClose1', label: 'Half-close 1', min: 0.25, max: 1.60, step: 0.01 },
+  { key: 'wake1', label: 'Open eyes 1', min: 0.12, max: 0.80, step: 0.01 },
+  { key: 'hold1', label: 'Hold 1', min: 0.10, max: 1.40, step: 0.01 },
+  { key: 'halfClose2', label: 'Half-close 2', min: 0.25, max: 1.80, step: 0.01 },
+  { key: 'wake2', label: 'Open eyes 2', min: 0.12, max: 0.90, step: 0.01 },
+  { key: 'hold2', label: 'Hold 2', min: 0.10, max: 1.50, step: 0.01 },
+  { key: 'finalClose', label: 'Final eye close', min: 0.25, max: 1.70, step: 0.01 },
+  { key: 'slump', label: 'Soft slump down', min: 0.45, max: 2.20, step: 0.01 },
+  { key: 'finalHold', label: 'Final pause', min: 0.05, max: 0.80, step: 0.01 },
 ];
 
 const TIMING = {
@@ -102,8 +102,8 @@ const TIMING = {
 };
 
 const MOTION_CONTROLS = [
-  { key: 'breathAmp', label: '呼吸幅度', min: 0, max: 0.04, step: 0.001, format: (v) => `${(v * 100).toFixed(1)}%` },
-  { key: 'breathPeriod', label: '呼吸周期', min: 1.80, max: 6.00, step: 0.05, format: (v) => `${v.toFixed(2)}s` },
+  { key: 'breathAmp', label: 'Breath amplitude', min: 0, max: 0.04, step: 0.001, format: (v) => `${(v * 100).toFixed(1)}%` },
+  { key: 'breathPeriod', label: 'Breath period', min: 1.80, max: 6.00, step: 0.05, format: (v) => `${v.toFixed(2)}s` },
 ];
 
 const MOTION = {

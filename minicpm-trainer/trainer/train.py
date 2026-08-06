@@ -14,11 +14,32 @@ suite (dataset shaping + eval scoring) never needs the 2 GB runtime.
 
 from __future__ import annotations
 
+import os
+
 GRAD_ACC = 8
 TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 
+def resolve_base(base_model: str) -> tuple[str, dict]:
+    """Split a base-model spec into from_pretrained() args.
+
+    Accepts three forms so the user can train against whatever they already
+    have: an HF repo id, a local HF directory, or a local .gguf file. The
+    GGUF form is the one that matters in practice — the app has already
+    downloaded a .gguf to chat with, so training needs no second copy of
+    the weights. transformers dequantizes it on load, which works because
+    MiniCPM5 is plain LlamaForCausalLM; a GGUF whose architecture is not in
+    transformers' GGUF_CONFIG_MAPPING raises there with a clear message.
+    """
+    if str(base_model).lower().endswith(".gguf"):
+        path = os.path.abspath(base_model)
+        directory, filename = os.path.split(path)
+        return directory, {"gguf_file": filename}
+    return base_model, {}
+
+
 def run_training(records, base_model: str, out_dir: str, *, init_adapter: str | None = None,
+                 base_spec_dir: str | None = None,
                  epochs: float = 1.0, lora_r: int = 8, lora_alpha: int = 16,
                  lr: float = 2e-4, max_length: int = 1536, progress=lambda *_: None) -> str:
     import torch
@@ -26,10 +47,28 @@ def run_training(records, base_model: str, out_dir: str, *, init_adapter: str | 
     from peft import LoraConfig, PeftModel, get_peft_model
 
     device = "mps" if torch.backends.mps.is_available() else "cpu"
-    tok = AutoTokenizer.from_pretrained(base_model, trust_remote_code=True)
+    src, base_kw = resolve_base(base_model)
+    tok = AutoTokenizer.from_pretrained(src, trust_remote_code=True, **base_kw)
+    # ponytail: dequantizing a Q8_0 1B transiently costs ~4.5 GB before the
+    # bf16 cast lands. Fine for a 1B on 8 GB; stream the state dict if a
+    # larger base model ever becomes the default.
     model = AutoModelForCausalLM.from_pretrained(
-        base_model, trust_remote_code=True, torch_dtype=torch.bfloat16,
+        src, trust_remote_code=True, torch_dtype=torch.bfloat16, **base_kw,
     )
+    model = model.to(torch.bfloat16)
+
+    # convert_lora_to_gguf.py needs the base model's config.json (and
+    # tokenizer, for vocab checks) but not its weights. Writing them here
+    # keeps the whole convert step local — otherwise it re-downloads the
+    # config from the hub via --base-model-id.
+    if base_spec_dir:
+        os.makedirs(base_spec_dir, exist_ok=True)
+        model.config.save_pretrained(base_spec_dir)
+        try:
+            tok.save_pretrained(base_spec_dir)
+        except Exception:  # noqa: BLE001 — config alone is enough to convert
+            pass
+
     if init_adapter:
         # Continuity: each generation starts from the previous one's
         # weights, so the persona accumulates rather than resets.

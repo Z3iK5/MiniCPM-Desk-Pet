@@ -26,7 +26,7 @@
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
-      <!-- 手 clip = mini-sleep 定稿原 rect 不动不补偿 -->
+      <!-- Hand clip = the original rect from the final mini-sleep, unmoved and uncompensated -->
       <clipPath id="mini-paw-clip-right" clipPathUnits="userSpaceOnUse">
         <rect x="340" y="236" width="78" height="64"/>
       </clipPath>
@@ -37,7 +37,7 @@
   <rect class="duration-probe" x="0" y="0" width="1" height="1" fill="none" pointer-events="none"/>
 
   <g id="mini-rotate" style="transform-origin:0 0" transform="rotate(-90 187 230)">
-      <!-- enter-slide: 整体探入平移(横躺后母版 y = 屏幕水平;身体从屏外 slide 进 rest) -->
+      <!-- enter-slide: the overall entry translation (once lying down, master y = screen horizontal; the body slides in from off-screen to rest) -->
       <g id="enter-slide" style="transform-origin:0 0">
       <g id="hamster-flat-master-v11" style="transform-origin:0 0" filter="url(#soft-lift)" fill-rule="evenodd" clip-rule="evenodd">
         <g id="tail" data-part="tail">
@@ -58,7 +58,7 @@
           </g>
         </g>
 
-        <!-- 头 roll wrapper(钻出洞:缩脖→抬头过冲→落到睡姿耷拉,绕脖根;爪/领带在它外面不跟) -->
+        <!-- Head roll wrapper (emerging from the burrow: neck retracts → head lifts with overshoot → settles into the drooping sleep pose, rotating around the neck root; the paws/tie sit outside it and do not follow) -->
         <g id="enter-head-roll">
         <g id="ears-layer" data-layer="ears">
           <g id="left-ear" data-part="left-ear">
@@ -81,7 +81,7 @@
             <path id="head-cap-fill" d="M64 153 C64 88 116 48 187 48 C258 48 310 88 310 153 C310 214 257 253 187 253 C117 253 64 214 64 153Z" fill="#edc8a5"/>
           </g>
           <g id="cheek-muzzle" data-part="cheek-muzzle">
-            <!-- cheek = mini-sleep 母版值(睡觉脸不转头,逐字对齐 sleep,host 切换零跳变) -->
+            <!-- cheek = the mini-sleep master values (the sleeping face does not turn, aligned verbatim with sleep so the host switch has zero jump) -->
             <path id="cheek-muzzle-fill" d="M65 153 C97 159 136 168 172 154 C181 150 193 147 202 154 C238 168 277 159 309 153 C331 178 336 221 303 246 C270 268 104 268 71 246 C38 221 43 178 65 153Z" fill="#fff8f0"/>
           </g>
           <g id="cheek-creases" data-part="cheek-creases" opacity=".35">
@@ -91,29 +91,29 @@
         </g>
 
         <g id="face-layer" data-layer="face">
-          <!-- 醒着眉 = 母版 neutral(sleepP=0 显示) -->
+          <!-- Awake brows = the master neutral (shown at sleepP=0) -->
           <g id="brows-awake" data-part="brows-awake">
             <path id="left-brow" d="M127 116 C137 108 148 110 154 118" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
             <path id="right-brow" d="M247 116 C237 108 226 110 220 118" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
           </g>
-          <!-- 睡觉眉 = 主线 sleeping 对称放松拱(逐字,sleepP=1 显示 + 上移离墨镜更远) -->
+          <!-- Sleeping brows = the main line's symmetric relaxed sleeping arch (verbatim, shown at sleepP=1 and shifted up to sit further from the sunglasses) -->
           <g id="brows-asleep" data-part="brows-asleep" opacity="0">
             <path id="left-brow-sleep" d="M 127.1 116 C 135.02 106 147.98 106 155.9 116" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
             <path id="right-brow-sleep" d="M 247.9 116 C 239.98 106 227.02 106 219.1 116" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
           </g>
-          <!-- 眼:睁眼椭圆(醒,sleepP=0)淡出 + 闭眼弧(睡,sleepP=1)淡入,主线 sleeping 弧逐字 -->
+          <!-- Eyes: the open-eye ellipse (awake, sleepP=0) fades out and the closed-eye arc (asleep, sleepP=1) fades in, using the main line's sleeping arc verbatim -->
           <g id="eyes" data-part="eyes">
             <ellipse id="left-eye" cx="138" cy="157" rx="12.5" ry="17" fill="#5a300f" opacity="1"/>
             <ellipse id="right-eye" cx="237" cy="157" rx="12.5" ry="17" fill="#5a300f" opacity="1"/>
             <path id="sleep-left-eye-arc" data-part="left-sleep-eye-arc" d="M 125.85 158.5 C 132.53 164.5 143.47 164.5 150.15 158.5" fill="none" stroke="#5a300f" stroke-width="4.6" stroke-linecap="round" opacity="0"/>
             <path id="sleep-right-eye-arc" data-part="right-sleep-eye-arc" d="M 224.85 158.5 C 231.53 164.5 242.47 164.5 249.15 158.5" fill="none" stroke="#5a300f" stroke-width="4.6" stroke-linecap="round" opacity="0"/>
           </g>
-          <!-- 腮红:层级在墨镜下面(鹿鹿 2026-06-14;注意母版/其它 mini 都是腮红在墨镜上,此处为 enter-sleep 特例) -->
+          <!-- Blush: layered below the sunglasses (鹿鹿, 2026-06-14; note the master and every other mini put the blush above the sunglasses — this is an enter-sleep special case) -->
           <g id="blushes" data-part="blushes">
             <ellipse id="left-blush" cx="92" cy="185" rx="17" ry="11" fill="#f8aaa2" opacity=".9"/>
             <ellipse id="right-blush" cx="281" cy="185" rx="17" ry="11" fill="#f8aaa2" opacity=".9"/>
           </g>
-          <!-- 墨镜惯性微晃 wrapper:头钻出抬头那下阻尼振荡一下再归位 -->
+          <!-- Sunglasses inertia wobble wrapper: as the head lifts on emerging, it damps-oscillates once before returning to rest -->
           <g id="enter-glasses-lag">
             <g id="sunglasses" data-part="sunglasses">
               <g id="left-sunglass" data-part="left-sunglass">
@@ -139,7 +139,7 @@
         </g>
         </g><!-- /enter-head-roll -->
 
-        <!-- 爪探 wrapper:横躺后屏幕水平 = 母版系 y,纯平移(定稿串不碰、不翻爪);爪头绝对偏移由 pawAbs 曲线驱动 -->
+        <!-- Paw-reach wrapper: once lying down, screen horizontal = master-space y; pure translation (the final string is untouched and the paw is not flipped); the absolute paw-tip offset is driven by the pawAbs curve -->
         <g id="enter-hands-reach">
         <g id="hands-layer" data-layer="hands-above-face">
           <g id="left-hand" data-part="left-hand" clip-path="url(#mini-paw-clip-left)"
@@ -155,7 +155,7 @@
         </g>
         </g><!-- /enter-hands-reach -->
 
-        <!-- 领带 wrapper(领结钉死、下摆被拽进来惯性甩) -->
+        <!-- Tie wrapper (the knot is pinned; the blade is dragged in and swings with inertia) -->
         <g id="enter-tie-lag">
         <g id="tie" data-part="tie" transform="translate(153 260)">
           <g id="tie-blade-sway">
@@ -177,31 +177,31 @@
   "use strict";
   const svg = document.getElementById("mini-stage");
 
-  // ── confirmed 常量 ──
-  const ROLL_PIVOT = { x: 187, y: 252 };   // 头 roll 轴 = 母版系脖根(sleep/peek/alert 同款)
+  // ── confirmed constants ──
+  const ROLL_PIVOT = { x: 187, y: 252 };   // head roll axis = the neck root in master space (same as sleep/peek/alert)
 
-  // ── mini-enter-sleep 可调参数(tuner state)──
+  // ── mini-enter-sleep tunable parameters (tuner state) ──
   const state = {
-    // ① 整体探入(slideDist=屏外起点偏移,横躺后母版 y+ = 屏幕水平外侧)
+    // ① Overall entry (slideDist = the off-screen start offset; once lying down, master y+ = outward along the screen horizontal)
     slideDist: 188, slideDelay: 0.1, slideDur: 0.58,
-    // ② 爪先探(爪头绝对偏移:快速冲到屏内+伸稍多 → 随身体回 rest=0)
+    // ② The paw reaches first (absolute paw-tip offset: darts on-screen and over-extends slightly → returns to rest=0 with the body)
     pawDur: 0.4, pawOver: 46, pawBack: 0.42,
-    // ③ 头钻出洞(缩脖 rollDown → 抬头过冲"仰" rollOver → 落到睡姿耷拉 -tiltRest)
+    // ③ The head emerges from the burrow (neck retracts, rollDown → head lifts past level with rollOver → settles into the drooping sleep pose at -tiltRest)
     rollDown: 20, rollOver: 12, headDelay: 0.3, headDur: 0.58,
-    tiltRest: 7,             // 终点睡姿耷角 = mini-sleep sleep-head-tilt t=0 值(绕脖根落 -7)
-    // ④ 醒→睡过渡(sleepP:0=睁眼母版眉微笑, 1=闭眼睡眉收口嘴),时机滑块
+    tiltRest: 7,             // final sleep droop angle = the mini-sleep sleep-head-tilt value at t=0 (settling to -7 around the neck root)
+    // ④ The awake→asleep transition (sleepP: 0 = open eyes, master brows, smile; 1 = closed eyes, sleeping brows, closed mouth), timed by sliders
     sleepStart: 0.2, sleepDur: 0.5,
-    browLift: 4, mouthInsetRest: 16,   // = mini-sleep 终点睡脸(逐字)
-    // 软部件惯性
+    browLift: 4, mouthInsetRest: 16,   // = the final mini-sleep sleeping face (verbatim)
+    // Soft-part inertia
     tieLag: 3.0, glassLag: 4,
     speed: 1.0
   };
 
-  // ── 时间线:入场过渡播一次 ≈ T_ENTER 停在睡姿(host 接手切 mini-sleep);tuner 加 T_TAIL 自动重播 ──
+  // ── Timeline: the entrance transition plays once for ≈ T_ENTER and stops in the sleep pose (the host takes over and switches to mini-sleep); the tuner adds T_TAIL and auto-replays ──
   const T_ENTER = 1.1, T_TAIL = 0.7, T_LOOP = T_ENTER + T_TAIL;
-  const LOOP_MODE = /[?&]loop=1/.test(location.search);  // 默认播一次停睡姿(host 切 mini-sleep); ?loop=1 循环演示
+  const LOOP_MODE = /[?&]loop=1/.test(location.search);  // plays once and stops in the sleep pose by default (the host switches to mini-sleep); ?loop=1 loops the demo
 
-  // ── 工具 ──
+  // ── Utilities ──
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smooth01(v) { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); }
@@ -216,7 +216,7 @@
     if (node) node.setAttribute("opacity", v);
   }
 
-  // thinking 定稿闭嘴收口搬运(sleep/alert 同款 applyMouthInset)
+  // Ported from thinking's final mouth-close (the same applyMouthInset as sleep/alert)
   function applyMouthInset(inset) {
     ["mouth-left", "mouth-right"].forEach((id) => {
       const node = svg.querySelector(`#${id}`);
@@ -233,7 +233,7 @@
     });
   }
 
-  // ── enter 时间线:返回各动作归一化进度 ──
+  // ── enter timeline: returns the normalized progress of each action ──
   function enterAt(tSec) {
     const tt = LOOP_MODE ? clamp(tSec % T_LOOP, 0, T_ENTER) : Math.min(tSec, T_ENTER);
     const slideP = easeOutCubic(clamp((tt - state.slideDelay) / state.slideDur, 0, 1));
@@ -241,7 +241,7 @@
     return { tt, slideP, headP };
   }
 
-  // ── 爪头绝对偏移曲线(屏外 slideDist → 快速冲到 -pawOver 屏内稍多 → 回 rest 0)──
+  // ── Absolute paw-tip offset curve (off-screen slideDist → darts to -pawOver slightly further on-screen → back to rest 0) ──
   function pawAbs(tt) {
     if (tt < state.pawDur) {
       return lerp(state.slideDist, -state.pawOver, easeOutCubic(tt / state.pawDur));
@@ -250,7 +250,7 @@
     return lerp(-state.pawOver, 0, smooth01(back));
   }
 
-  // ── 头 roll 曲线(缩脖 rollDown → 抬头过冲到 -rollOver "仰" → 落到睡姿耷拉 -tiltRest)──
+  // ── Head roll curve (neck retracts, rollDown → head lifts past level to -rollOver → settles into the drooping sleep pose at -tiltRest) ──
   function headRoll(headP) {
     if (headP <= 0) return state.rollDown;
     if (headP >= 1) return -state.tiltRest;
@@ -260,49 +260,49 @@
     return lerp(-state.rollOver, -state.tiltRest, smooth01((headP - 0.62) / 0.38));
   }
 
-  // ── 醒→睡过渡进度(0=醒 1=睡),时机由 sleepStart/sleepDur 滑块定 ──
+  // ── Awake→asleep transition progress (0 = awake, 1 = asleep), timed by the sleepStart/sleepDur sliders ──
   function sleepAt(tt) {
     return smooth01((tt - state.sleepStart) / state.sleepDur);
   }
   function applySleep(sp) {
     const awakeOp = fmt(1 - sp), sleepOp = fmt(sp);
-    // 眼:睁眼椭圆淡出 / 闭眼弧淡入
+    // Eyes: the open-eye ellipse fades out / the closed-eye arc fades in
     setOp("left-eye", awakeOp); setOp("right-eye", awakeOp);
     setOp("sleep-left-eye-arc", sleepOp); setOp("sleep-right-eye-arc", sleepOp);
-    // 眉:醒着 neutral 淡出 / 睡觉拱淡入 + 上移
+    // Brows: the awake neutral fades out / the sleeping arch fades in and shifts up
     setOp("brows-awake", awakeOp); setOp("brows-asleep", sleepOp);
     const lift = state.browLift * sp;
     setT("brows-asleep", lift > .01 ? `translate(0 ${fmt(-lift)})` : "");
-    // 嘴不在这里(全程睡嘴,不随 sleepP,见 apply)
+    // The mouth is not handled here (it is the sleeping mouth throughout and does not follow sleepP — see apply)
   }
 
-  // ── 渲染一帧(纯进度 e={tt,slideP,headP} → apply 全部 transform/opacity)──
+  // ── Render one frame (pure progress e={tt,slideP,headP} → apply all transforms/opacity) ──
   function apply(e) {
-    // ① 整体探入:enter-slide 平移(母版 y = 屏幕水平;slideDist→0 = 从屏外进屏内 rest)
+    // ① Overall entry: the enter-slide translation (master y = screen horizontal; slideDist→0 = from off-screen to on-screen rest)
     const slideOff = state.slideDist * (1 - e.slideP);
     setT("enter-slide", slideOff > 0.1 ? `translate(0 ${fmt(slideOff)})` : "");
 
-    // ② 爪先探:爪头绝对偏移 = pawAbs;相对身体的额外平移 = 绝对 - 身体 slideOff
+    // ② The paw reaches first: the absolute paw-tip offset = pawAbs; the extra translation relative to the body = absolute - the body's slideOff
     const reach = pawAbs(e.tt) - slideOff;
     setT("enter-hands-reach", Math.abs(reach) > 0.1 ? `translate(0 ${fmt(reach)})` : "");
 
-    // ③ 头钻出洞:缩脖 → 抬头过冲 → 落睡姿耷拉(绕脖根 roll)
+    // ③ The head emerges: neck retracts → head lifts with overshoot → settles into the drooping sleep pose (rolling around the neck root)
     const roll = headRoll(e.headP);
     setT("enter-head-roll", Math.abs(roll) > 0.02 ? `rotate(${fmt(roll)} ${ROLL_PIVOT.x} ${ROLL_PIVOT.y})` : "");
 
-    // ④ 醒→睡:睁眼→闭眼 / 母版眉→睡眉(眼+眉过渡,嘴除外)
+    // ④ Awake→asleep: open eyes → closed eyes / master brows → sleeping brows (eyes + brows transition; the mouth is excluded)
     applySleep(sleepAt(e.tt));
-    // 嘴:全程睡觉小嘴(鹿鹿 2026-06-14:入睡过渡从头到尾收口,不出现微笑嘴)
+    // Mouth: the small sleeping mouth throughout (鹿鹿, 2026-06-14: the falling-asleep transition stays closed from start to finish, with no smile)
     applyMouthInset(state.mouthInsetRest);
 
-    // ⑤ 墨镜惯性:跟头钻出滞后微晃
+    // ⑤ Sunglasses inertia: a lagging wobble as the head emerges
     const glassPhase = clamp(e.tt - state.headDelay, 0, 99);
     const bob = (e.headP > 0 && e.headP < 1)
       ? -state.glassLag * Math.sin(2 * Math.PI * 2.2 * glassPhase) * Math.exp(-glassPhase * 3.0)
       : 0;
     setT("enter-glasses-lag", Math.abs(bob) > 0.02 ? `translate(0 ${fmt(bob)})` : "");
 
-    // ⑥ 领带惯性:身体被拽进来,下摆滞后甩(阻尼振荡,软部件反应)
+    // ⑥ Tie inertia: as the body is dragged in, the blade lags and swings (a damped oscillation, the soft-part reaction)
     const slidePhase = clamp(e.tt - state.slideDelay, 0, 99);
     const tieSway = (e.slideP > 0 && e.slideP < 1)
       ? state.tieLag * Math.sin(2 * Math.PI * 1.6 * slidePhase) * Math.exp(-slidePhase * 2.2)
@@ -310,14 +310,14 @@
     setT("tie-blade-sway", Math.abs(tieSway) > 0.02 ? `rotate(${fmt(tieSway)} 33.5 19)` : "");
   }
 
-  // renderAt(tt): 纯进度渲染(不读 freeze/不取模),验证精确截任意 tt 用
+  // renderAt(tt): pure progress rendering (does not read freeze or apply a modulo), used to capture any exact tt for verification
   function renderAt(tt) {
     const slideP = easeOutCubic(clamp((tt - state.slideDelay) / state.slideDur, 0, 1));
     const headP = clamp((tt - state.headDelay) / state.headDur, 0, 1);
     apply({ tt, slideP, headP });
   }
 
-  // ── 每帧 ──
+  // ── Per frame ──
   let paused = false;
   let t0 = performance.now();
   function frame(now) {
@@ -328,7 +328,7 @@
     requestAnimationFrame(frame);
   }
 
-  function refreshJson() {} // 面板已剥离(导出无 tuner)
+  function refreshJson() {} // the panel has been stripped (exports carry no tuner)
 
   requestAnimationFrame(frame);
   window.__miniEnterSleep = { state, enterAt, pawAbs, headRoll, sleepAt, renderAt, setPaused: (v) => { paused = v; }, T: { T_ENTER, T_TAIL, T_LOOP } };

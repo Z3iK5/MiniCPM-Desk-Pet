@@ -26,7 +26,7 @@
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
-      <!-- 手 clip = mini-sleep 定稿原 rect 不动不补偿（sleep-peek 同款）-->
+      <!-- Hand clip = the original rect from the final mini-sleep, unmoved and uncompensated (same as sleep-peek) -->
       <clipPath id="mini-paw-clip-right" clipPathUnits="userSpaceOnUse">
         <rect x="340" y="236" width="78" height="64"/>
       </clipPath>
@@ -37,7 +37,7 @@
   <rect class="duration-probe" x="0" y="0" width="1" height="1" fill="none" pointer-events="none"/>
 
   <g id="mini-rotate" style="transform-origin:0 0" transform="rotate(-90 187 230)">
-      <!-- enter-slide: 整体探入平移（横躺后母版 y = 屏幕水平；身体从屏外 slide 进 rest；爪在内层额外先探）-->
+      <!-- enter-slide: the overall entry translation (once lying down, master y = screen horizontal; the body slides in from off-screen to rest, and the paw reaches out first on an inner layer) -->
       <g id="enter-slide" style="transform-origin:0 0">
       <g id="hamster-flat-master-v11" style="transform-origin:0 0" filter="url(#soft-lift)" fill-rule="evenodd" clip-rule="evenodd">
         <g id="tail" data-part="tail">
@@ -58,7 +58,7 @@
           </g>
         </g>
 
-        <!-- 头 roll wrapper（钻出洞:缩脖低头→抬头过冲,绕脖根;爪/领带在它外面不跟）-->
+        <!-- Head roll wrapper (emerging from the burrow: the neck retracts and the head lowers → then lifts with overshoot, rotating around the neck root; the paws/tie sit outside it and do not follow) -->
         <g id="enter-head-roll">
         <g id="ears-layer" data-layer="ears">
           <g id="left-ear" data-part="left-ear">
@@ -81,7 +81,7 @@
             <path id="head-cap-fill" d="M64 153 C64 88 116 48 187 48 C258 48 310 88 310 153 C310 214 257 253 187 253 C117 253 64 214 64 153Z" fill="#edc8a5"/>
           </g>
           <g id="cheek-muzzle" data-part="cheek-muzzle">
-            <!-- cheek d = mini-idle rest continuousYawFace0（终点逐字对齐,前半段控制点已重建,后半段同母版;比母版鼻梁偏 2.16px,P4 连续模型）-->
+            <!-- cheek d = mini-idle rest continuousYawFace0 (the endpoint matches verbatim, the first half's control points were rebuilt and the second half matches the master; the nose bridge is 2.16px off from the master, per the P4 continuous model) -->
             <path id="cheek-muzzle-fill" d="M65 153 C73.732 154.147 125.006 162.438 137.77 162.56 C148.712 162.665 166.029 155.554 171.37 154.02 C176.711 152.486 185.672 147.294 189.69 147.65 C193.708 148.006 205.187 155.939 210.43 157.48 C215.673 159.021 230.521 163.091 240.66 162.63 C252.488 162.092 300.799 154.156 309 153 C331 178 336 221 303 246 C270 268 104 268 71 246 C38 221 43 178 65 153Z" fill="#fff8f0"/>
           </g>
           <g id="cheek-creases" data-part="cheek-creases" opacity=".35">
@@ -91,17 +91,17 @@
         </g>
 
         <g id="face-layer" data-layer="face">
-          <!-- 眉 = 母版 neutral（enter 不挑眉,保持 rest）-->
+          <!-- Brows = the master neutral (enter does not raise them, they stay at rest) -->
           <g id="brows" data-part="brows">
             <path id="left-brow" d="M127 116 C137 108 148 110 154 118" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
             <path id="right-brow" d="M247 116 C237 108 226 110 220 118" fill="none" stroke="#7b4a23" stroke-width="7" stroke-linecap="round"/>
           </g>
-          <!-- 醒着 = 睁眼椭圆（墨镜挡住,语义上是醒的;终点接 mini-idle）-->
+          <!-- Awake = the open-eye ellipse (hidden behind the sunglasses, but semantically awake; the endpoint joins mini-idle) -->
           <g id="eyes" data-part="eyes">
             <ellipse id="left-eye" cx="138" cy="157" rx="12.5" ry="17" fill="#5a300f"/>
             <ellipse id="right-eye" cx="237" cy="157" rx="12.5" ry="17" fill="#5a300f"/>
           </g>
-          <!-- 墨镜惯性微晃 wrapper：头钻出抬头那下墨镜阻尼振荡一下再归位 -->
+          <!-- Sunglasses inertia wobble wrapper: as the head lifts on emerging, they damp-oscillate once before returning to rest -->
           <g id="enter-glasses-lag">
             <g id="sunglasses" data-part="sunglasses">
               <g id="left-sunglass" data-part="left-sunglass">
@@ -131,7 +131,7 @@
         </g>
         </g><!-- /enter-head-roll -->
 
-        <!-- 爪探 wrapper：横躺后屏幕水平 = 母版系 y，纯平移（定稿串不碰、不翻爪）;爪头绝对偏移由 pawAbs 曲线驱动 -->
+        <!-- Paw-reach wrapper: once lying down, screen horizontal = master-space y; pure translation (the final string is untouched and the paw is not flipped); the absolute paw-tip offset is driven by the pawAbs curve -->
         <g id="enter-hands-reach">
         <g id="hands-layer" data-layer="hands-above-face">
           <g id="left-hand" data-part="left-hand" clip-path="url(#mini-paw-clip-left)"
@@ -147,7 +147,7 @@
         </g>
         </g><!-- /enter-hands-reach -->
 
-        <!-- 领带 wrapper（领结钉死、下摆被拽进来惯性甩）-->
+        <!-- Tie wrapper (the knot is pinned; the blade is dragged in and swings with inertia) -->
         <g id="enter-tie-lag">
         <g id="tie" data-part="tie" transform="translate(153 260)">
           <g id="tie-blade-sway">
@@ -169,27 +169,27 @@
   "use strict";
   const svg = document.getElementById("mini-stage");
 
-  // ── confirmed 常量 ──
-  const ROLL_PIVOT = { x: 187, y: 252 };   // 头 roll 轴 = 母版系脖根（sleep-peek/alert/peek 同款）
+  // ── confirmed constants ──
+  const ROLL_PIVOT = { x: 187, y: 252 };   // head roll axis = the neck root in master space (same as sleep-peek/alert/peek)
 
-  // ── mini-enter 可调参数（tuner state）──
+  // ── mini-enter tunable parameters (tuner state) ──
   const state = {
-    // ① 整体探入（身体从屏外 slide 进来；slideDist=屏外起点偏移,横躺后母版 y+ = 屏幕水平外侧）
+    // ① Overall entry (the body slides in from off-screen; slideDist = the off-screen start offset, and once lying down master y+ = outward along the screen horizontal)
     slideDist: 188, slideDelay: 0.1, slideDur: 0.58,
-    // ② 爪先探（爪头绝对偏移:快速冲到屏内+伸稍多 → 随身体回 rest=0）
+    // ② The paw reaches first (absolute paw-tip offset: darts on-screen and over-extends slightly → returns to rest=0 with the body)
     pawDur: 0.4, pawOver: 46, pawBack: 0.42,
-    // ③ 头钻出洞（缩脖低头 rollDown → 抬头过冲"仰" rollOver → settle 0）
+    // ③ The head emerges from the burrow (the neck retracts and the head lowers, rollDown → the head lifts past level with rollOver → settles at 0)
     rollDown: 20, rollOver: 8, headDelay: 0.36, headDur: 0.52,
-    // 软部件惯性（被拽进来滞后甩,阻尼振荡）
+    // Soft-part inertia (dragged in with a lagging swing, a damped oscillation)
     tieLag: 3.0, glassLag: 4,
     speed: 1.0
   };
 
-  // ── 时间线：入场过渡播一次 ≈ T_ENTER 停在 rest（host 接手切 mini-idle）；tuner 加 T_TAIL 自动重播 ──
+  // ── Timeline: the entrance transition plays once for ≈ T_ENTER and stops at rest (the host takes over and switches to mini-idle); the tuner adds T_TAIL and auto-replays ──
   const T_ENTER = 1.1, T_TAIL = 0.7, T_LOOP = T_ENTER + T_TAIL;
-  const LOOP_MODE = /[?&]loop=1/.test(location.search);  // 默认播一次停 rest(host 切 mini-idle); ?loop=1 循环演示
+  const LOOP_MODE = /[?&]loop=1/.test(location.search);  // plays once and stops at rest by default (the host switches to mini-idle); ?loop=1 loops the demo
 
-  // ── 工具 ──
+  // ── Utilities ──
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smooth01(v) { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); }
@@ -200,7 +200,7 @@
     if (node) { if (transform) node.setAttribute("transform", transform); else node.removeAttribute("transform"); }
   }
 
-  // ── enter 时间线：返回各动作归一化进度 ──
+  // ── enter timeline: returns the normalized progress of each action ──
   function enterAt(tSec) {
     const tt = LOOP_MODE ? clamp(tSec % T_LOOP, 0, T_ENTER) : Math.min(tSec, T_ENTER);
     const slideP = easeOutCubic(clamp((tt - state.slideDelay) / state.slideDur, 0, 1));
@@ -208,7 +208,7 @@
     return { tt, slideP, headP };
   }
 
-  // ── 爪头绝对偏移曲线（屏外 slideDist → 快速冲到 -pawOver 屏内稍多 → 回 rest 0）──
+  // ── Absolute paw-tip offset curve (off-screen slideDist → darts to -pawOver slightly further on-screen → back to rest 0) ──
   function pawAbs(tt) {
     if (tt < state.pawDur) {
       return lerp(state.slideDist, -state.pawOver, easeOutCubic(tt / state.pawDur));
@@ -217,7 +217,7 @@
     return lerp(-state.pawOver, 0, smooth01(back));
   }
 
-  // ── 头 roll 曲线（缩脖低头 rollDown → 抬头过冲到 -rollOver "仰" → settle 0）──
+  // ── Head roll curve (the neck retracts and the head lowers, rollDown → the head lifts past level to -rollOver → settles at 0) ──
   function headRoll(headP) {
     if (headP <= 0) return state.rollDown;
     if (headP >= 1) return 0;
@@ -227,32 +227,32 @@
     return lerp(-state.rollOver, 0, smooth01((headP - 0.62) / 0.38));
   }
 
-  // ── 每帧 ──
+  // ── Per frame ──
   let t0 = performance.now();
   function frame(now) {
     const t = (now - t0) / 1000 * state.speed;
     const e = enterAt(t);
 
-    // ① 整体探入：enter-slide 平移（母版 y = 屏幕水平；slideDist→0 = 从屏外进屏内 rest）
+    // ① Overall entry: the enter-slide translation (master y = screen horizontal; slideDist→0 = from off-screen to on-screen rest)
     const slideOff = state.slideDist * (1 - e.slideP);
     setT("enter-slide", slideOff > 0.1 ? `translate(0 ${fmt(slideOff)})` : "");
 
-    // ② 爪先探：爪头绝对偏移 = pawAbs；相对身体的额外平移 = 绝对 - 身体 slideOff（爪先冲到边搭住,身体后到）
+    // ② The paw reaches first: the absolute paw-tip offset = pawAbs; the extra translation relative to the body = absolute - the body's slideOff (the paw darts to the edge and grips it, with the body arriving after)
     const reach = pawAbs(e.tt) - slideOff;
     setT("enter-hands-reach", Math.abs(reach) > 0.1 ? `translate(0 ${fmt(reach)})` : "");
 
-    // ③ 头钻出洞：缩脖低头 → 抬头过冲 → settle（绕脖根 roll）
+    // ③ The head emerges: the neck retracts and the head lowers → then lifts with overshoot → settles (rolling around the neck root)
     const roll = headRoll(e.headP);
     setT("enter-head-roll", Math.abs(roll) > 0.02 ? `rotate(${fmt(roll)} ${ROLL_PIVOT.x} ${ROLL_PIVOT.y})` : "");
 
-    // ④ 墨镜惯性：跟头钻出滞后微晃（抬头那下墨镜阻尼振荡）
+    // ④ Sunglasses inertia: a lagging wobble as the head emerges (they damp-oscillate on the lift)
     const glassPhase = clamp(e.tt - state.headDelay, 0, 99);
     const bob = (e.headP > 0 && e.headP < 1)
       ? -state.glassLag * Math.sin(2 * Math.PI * 2.2 * glassPhase) * Math.exp(-glassPhase * 3.0)
       : 0;
     setT("enter-glasses-lag", Math.abs(bob) > 0.02 ? `translate(0 ${fmt(bob)})` : "");
 
-    // ⑤ 领带惯性：身体被拽进来,下摆滞后甩（阻尼振荡,软部件反应）
+    // ⑤ Tie inertia: as the body is dragged in, the blade lags and swings (a damped oscillation, the soft-part reaction)
     const slidePhase = clamp(e.tt - state.slideDelay, 0, 99);
     const tieSway = (e.slideP > 0 && e.slideP < 1)
       ? state.tieLag * Math.sin(2 * Math.PI * 1.6 * slidePhase) * Math.exp(-slidePhase * 2.2)
@@ -263,7 +263,7 @@
     requestAnimationFrame(frame);
   }
 
-  function refreshJson() {} // 面板已剥离(导出无 tuner)
+  function refreshJson() {} // the panel has been stripped (exports carry no tuner)
 
   requestAnimationFrame(frame);
   window.__miniEnter = { state, enterAt, pawAbs, headRoll, T: { T_ENTER, T_TAIL, T_LOOP } };

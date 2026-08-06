@@ -312,7 +312,7 @@ function shouldDropAntigravityPostStopToolUse(existing, state, event, agentId) {
 // `lastStopAt` tracks end-of-turn. Filter only fires when a recent tool
 // boundary has NOT yet been followed by Stop — once Stop arrives, any
 // further UserPromptSubmit is real user input even if the tool boundary
-// is still inside the window. This avoids eating a real "继续" typed
+// is still inside the window. This avoids eating a real "continue" typed
 // within 2s of the happy end animation.
 const QWEN_SELF_SUBMIT_WINDOW_DEFAULT_MS = 2000;
 const QWEN_SELF_SUBMIT_WINDOW_MAX_MS = 10000;

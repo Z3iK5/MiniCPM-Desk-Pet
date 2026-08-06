@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -25 45 45" width="500" height="500">
   <!-- clawd thinking bubble v24 (2026-05-15)
 
-       v24 = v23 + "脚站定不动".
+       v24 = v23 + "feet planted, no movement".
        Lu's call: legs jiggling per body-lean reads as restless.
        Fix: lift the 4 leg <rect>s out of #clawd-body so they do
        NOT inherit body-attend rotate/translate or body-breathe
@@ -9,11 +9,11 @@
        before. The leg-*-think keyframes are no longer
        referenced (kept defined for diff clarity, no perf cost).
 
-       Side note: torso底部边缘旋转时会与脚顶部出现 0.1-0.2px
-       的极小错位 (max body-attend rotate ≈ 2.6deg around y=13
-       即脚顶部基线), 桌宠尺寸下肉眼不可见。
+       Side note: while rotating, the bottom edge of the torso can be off from the top of
+       the feet by a tiny 0.1-0.2px (max body-attend rotate ≈ 2.6deg around y=13,
+       the baseline at the top of the feet), invisible to the eye at desk-pet size.
 
-       v23 from v22 critique: "not cute / not精致".
+       v23 from v22 critique: "not cute / not refined".
        Five fixes layered on top of v22 timing:
          1. Bubble tail: chat-style stair removed.
             Now a real "thought bubble chain" — main bubble +

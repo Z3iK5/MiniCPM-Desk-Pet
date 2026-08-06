@@ -352,7 +352,7 @@ def build_app(
                 log.exception("initial llama-server start failed: %s", exc)
         else:
             log.info("model not present at startup; waiting for /api/load-model")
-        bridge.post("idle", title="MiniCPM 桌宠")
+        bridge.post("idle", title="MiniCPM Desk Pet")
         try:
             yield
         finally:
@@ -522,7 +522,7 @@ def build_app(
                 {"error": "model path is outside the allowed model directories"},
                 status_code=403,
             )
-        bridge.post("working", event="LoadModel", title=f"加载 {target.name}")
+        bridge.post("working", event="LoadModel", title=f"Loading {target.name}")
         try:
             await server.swap_model(target)
             updater.local_model_path = target
@@ -591,7 +591,7 @@ def build_app(
             # modern llama.cpp. We still respawn with no `--lora` here
             # so switching back to Base releases the adapter weights too.
             if server.adapter_paths:
-                bridge.post("working", event="UnloadAdapter", title="卸载 LoRA")
+                bridge.post("working", event="UnloadAdapter", title="Unloading LoRA")
                 try:
                     await server.reload_adapters([])
                 except Exception as exc:
@@ -630,7 +630,7 @@ def build_app(
         # (~3-4s) per LoRA switch, which matches the cost of switching
         # base models and is the only honest way to keep memory tight.
         if server.adapter_id_for(target) is None:
-            bridge.post("working", event="LoadAdapter", title=f"加载 {target.name}")
+            bridge.post("working", event="LoadAdapter", title=f"Loading {target.name}")
             try:
                 await server.reload_adapters([target])
             except Exception as exc:
@@ -685,7 +685,7 @@ def build_app(
             import threading as _t
             _t.Thread(target=producer, daemon=True).start()
 
-            bridge.post("working", event="UpdateApply", title="正在更新模型")
+            bridge.post("working", event="UpdateApply", title="Updating model")
             try:
                 while True:
                     ev = await queue.get()

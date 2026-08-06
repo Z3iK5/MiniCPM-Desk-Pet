@@ -1,14 +1,14 @@
 {
-  "display_name": "MiniCPM 桌宠体验环境",
-  "display_description": "一键部署 MiniCPM 桌宠 + OpenVINO 推理后端（仅限 Intel AIPC 平台）",
-  "detail_describe": "在 Intel AIPC 本地硬件上部署完整的 MiniCPM 桌宠体验环境。后端采用 OpenVINO 推理引擎运行 MiniCPM5-1B INT8 模型，前端从源码启动 Electron 桌宠应用。部署完成后可直接通过桌宠界面进行本地 AI 对话，支持 Hybrid Reasoning，无需联网。",
+  "display_name": "MiniCPM Desk Pet environment",
+  "display_description": "One-click deploy of the MiniCPM desk pet + OpenVINO inference backend (Intel AIPC platforms only)",
+  "detail_describe": "Deploys the complete MiniCPM desk pet environment on local Intel AIPC hardware. The backend runs the MiniCPM5-1B INT8 model on the OpenVINO inference engine; the frontend launches the Electron desk pet app from source. Once deployed you can chat with a local AI straight from the pet UI, with Hybrid Reasoning support and no network connection required.",
   "name": "local-minicpm-pet-openvino",
   "icon": "",
   "use_cases": [
-    "部署 MiniCPM 桌宠体验环境",
-    "搭建本地 AI 桌宠 + OpenVINO 后端",
-    "在 Intel AIPC 上运行离线 AI 桌宠",
-    "一键体验 MiniCPM 本地推理桌宠"
+    "Deploy the MiniCPM desk pet environment",
+    "Set up a local AI desk pet + OpenVINO backend",
+    "Run an offline AI desk pet on Intel AIPC",
+    "Try MiniCPM local inference with the desk pet in one click"
   ],
   "author": "MiniCPM",
   "version": "1.0.0"

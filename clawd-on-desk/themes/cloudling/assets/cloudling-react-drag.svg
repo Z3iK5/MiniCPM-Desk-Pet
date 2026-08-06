@@ -60,9 +60,9 @@
       </clipPath>
     </defs>
 
-    <!-- 外层 wobble (自旋摇晃, pivot 中心) -->
+    <!-- Outer wobble (spin sway, pivot at center) -->
     <g id="wobble-layer" class="drag-wobble">
-      <!-- 内层 breath (呼吸, pivot 中心) -->
+      <!-- Inner breath (breathing, pivot at center) -->
       <g id="breath-layer" class="drag-breath">
         <g id="edge-system">
           <use class="edge-contact" href="#cloud-shape" fill="none" stroke="#7d8aa7" stroke-width="1.05" stroke-linejoin="round" transform="translate(0 0.18)" filter="url(#edge-blur)"/>

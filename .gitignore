@@ -58,3 +58,10 @@ adapters/.manifest.json
 
 # uv lock — keep
 # (don't ignore uv.lock; it's needed for reproducible installs)
+
+# Bundled trainer runtime (~700 MB, built by
+# minicpm-trainer/scripts/build-runtime-bundle.sh for the all-in-one release)
+minicpm-trainer/runtime/*
+!minicpm-trainer/runtime/.keep
+minicpm-trainer/.venv/
+minicpm-trainer/**/__pycache__/

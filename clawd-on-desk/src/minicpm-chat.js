@@ -562,7 +562,7 @@ class Sidecar {
       PYTHONUNBUFFERED: "1",
       // Mirror our sidecar.log directory into the gateway so its
       // RotatingFileHandler drops sidecar-internal.log next to what
-      // Electron captures — easy to grab via Settings → "打开日志目录".
+      // Electron captures — easy to grab via Settings → "Open log directory".
       MINICPM_LOG_DIR: this.logFile ? path.dirname(this.logFile) : (process.env.MINICPM_LOG_DIR || ""),
       // Point gateway at the writable user adapter dir so /api/adapters
       // and /api/load-adapter see exactly what Settings UI shows.
@@ -998,7 +998,7 @@ module.exports = function initMinicpmChat(ctx) {
   // The gateway only knows about physical *.gguf files and a coarse
   // persona slug derived from filename hints. Everything user-facing —
   // friendly names like "猫娘 宝宝" and the alias list that powers chat
-  // commands ("切到猫娘") — lives in this manifest, owned by the Electron
+  // commands ("switch to 猫娘") — lives in this manifest, owned by the Electron
   // main process. Two consumers read it:
   //
   //   1. The Settings UI (via IPC) — for rendering chip labels and
@@ -1423,7 +1423,7 @@ module.exports = function initMinicpmChat(ctx) {
   // ── Model path resolution ─────────────────────────────────────────────
   // Production: <userData>/models/<model>.gguf (downloaded by Onboarding).
   // Dev: <repo>/models/<model>.gguf (developer convenience).
-  // Users can override via Settings → MiniCPM → 本地模型路径 (writes
+  // Users can override via Settings → MiniCPM → Local model path (writes
   // minicpm-prefs.json model_dir field), or MINICPM_MODEL_DIR env at launch.
   //
   // Legacy v0.7.x onboarding wrote a HuggingFace directory path here. We
@@ -1500,7 +1500,7 @@ module.exports = function initMinicpmChat(ctx) {
     return null;
   }
 
-  // ── Process tree RSS (Settings → 资源占用) ───────────────────────────
+  // ── Process tree RSS (Settings → Resource usage) ─────────────────────
   async function listAllProcesses() {
     if (isWin) {
       const ps =
@@ -1650,6 +1650,10 @@ module.exports = function initMinicpmChat(ctx) {
   let lastExchangeAt = 0;
   let extractTimer = null;
   let extracting = false;
+  // Consolidation is a read-modify-write of memory.md across a <=60s model
+  // call; without this, a concurrent extraction write is silently clobbered
+  // and two consolidations can overlap.
+  let consolidating = false;
 
   function noteExchangeForMemory() {
     exchangesSinceExtract += 1;
@@ -1673,6 +1677,10 @@ module.exports = function initMinicpmChat(ctx) {
 
   async function maybeExtractMemory() {
     if (!memoryEnabled || extracting) return;
+    // Consolidation rewrites memory.md wholesale from a snapshot it took
+    // before its model call; anything extraction appended in between would
+    // be overwritten. Defer instead — the timer re-fires.
+    if (consolidating) { scheduleExtractionCheck(); return; }
     if (exchangesSinceExtract < 1) return;
     if (bubbleShown || Date.now() - lastExchangeAt < 60_000) {
       scheduleExtractionCheck();
@@ -1711,6 +1719,7 @@ module.exports = function initMinicpmChat(ctx) {
   }
 
   async function maybeConsolidateMemory() {
+    if (consolidating) return;
     const raw = readMinicpmPrefsRaw();
     if (!memExtract.shouldConsolidate({
       lastAt: raw.memory_last_consolidated,
@@ -1719,6 +1728,7 @@ module.exports = function initMinicpmChat(ctx) {
     })) return;
     const memoryMd = memoryStore.readMemoryMd();
     if (!memoryMd.trim()) return;
+    consolidating = true;
     try {
       const learned = memExtract.splitPersona(memoryStore.readPersonaMd()).learned;
       const prompt = memExtract.buildConsolidationPrompt(memoryMd, learned);
@@ -1751,6 +1761,8 @@ module.exports = function initMinicpmChat(ctx) {
       });
     } catch (err) {
       log(`[memory] consolidation failed: ${err && err.message}`);
+    } finally {
+      consolidating = false;
     }
   }
 
@@ -1814,8 +1826,16 @@ module.exports = function initMinicpmChat(ctx) {
   // they never interrupt an active coding session.
   const recapTimer = setInterval(() => {
     try {
+      // Cheap and unconditional: rotateIfStale was otherwise only called in
+      // the 5s boot timeout, so KEEP_DAYS never applied to a long-running
+      // instance and the stats JSONL grew without bound.
+      try { dailyStats.rotateIfStale(); } catch {}
       if (!recapEnabled) return;
       if (!petIsIdle()) return;
+      // The markers below are written BEFORE the bubble is shown, so firing
+      // into an open chat both destroys the user's typed input and burns the
+      // once-per-day recap. Skip the tick entirely and retry in 30 minutes.
+      if (bubbleShown || bubbleEditing) return;
       const agg = dailyStats.aggregateToday();
       const nowTs = Date.now();
       if (dailyStatsMod.recapDecision({
@@ -1843,11 +1863,36 @@ module.exports = function initMinicpmChat(ctx) {
 
   // ── Auto-evolving persona LoRA (layer B, double opt-in) ─────────────────
   const personaTrainerMod = require("./persona-trainer");
+  // Packaged: everything lives under Contents/Resources (see extraResources
+  // in package.json). Dev: alongside the checkout. Same split as
+  // locateSidecarSourceDir() above — appRoot is inside the asar when packaged,
+  // so path.resolve(appRoot, "..") is Resources/, not a repo root.
+  const trainerPaths = (app && app.isPackaged && process.resourcesPath)
+    ? {
+      trainerDir: path.join(process.resourcesPath, "minicpm-trainer"),
+      runtimeDir: path.join(process.resourcesPath, "trainer-runtime", `${process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : "linux"}-${process.arch}`),
+      llamaCppDir: path.join(process.resourcesPath, "llama.cpp"),
+      repoRoot: process.resourcesPath,
+    }
+    : (() => {
+      const root = path.resolve(appRoot, "..");
+      return {
+        trainerDir: path.join(root, "minicpm-trainer"),
+        runtimeDir: path.join(root, "minicpm-trainer", "runtime", `${process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : "linux"}-${process.arch}`),
+        llamaCppDir: path.join(root, "llama.cpp"),
+        repoRoot: root,
+      };
+    })();
   const personaTrainer = personaTrainerMod.createPersonaTrainer({
-    repoRoot: path.resolve(appRoot, ".."),
+    ...trainerPaths,
     adapterDir,
     corpusPath: memoryStore.corpusPath,
     log,
+    // Train on the weight file the app already downloaded — transformers
+    // dequantizes the GGUF, so there is no second copy and no network.
+    getBaseModelPath: () => {
+      try { return resolveCurrentGgufPath(null); } catch { return null; }
+    },
     getPrefs: () => readMinicpmPrefsRaw(),
     mergePrefs: (partial) => mergeMinicpmPrefs(partial),
     isIdle: () => petIsIdle(),
@@ -2120,7 +2165,7 @@ module.exports = function initMinicpmChat(ctx) {
   // (e.g., Cursor's claude-code companion). Whichever has the richer
   // context wins. Without this, the claude-code event arrives ~ms
   // earlier and gets dispatched with empty title/summary, giving us
-  // generic "主人刚写完一轮代码" prompts.
+  // generic "the owner just finished a round of coding" prompts.
   const EVENT_MERGE_MS = 700;
   const eventBuffers = new Map();  // sessionId → { data, score, timer }
 
@@ -2267,7 +2312,7 @@ module.exports = function initMinicpmChat(ctx) {
     // density.
     return {
       system: narration.systemPrompt,
-      user: `事件:${situation}\n回复:`,
+      user: `Event: ${situation}\nReply:`,
     };
   }
 
@@ -2291,8 +2336,9 @@ module.exports = function initMinicpmChat(ctx) {
       });
       const r = await httpJson("POST", `${sidecar.baseUrl()}/api/chat`, JSON.parse(body), 30000);
       let text = (r.json && (r.json.content || "")).trim();
-      // Strip "回复：" prefix the few-shot format may leak.
-      text = text.replace(/^(回复[:：]\s*)/, "");
+      // Strip the "Reply:" prefix the few-shot format may leak (the model
+      // sometimes echoes the Chinese equivalent instead).
+      text = text.replace(/^((?:Reply|回复)[:：]\s*)/i, "");
       // First line only — multi-line responses become "thoughts" we don't
       // want to drop into a small bubble.
       text = text.split(/\r?\n/)[0].trim();
@@ -2330,10 +2376,19 @@ module.exports = function initMinicpmChat(ctx) {
   // panel windows on macOS, which would leave the bubble pinned).
   function showProactiveBubble(text, kind) {
     if (!text) return;
+    // Never move the bubble the user is hand-placing in Settings.
+    if (bubbleEditing) return;
     try {
       ensureBubble();
-      reposition();
+      // With the chat already open, repositioning yanks the window out from
+      // under the cursor and the dwell timer below would close a conversation
+      // the user is in the middle of. Reminders still deliver — the renderer
+      // decides whether it is safe to paint, and the OS notification fires
+      // regardless — but we leave the window alone.
+      const chatOpen = bubbleShown;
+      if (!chatOpen) reposition();
       bubble.webContents.send("minicpm:narrate", { text, kind });
+      if (chatOpen) return;
       bubble.showInactive();
       bubbleShown = true;
       const dwellMs = Math.max(4000, Math.min(9000, 2400 + text.length * 130));
@@ -2474,15 +2529,15 @@ module.exports = function initMinicpmChat(ctx) {
         });
       }
     } else {
-      items.push({ label: "(未发现模型)", enabled: false });
+      items.push({ label: "(no model found)", enabled: false });
     }
     items.push({ type: "separator" });
 
     const updLabel = updateStatus
       ? (updateStatus.available
-          ? `● 新版本可用: ${updateStatus.remote_revision} → 立即更新`
-          : `已是最新 (${updateStatus.local_revision || "?"})`)
-      : "检查模型更新";
+          ? `● New version available: ${updateStatus.remote_revision} → update now`
+          : `Up to date (${updateStatus.local_revision || "?"})`)
+      : "Check for model updates";
     items.push({
       label: updLabel,
       enabled: !(updateStatus && updateStatus.busy),
@@ -2509,33 +2564,33 @@ module.exports = function initMinicpmChat(ctx) {
 
     items.push({ type: "separator" });
     items.push({
-      label: `桌宠旁白 (Stop / 错误时吐槽)`,
+      label: `Pet narration (quips on Stop / errors)`,
       type: "checkbox",
       checked: narrationEnabled,
       click: (it) => { setNarrationEnabled(!!it.checked); },
     });
     items.push({
-      label: "记忆 (跨会话记住对话和你)",
+      label: "Memory (remembers you and past chats across sessions)",
       type: "checkbox",
       checked: memoryEnabled,
       click: (it) => { setMemoryEnabled(!!it.checked); },
     });
     items.push({
-      label: "每日回顾 + 久坐提醒 (空闲时)",
+      label: "Daily recap + sitting-too-long reminders (when idle)",
       type: "checkbox",
       checked: recapEnabled,
       click: (it) => { setRecapEnabled(!!it.checked); },
     });
     items.push({ type: "separator" });
     items.push({
-      label: "清空对话历史",
+      label: "Clear chat history",
       click: () => {
         memoryStore.clearHistory(currentPersonaKey());
         if (bubble && !bubble.isDestroyed()) bubble.webContents.send("minicpm:cmd-reset");
       },
     });
     items.push({
-      label: "重置人格档案 (persona.md)",
+      label: "Reset persona profile (persona.md)",
       click: () => {
         memoryStore.resetPersonaMd(path.join(appRoot, "assets", "persona-default.md"));
       },
@@ -2544,27 +2599,36 @@ module.exports = function initMinicpmChat(ctx) {
       const prefs = readMinicpmPrefsRaw();
       const installed = personaTrainer.isInstalled();
       items.push({
-        label: "人格进化 (自动 LoRA)",
+        label: "Persona evolution (automatic LoRA)",
         submenu: [
           {
-            label: installed ? "训练器已安装 ✓" : "安装人格训练器 (~2GB)",
+            label: personaTrainer.isBundled()
+              ? "Trainer bundled with this build ✓"
+              : installed ? "Trainer installed ✓" : "Install persona trainer (~700MB)",
             enabled: !installed,
             click: () => { void personaTrainer.install(); },
           },
           {
-            label: "自动进化 (空闲时训练)",
+            label: "Auto-evolve (train while idle)",
             type: "checkbox",
             checked: prefs.trainer_enabled === true,
             enabled: installed,
             click: (it) => { mergeMinicpmPrefs({ trainer_enabled: !!it.checked }); },
           },
           {
-            label: personaTrainer.isRunning() ? "训练中…" : "立即训练一次",
+            label: personaTrainer.isRunning() ? "Training…" : "Train once now",
             enabled: installed && !personaTrainer.isRunning(),
             click: () => { personaTrainer.startRun({ manual: true }); },
           },
           {
-            label: `回退人格 (当前第 ${personaTrainer.currentGeneration()} 代)`,
+            // Drops the inherited lineage: trains generation N+1 from the base
+            // model instead of continuing from the current adapter.
+            label: "Start a new persona from scratch",
+            enabled: installed && !personaTrainer.isRunning(),
+            click: () => { personaTrainer.startRun({ manual: true, fresh: true }); },
+          },
+          {
+            label: `Roll back persona (currently generation ${personaTrainer.currentGeneration()})`,
             enabled: personaTrainer.currentGeneration() >= 2,
             click: () => { void personaTrainer.revertGeneration(); },
           },
@@ -2572,7 +2636,7 @@ module.exports = function initMinicpmChat(ctx) {
       });
     }
     items.push({
-      label: "关闭气泡",
+      label: "Close bubble",
       click: () => dismiss(),
     });
 
@@ -2831,9 +2895,9 @@ module.exports = function initMinicpmChat(ctx) {
         const personaName = cur.json.persona && cur.json.persona !== "default" ? cur.json.persona : null;
         const adapterName = (currentAdapter && String(currentAdapter).split("/").pop()) || null;
         let text;
-        if (!currentAdapter) text = "已经是 base 模型了。";
-        else if (personaName) text = `已经在 LoRA · ${personaName} 了。`;
-        else text = `已经加载着 LoRA · ${adapterName || "?"} 了。`;
+        if (!currentAdapter) text = "Already on the base model.";
+        else if (personaName) text = `Already on LoRA · ${personaName}.`;
+        else text = `LoRA · ${adapterName || "?"} is already loaded.`;
         try {
           ensureBubble();
           reposition();
@@ -2874,9 +2938,9 @@ module.exports = function initMinicpmChat(ctx) {
         const personaName = data.persona && data.persona !== "default" ? data.persona : null;
         const adapterName = (data.adapter && String(data.adapter).split("/").pop()) || null;
         let text;
-        if (!data.adapter) text = "已切换回 base 模型，对话历史已清空。";
-        else if (personaName) text = `已切换到 LoRA · ${personaName}，对话历史已清空。`;
-        else text = `已加载 LoRA · ${adapterName || "?"}，对话历史已清空。`;
+        if (!data.adapter) text = "Switched back to the base model; chat history cleared.";
+        else if (personaName) text = `Switched to LoRA · ${personaName}; chat history cleared.`;
+        else text = `Loaded LoRA · ${adapterName || "?"}; chat history cleared.`;
         try {
           ensureBubble();
           reposition();
@@ -2926,7 +2990,7 @@ module.exports = function initMinicpmChat(ctx) {
       try {
         await httpJson("POST", `${sidecar.baseUrl()}/api/set-device`, { device }, 1500);
       } catch {}
-      return { ok: true, device, note: "下次 sidecar 重启时生效" };
+      return { ok: true, device, note: "Takes effect on the next sidecar restart" };
     },
     "minicpm-settings:set-device-and-restart": async (_evt, payload) => {
       const device = (payload && payload.device) || "";
@@ -2988,10 +3052,10 @@ module.exports = function initMinicpmChat(ctx) {
     "minicpm-settings:pick-model-dir": async () => {
       const { dialog } = require("electron");
       const ret = await dialog.showOpenDialog({
-        title: "选择本地 MiniCPM 模型 (.gguf 文件或包含 .gguf 的目录)",
+        title: "Select a local MiniCPM model (.gguf file, or a directory containing one)",
         properties: ["openFile", "openDirectory"],
         filters: [{ name: "GGUF model", extensions: ["gguf"] }],
-        message: "可以是单个 .gguf 文件，或包含 .gguf 的目录",
+        message: "Either a single .gguf file, or a directory containing .gguf files",
       });
       if (ret.canceled || !ret.filePaths.length) return { ok: false, canceled: true };
       const picked = ret.filePaths[0];
@@ -3002,11 +3066,11 @@ module.exports = function initMinicpmChat(ctx) {
           const entries = fs.readdirSync(picked)
             .filter((n) => n.toLowerCase().endsWith(".gguf"));
           if (!entries.length) {
-            return { ok: false, error: `所选目录不包含 .gguf：\n${picked}` };
+            return { ok: false, error: `The selected directory contains no .gguf file:\n${picked}` };
           }
           target = path.join(picked, entries[0]);
         } else if (!picked.toLowerCase().endsWith(".gguf")) {
-          return { ok: false, error: `请选择 .gguf 文件：\n${picked}` };
+          return { ok: false, error: `Please select a .gguf file:\n${picked}` };
         }
       } catch (err) {
         return { ok: false, error: String(err && err.message || err) };
@@ -3083,10 +3147,10 @@ module.exports = function initMinicpmChat(ctx) {
     "minicpm-settings:upload-adapter": async (_evt, payload) => {
       const { dialog } = require("electron");
       const ret = await dialog.showOpenDialog({
-        title: "选择 LoRA 适配器 (.gguf)",
+        title: "Select a LoRA adapter (.gguf)",
         properties: ["openFile"],
         filters: [{ name: "GGUF adapter", extensions: ["gguf"] }],
-        message: "选一个 GGUF 格式的 LoRA 适配器文件；会被复制到本应用的 adapters 目录。",
+        message: "Pick a LoRA adapter file in GGUF format; it will be copied into this app's adapters directory.",
       });
       if (ret.canceled || !ret.filePaths.length) {
         return { ok: false, canceled: true };
@@ -3094,13 +3158,13 @@ module.exports = function initMinicpmChat(ctx) {
       const src = ret.filePaths[0];
       const lower = src.toLowerCase();
       if (!lower.endsWith(".gguf")) {
-        return { ok: false, error: `必须是 .gguf 文件：${src}` };
+        return { ok: false, error: `Must be a .gguf file: ${src}` };
       }
       let srcStat;
       try { srcStat = fs.statSync(src); }
-      catch (err) { return { ok: false, error: `读不到所选文件：${err && err.message}` }; }
+      catch (err) { return { ok: false, error: `Cannot read the selected file: ${err && err.message}` }; }
       if (!srcStat.isFile()) {
-        return { ok: false, error: `不是普通文件：${src}` };
+        return { ok: false, error: `Not a regular file: ${src}` };
       }
       const ts = Date.now();
       const safeBasename = path.basename(src).replace(/[^A-Za-z0-9._-]+/g, "_");
@@ -3108,11 +3172,11 @@ module.exports = function initMinicpmChat(ctx) {
       const destName = `${ts}_${safeBasename}`;
       const dest = path.join(uploadsDir, destName);
       try { fs.mkdirSync(uploadsDir, { recursive: true }); }
-      catch (err) { return { ok: false, error: `无法创建 uploads 目录：${err && err.message}` }; }
+      catch (err) { return { ok: false, error: `Cannot create the uploads directory: ${err && err.message}` }; }
       try {
         fs.copyFileSync(src, dest);
       } catch (err) {
-        return { ok: false, error: `复制文件失败：${err && err.message}` };
+        return { ok: false, error: `Failed to copy the file: ${err && err.message}` };
       }
       const displayName = (payload && typeof payload.displayName === "string" && payload.displayName.trim())
         ? payload.displayName.trim()
@@ -3155,7 +3219,7 @@ module.exports = function initMinicpmChat(ctx) {
       const target = manifest.items.find((it) => it && it.id === payload.id);
       if (!target) return { ok: false, error: `adapter not found: ${payload.id}` };
       if (target.source !== "user-upload") {
-        return { ok: false, error: "只能删除自行上传的 LoRA，预置项请保留。" };
+        return { ok: false, error: "Only self-uploaded LoRAs can be deleted; built-in presets must stay." };
       }
       // If the user just removed the currently active adapter, unload
       // it on the sidecar side first so llama-server's per-request
@@ -3236,7 +3300,7 @@ module.exports = function initMinicpmChat(ctx) {
       }
       // Don't call app.relaunch() here directly — the renderer expects an
       // explicit "yes I want to restart" confirmation. The handler just
-      // marks the file; the Settings UI shows a "重启应用" button afterwards.
+      // marks the file; the Settings UI shows a "Restart app" button afterwards.
       return { ok: true };
     },
     "minicpm-settings:relaunch-app": async () => {

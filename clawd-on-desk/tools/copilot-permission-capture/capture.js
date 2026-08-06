@@ -9,7 +9,7 @@
 // on argv[2]:
 //
 //   capture      append stdin JSON to debug.log, exit 0 with empty stdout
-//                (lets Copilot continue to its native prompt so 鹿鹿 can
+//                (lets Copilot continue to its native prompt so the user can
 //                finish the action; this is the main payload-capture path)
 //   exit0-empty  exit 0 with empty stdout (fallback A)
 //   exit0-brace  exit 0 with "{}" stdout (fallback B)

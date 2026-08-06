@@ -53,7 +53,10 @@ function cleanText(raw) {
 // groups → { dueAt, text } | null
 function parseReminder(groups, now) {
   if (!groups || typeof groups !== "object") return null;
-  const text = cleanText(groups.text);
+  // `text2` holds the task when the phrasing puts it before the time clause
+  // ("remind me to X in 20 min"). Languages that only define `text` are
+  // unaffected — the fallback is undefined there.
+  const text = cleanText(groups.text) || cleanText(groups.text2);
 
   if (groups.amt !== undefined && groups.amt !== null && groups.amt !== "") {
     const n = parseInt(groups.amt, 10);
@@ -75,9 +78,13 @@ function parseReminder(groups, now) {
     if (hh < 0 || hh > 23) return null;
     const d = new Date(now);
     d.setHours(hh, mm, 0, 0);
-    let dueAt = d.getTime();
-    if (dueAt <= now) dueAt += 24 * 3600 * 1000; // next occurrence
-    return { dueAt, text };
+    if (d.getTime() <= now) {
+      // Roll to the next calendar day, not +24h of epoch time: across a DST
+      // boundary a fixed 86_400_000 lands an hour off the requested wall clock.
+      d.setDate(d.getDate() + 1);
+      d.setHours(hh, mm, 0, 0);
+    }
+    return { dueAt: d.getTime(), text };
   }
 
   return null;
@@ -187,7 +194,10 @@ function createReminders({ userDataDir, fsImpl = fs, log = () => {}, onFire, now
         try { onFire && onFire(r, { missed: true }); }
         catch (err) { log(`[reminders] onFire threw: ${err && err.message}`); }
       }
-      for (const r of reminders) arm(r);
+      // Iterate a copy: arm() fires anything already due, and fire() splices
+      // the entry out of `reminders`, which would make a live iterator skip
+      // the next one.
+      for (const r of reminders.slice()) arm(r);
     },
 
     // System resume: recompute every delay (timers didn't tick in sleep).

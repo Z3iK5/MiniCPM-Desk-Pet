@@ -20,6 +20,9 @@ const KEEP_DAYS = 7;
 // Per-session write throttle: chatty events (PreToolUse etc.) only land
 // once a minute; terminal events always land. Bounds file growth.
 const SESSION_WRITE_GAP_MS = 60 * 1000;
+// Comfortably past minicpm-chat.js's EVENT_MERGE_MS (700ms) sibling window, so
+// two hooks reporting the same event for one session log a single line.
+const SIBLING_MERGE_MS = 2000;
 const ALWAYS_LOG_EVENTS = new Set(["Stop", "StopFailure", "Notification", "SessionEnd"]);
 
 const NUDGE_ACTIVE_MS = 3 * 3600 * 1000;   // nudge after ~3h active
@@ -129,6 +132,8 @@ function formatSpan(ms) {
 function createDailyStats({ userDataDir, fsImpl = fs, log = () => {}, now = Date.now } = {}) {
   const statsPath = path.join(userDataDir, "minicpm-daily-stats.jsonl");
   const lastWriteBySid = new Map();
+  // Weak so replayed event objects can still be garbage collected.
+  const recorded = new WeakSet();
 
   function readLines() {
     try {
@@ -178,6 +183,10 @@ function createDailyStats({ userDataDir, fsImpl = fs, log = () => {}, now = Date
     // Called for every hook event the pet sees.
     record(data) {
       if (!data || typeof data !== "object") return;
+      // The narration replay queue re-enters onStateEvent with the SAME object
+      // reference, so identity alone rejects every replay deterministically.
+      if (recorded.has(data)) return;
+      recorded.add(data);
       const sid = String(data.session_id || "");
       const event = String(data.event || "");
       if (!sid || !event) return;
@@ -186,6 +195,13 @@ function createDailyStats({ userDataDir, fsImpl = fs, log = () => {}, now = Date
         const last = lastWriteBySid.get(sid) || 0;
         if (t - last < SESSION_WRITE_GAP_MS) return;
       }
+      // Sibling hooks (e.g. Cursor's claude-code companion) report the same
+      // session_id + event as distinct objects a moment apart; collapse those
+      // too, keyed per event so a Stop never masks a following Notification.
+      const sidEvent = sid + " " + event;
+      const lastSame = lastWriteBySid.get(sidEvent) || 0;
+      if (t - lastSame < SIBLING_MERGE_MS) return;
+      lastWriteBySid.set(sidEvent, t);
       lastWriteBySid.set(sid, t);
       const cwd = String(data.cwd || "");
       const parts = cwd.split("/").filter(Boolean);

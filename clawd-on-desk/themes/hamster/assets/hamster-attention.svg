@@ -340,7 +340,7 @@
       tip: { x: 402, y: 268 }
     }
   };
-  // 星位避让右上清单卡片（原 top(308,66)/right(390,136) 被卡片占位）
+  // Star positions dodge the clipboard card in the upper right (the original top(308,66)/right(390,136) were occupied by the card)
   const BG_STAR_SPECS = [
     { id: "bg-star-top", x: 240, y: -12, r: 12, offset: 0.08, speed: 0.62, base: 0.32, alpha: 0.5, fill: "#f6bd3b", stroke: "#fff0a8", glow: "#fff7c6" },
     { id: "bg-star-right", x: 424, y: 240, r: 11, offset: 0.42, speed: 0.58, base: 0.26, alpha: 0.46, fill: "#f6bd3b", stroke: "#fff0a8", glow: "#fff7c6" },
@@ -349,10 +349,10 @@
   const GLASSES_STAR_SPECS = [
     { id: "glasses-star-left", x: 112, y: 151, r: 7.8, offset: 0.14, speed: 1.15, base: 0.62, alpha: 0.38, fill: "#ffffff", stroke: "#ffffff", glow: "#ffffff", anchor: { id: "left-sunglass-lens", x: -0.18, y: -0.06 } }
   ];
-  // 任务清单道具（mini-happy 反向移植，板局部坐标原点=板中心；勾/大勾色票同 mini-happy）
+  // Task-list prop (back-ported from mini-happy; the board's local origin = the board center; the check / big-check swatches match mini-happy)
   const TICK_PALETTES = ["#e25555", "#7b4a23", "#7fb069"];
   const DONE_PALETTES = ["#7fb069", "#5cb85c", "#3da568"];
-  // 彩屑（确定性 SPECS 无 random；母版系坐标，撒在头顶与卡片之间）
+  // Confetti (deterministic SPECS, no randomness; master-frame coordinates, scattered between the head and the card)
   const CONFETTI_SPECS = [
     { x: 150, y: 30,  dx: -26, dy: -30, rot: -12, drot: -70, c: "#f8aaa2", w: 7,   h: 4,   delay: 0    },
     { x: 268, y: 44,  dx: 24,  dy: -34, rot: 18,  drot: 80,  c: "#a8cfe8", w: 6,   h: 3.6, delay: 0.04 },
@@ -508,9 +508,9 @@
   };
 
   const FRAME_LABELS = {
-    "left-landing": "左脚落地",
-    "right-landing": "右脚落地",
-    "loop": "左右跳循环"
+    "left-landing": "left foot lands",
+    "right-landing": "right foot lands",
+    "loop": "left-right hop loop"
   };
 
   const state = Object.assign({}, DEFAULTS);
@@ -1375,7 +1375,7 @@
     }
   }
 
-  // ── 任务清单剧场（mini-happy 反向移植）：pop → 勾勾勾 → 结算变身大绿勾 → 彩屑 + 星星渐显 ──
+  // ── Task-list theater (back-ported from mini-happy): pop → check, check, check → settle into one big green check → confetti + stars fading in ──
   function boardTimes(){
     const pop = 0.45;
     const tick1 = pop + 0.12;
@@ -1432,17 +1432,17 @@
     }
   }
 
-  // 剧场钟：返回剧场秒；播完(>=theaterEnd)归 0 停钟，沿用 checkmark「已完成态」口径
+  // Theater clock: returns theater seconds; once finished (>=theaterEnd) it resets to 0 and stops, following the checkmark "completed state" convention
   function boardElapsed(now){
     if (!state.showBoard) return -1;
-    if (!boardStartNow) return Infinity; // 已完成态：末态保持
+    if (!boardStartNow) return Infinity; // completed state: hold the final frame
     return (now - boardStartNow) / 1000;
   }
 
-  // 星星渐显 ramp（鹿鹿口径「blingbling 更自然」：变身完成后才渐显+pop，替代原常驻 twinkle）
+  // Star fade-in ramp (per 鹿鹿: "blingbling feels more natural" — they only fade in and pop after the transformation completes, replacing the previously always-on twinkle)
   function boardStarRamp(now = performance.now()){
     const tb = boardElapsed(now);
-    if (tb < 0) return 1; // 清单隐藏时星星不受 ramp 约束
+    if (tb < 0) return 1; // while the list is hidden the stars are not constrained by the ramp
     const bt = boardTimes();
     return smooth01(clamp((tb - (bt.tMorphDone + 0.05)) / 0.45, 0, 1));
   }
@@ -1455,7 +1455,7 @@
     layer.style.display = state.showBoard ? "" : "none";
     const t = Math.min(tb, bt.theaterEnd);
 
-    // 板子作为独立道具：从右上轻弹冒出，之后绕顶部夹子轻摆，不继承仓鼠主体位移/旋转。
+    // The board is an independent prop: it springs in gently from the upper right, then rocks lightly around the top clip; it does not inherit the hamster body's translation/rotation.
     const popRaw = clamp(t / bt.pop, 0, 1);
     const popT = smooth01(popRaw);
     const popScale = 0.72 + 0.28 * easeOutBackLocal(popRaw);
@@ -1463,7 +1463,7 @@
     const popDrift = (1 - popT) * 10;
     const popRot = (1 - popT) * -8;
 
-    // 三勾描画 + 落定咔哒
+    // Three checkmarks draw in + a settling click
     const starts = [bt.tick1, bt.tick2, bt.tick3];
     let kick = 0;
     for (let i = 0; i < 3; i += 1) {
@@ -1478,7 +1478,7 @@
       }
     }
 
-    // 结算变身：条目+小勾淡出，大绿勾描画+微弹
+    // Settle transformation: the items + small checks fade out while the big green check draws in with a small bounce
     const morphFade = 1 - smooth01(clamp((t - bt.tMorph) / 0.12, 0, 1));
     layer.querySelector("#board-rows").setAttribute("opacity", fmt(morphFade));
     layer.querySelector("#board-ticks").setAttribute("opacity", fmt(morphFade));
@@ -1496,7 +1496,7 @@
       p.setAttribute("stroke-dasharray", `${fmt(len * doneDraw)} ${fmt(len + 4)}`);
     });
 
-    // hold 阶段只保留板子自己的轻摆，不跟随主体 hop。
+    // During the hold, only the board's own light rocking remains; it does not follow the body hop.
     const loopPhase = Number.isFinite(state.loopPhase) ? state.loopPhase : 0;
     const holdPhase = ((loopPhase - state.boardHoldLag) % 1 + 1) % 1;
     const holdBlend = t >= bt.theaterEnd && state.playLoop ? 1 : 0;
@@ -1525,7 +1525,7 @@
     );
     layer.setAttribute("opacity", fmt(smooth01(clamp(t / 0.18, 0, 1))));
 
-    // 彩屑（变身完成时 one-shot 撒花）
+    // Confetti (a one-shot burst when the transformation completes)
     renderBoardConfetti(t, bt);
     if (tb !== Infinity && tb >= bt.theaterEnd) boardStartNow = 0;
   }
@@ -1595,7 +1595,7 @@
 
   function applyStarPose(){
     const phase = Number.isFinite(state.loopPhase) ? state.loopPhase : 0.18;
-    // 鹿鹿口径「blingbling 更自然」：星星不再常驻——清单结算变身完成后 0.45s 渐显+pop 进场，再接 twinkle
+    // Per 鹿鹿, "blingbling feels more natural": the stars are no longer always on — they fade in and pop 0.45s after the list settles into the transformation, then pick up the twinkle
     const ramp = boardStarRamp();
     [...BG_STAR_SPECS, ...GLASSES_STAR_SPECS].forEach((spec) => {
       const el = activeSvg.querySelector(`#${spec.id}`);
@@ -2149,7 +2149,7 @@
     raiseBoardLayer();
     applyDemoOverlay();
     const p = bodyParams();
-    const frameLabel = FRAME_LABELS[state.motionFrame] || "自定义";
+    const frameLabel = FRAME_LABELS[state.motionFrame] || "custom";
   }
 
   function stopLoop(){

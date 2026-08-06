@@ -7,8 +7,10 @@
 // attempted recently), a fixed-argv no-shell spawn, generation
 // rotation (keep last 2), and one-click revert.
 //
-// Double opt-in: the trainer runtime must be installed ("Install persona
-// trainer", ~2 GB) AND `trainer_enabled` must be flipped on. Default off.
+// Double opt-in: the trainer runtime must be present AND `trainer_enabled`
+// must be flipped on. Default off. The all-in-one build ships the runtime
+// inside the app, so there the first half is already satisfied; a standard
+// build installs it on demand ("Install persona trainer", ~700 MB).
 //
 // Fail-closed by construction: the Python side restores the previous
 // adapter and deletes the candidate on any failure, so this module only
@@ -54,11 +56,15 @@ function peftDirName(n) {
 }
 
 // Which generation files to delete after promoting `newest`.
-function rotationPlan(fileNames, newest, keep = KEEP_GENERATIONS) {
+//
+// `pinned` is the generation the user is actually running — after a rollback
+// that is NOT the highest number on disk, and rotating it away would delete
+// the loaded adapter and silently undo the rollback.
+function rotationPlan(fileNames, newest, keep = KEEP_GENERATIONS, pinned = 0) {
   const nums = generationNumbers(fileNames).filter((n) => n !== newest);
   nums.push(newest);
   const uniq = Array.from(new Set(nums)).sort((a, b) => a - b);
-  const drop = uniq.slice(0, Math.max(0, uniq.length - keep));
+  const drop = uniq.slice(0, Math.max(0, uniq.length - keep)).filter((n) => n !== pinned);
   return drop.map((n) => ({ gguf: genFileName(n), peft: peftDirName(n) }));
 }
 
@@ -74,56 +80,97 @@ function parseProgressLine(line) {
 // ── factory ────────────────────────────────────────────────────────────
 //
 // ctx: {
-//   repoRoot, adapterDir, corpusPath, log,
+//   trainerDir, runtimeDir, llamaCppDir,   // resolved by the caller, which
+//   repoRoot,                              // owns the app.isPackaged branch
+//   adapterDir, corpusPath, log,
 //   getPrefs(), mergePrefs(partial),
 //   isIdle(), getActivePersonaKey(), getRestoreAdapterPath(),
+//   getBaseModelPath(),                    // the .gguf to train against
 //   authToken(), gatewayUrl(),
 //   loadAdapter(pathOrNull) → Promise, upsertManifest(entry),
 //   setActiveAdapterId(id), notify(text),
 // }
 
 function createPersonaTrainer(ctx) {
-  const trainerDir = path.join(ctx.repoRoot, "minicpm-trainer");
-  const llamaCppDir = path.join(ctx.repoRoot, "llama.cpp");
+  // Paths are injected rather than derived from a repo root: in a packaged
+  // app there is no repo, and `path.resolve(appRoot, "..")` lands in
+  // Contents/Resources. minicpm-chat.js owns the app.isPackaged branch, the
+  // same way it does for the sidecar.
+  const trainerDir = ctx.trainerDir || path.join(ctx.repoRoot, "minicpm-trainer");
+  const runtimeDir = ctx.runtimeDir || path.join(trainerDir, "runtime");
   const generationsDir = path.join(ctx.adapterDir, "generations");
   const log = ctx.log || (() => {});
+  const isWin = process.platform === "win32";
   let running = null;   // child process while a run is live
   let installing = false;
 
-  function trainerPython() {
-    const p = path.join(trainerDir, ".venv", "bin", "python");
+  // The all-in-one build ships a relocatable interpreter + deps; the standard
+  // build has neither until the user opts in and `uv sync` builds a venv.
+  function bundledPython() {
+    const p = isWin
+      ? path.join(runtimeDir, "python", "python.exe")
+      : path.join(runtimeDir, "python", "bin", "python3.11");
     return fs.existsSync(p) ? p : null;
   }
 
+  function venvPython() {
+    const p = isWin
+      ? path.join(trainerDir, ".venv", "Scripts", "python.exe")
+      : path.join(trainerDir, ".venv", "bin", "python");
+    return fs.existsSync(p) ? p : null;
+  }
+
+  function trainerPython() {
+    return bundledPython() || venvPython();
+  }
+
+  // convert_lora_to_gguf.py comes from the bundle when there is one, and from
+  // the repo's llama.cpp submodule otherwise.
+  function llamaCppDir() {
+    const bundled = path.join(runtimeDir, "llama-cpp");
+    if (fs.existsSync(path.join(bundled, "convert_lora_to_gguf.py"))) return bundled;
+    return ctx.llamaCppDir || path.join(ctx.repoRoot || "", "llama.cpp");
+  }
+
+  function isBundled() { return !!bundledPython(); }
+
   function isInstalled() {
-    return !!trainerPython() && fs.existsSync(path.join(llamaCppDir, "convert_lora_to_gguf.py"));
+    return !!trainerPython() && fs.existsSync(path.join(llamaCppDir(), "convert_lora_to_gguf.py"));
   }
 
   function listGenerationFiles() {
     try { return fs.readdirSync(generationsDir); } catch { return []; }
   }
 
+  // The generation the user is actually on. After "Roll back persona" that is
+  // NOT the newest file on disk, and treating it as such re-trains from the
+  // rejected weights and then rotates away the one the user chose.
   function currentGeneration() {
-    const nums = generationNumbers(listGenerationFiles());
-    return nums.length ? nums[nums.length - 1] : 0;
+    const onDisk = generationNumbers(listGenerationFiles());
+    if (!onDisk.length) return 0;
+    let pref = 0;
+    try { pref = Number(ctx.getPrefs().trainer_generation) || 0; } catch {}
+    return onDisk.includes(pref) ? pref : onDisk[onDisk.length - 1];
   }
 
   // ── install (opt-in #1) ──────────────────────────────────────────────
   async function install() {
+    // The all-in-one build ships the runtime — nothing to download.
+    if (isBundled()) return { ok: true, bundled: true };
     if (installing) return { ok: false, error: "already installing" };
     installing = true;
-    ctx.notify("⬇️ 正在安装人格训练器（约 2GB，含 PyTorch）…");
+    ctx.notify("⬇️ Installing the persona trainer (~700MB, includes PyTorch)…");
     try {
       await run("uv", ["sync"], trainerDir);
       const cloneScript = path.join(ctx.repoRoot, "minicpm-sidecar", "scripts", "clone-llama.sh");
-      if (!fs.existsSync(path.join(llamaCppDir, "convert_lora_to_gguf.py"))) {
+      if (!fs.existsSync(path.join(llamaCppDir(), "convert_lora_to_gguf.py"))) {
         await run("bash", [cloneScript], ctx.repoRoot);
       }
-      ctx.notify("✅ 人格训练器安装完成。右键菜单勾选「自动进化」即可开启。");
+      ctx.notify("✅ Persona trainer installed. Enable it via \"Auto-evolve\" in the right-click menu.");
       return { ok: true };
     } catch (err) {
       const msg = String((err && err.message) || err);
-      ctx.notify(`❌ 训练器安装失败：${msg.slice(0, 120)}`);
+      ctx.notify(`❌ Trainer install failed: ${msg.slice(0, 120)}`);
       return { ok: false, error: msg };
     } finally {
       installing = false;
@@ -148,7 +195,7 @@ function createPersonaTrainer(ctx) {
   }
 
   // ── training run ─────────────────────────────────────────────────────
-  function startRun({ manual = false } = {}) {
+  function startRun({ manual = false, fresh = false } = {}) {
     if (running) return { ok: false, error: "already running" };
     const python = trainerPython();
     if (!python || !isInstalled()) return { ok: false, error: "trainer not installed" };
@@ -162,19 +209,44 @@ function createPersonaTrainer(ctx) {
       "--corpus", ctx.corpusPath,
       "--persona", ctx.getActivePersonaKey(),
       "--out-dir", generationsDir,
-      "--llama-cpp", llamaCppDir,
+      "--llama-cpp", llamaCppDir(),
       "--gateway", ctx.gatewayUrl(),
       "--restore-adapter", ctx.getRestoreAdapterPath() || "",
     ];
-    if (initPeft && fs.existsSync(initPeft)) argv.push("--adapter-init", initPeft);
+    // Train against the .gguf the app already downloaded rather than pulling
+    // a second, 2.2 GB copy of the weights from the hub.
+    const baseModel = (() => {
+      try { return ctx.getBaseModelPath && ctx.getBaseModelPath(); } catch { return null; }
+    })();
+    if (baseModel) argv.push("--base-model", baseModel);
+    if (fresh) argv.push("--fresh");
+    else if (initPeft && fs.existsSync(initPeft)) argv.push("--adapter-init", initPeft);
 
     log(`[trainer] spawn ${python} ${argv.join(" ")}`);
-    if (manual) ctx.notify("🧠 人格训练开始（后台运行）…");
-    const child = spawn(python, argv, {
-      cwd: trainerDir,
-      env: { ...process.env, MINICPM_AUTH_TOKEN: ctx.authToken() || "", PYTHONUNBUFFERED: "1" },
-    });
+    if (manual) ctx.notify("🧠 Persona training started (running in the background)…");
+    const env = { ...process.env, MINICPM_AUTH_TOKEN: ctx.authToken() || "", PYTHONUNBUFFERED: "1" };
+    if (isBundled()) {
+      // Flat --target tree, no venv — the interpreter finds the deps only via
+      // PYTHONPATH. trainerDir carries the `trainer` package itself.
+      env.PYTHONPATH = [path.join(runtimeDir, "lib"), trainerDir]
+        .concat(env.PYTHONPATH ? [env.PYTHONPATH] : [])
+        .join(path.delimiter);
+      // Nothing here should ever reach the network; a stray hub call would
+      // hang the run behind a download instead of failing fast.
+      env.HF_HUB_OFFLINE = baseModel ? "1" : env.HF_HUB_OFFLINE || "";
+    }
+    const child = spawn(python, argv, { cwd: trainerDir, env });
     running = child;
+
+    // spawn() reports EACCES/ENOEXEC/EAGAIN via 'error', and 'exit' does NOT
+    // fire in that case. Without this listener Node rethrows it as an uncaught
+    // exception and takes the whole pet down; without resetting `running`
+    // here, the feature would stay wedged until restart.
+    child.on("error", (err) => {
+      running = null;
+      log(`[trainer] spawn failed: ${err && err.message}`);
+      ctx.mergePrefs({ trainer_backoff_until: Date.now() + FAIL_BACKOFF_MS });
+    });
 
     let doneLine = null;
     let buf = "";
@@ -218,6 +290,9 @@ function createPersonaTrainer(ctx) {
       return;
     }
     // Promote candidate → next generation, rotate, hot-load.
+    // Capture the user's current generation BEFORE the prefs below move it,
+    // so rotation can't delete the adapter a rollback selected.
+    const pinnedGen = currentGeneration();
     const files = listGenerationFiles();
     const n = nextGenerationNumber(files);
     const genPath = path.join(generationsDir, genFileName(n));
@@ -232,12 +307,12 @@ function createPersonaTrainer(ctx) {
     ctx.upsertManifest({
       id: "auto-persona",
       path: genPath,
-      displayName: "进化人格",
+      displayName: "Evolved persona",
       aliases: ["evolved", "进化", "auto"],
       persona: "custom",
       source: "auto-trained",
     });
-    for (const drop of rotationPlan(listGenerationFiles(), n)) {
+    for (const drop of rotationPlan(listGenerationFiles(), n, KEEP_GENERATIONS, pinnedGen)) {
       try { fs.rmSync(path.join(generationsDir, drop.gguf), { force: true }); } catch {}
       try { fs.rmSync(path.join(generationsDir, drop.peft), { recursive: true, force: true }); } catch {}
     }
@@ -252,10 +327,13 @@ function createPersonaTrainer(ctx) {
       corpus_turns_since_train: 0,
       trainer_backoff_until: 0,
     });
-    ctx.notify(`✨ 人格进化完成（第 ${n} 代）。可在右键菜单「回退人格」撤销。`);
+    ctx.notify(`✨ Persona evolution complete (generation ${n}). Undo via "Roll back persona" in the right-click menu.`);
   }
 
   async function revertGeneration() {
+    // A live run restores --restore-adapter after its eval, which would
+    // silently undo the rollback the user just asked for.
+    if (running) return { ok: false, error: "training in progress" };
     const nums = generationNumbers(listGenerationFiles());
     if (nums.length < 2) return { ok: false, error: "no previous generation" };
     const prev = nums[nums.length - 2];
@@ -268,7 +346,7 @@ function createPersonaTrainer(ctx) {
       return { ok: false, error: String((err && err.message) || err) };
     }
     ctx.mergePrefs({ trainer_generation: prev });
-    ctx.notify(`↩️ 已回退到第 ${prev} 代人格。`);
+    ctx.notify(`↩️ Rolled back to persona generation ${prev}.`);
     return { ok: true, generation: prev };
   }
 
@@ -294,6 +372,7 @@ function createPersonaTrainer(ctx) {
 
   return {
     isInstalled,
+    isBundled,
     isRunning: () => !!running,
     install,
     startRun,

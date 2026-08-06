@@ -212,12 +212,12 @@ const NS = "http://www.w3.org/2000/svg";
       [35.12, 221, 40.60, 178, 65, 153]
     ];
     const TIMELINE = [
-      { id: "idle", label: "来信前", start: 0, end: 6 },
-      { id: "look-left", label: "左转看信", start: 6, end: 18 },
-      { id: "reach-start", label: "007 截获", start: 18, end: 46 },
-      { id: "catch", label: "接住", start: 46, end: 60 },
-      { id: "wave", label: "挥信封", start: 60, end: 84 },
-      { id: "return-idle", label: "收回 idle", start: 84, end: 100 }
+      { id: "idle", label: "before the letter", start: 0, end: 6 },
+      { id: "look-left", label: "turn left to see the letter", start: 6, end: 18 },
+      { id: "reach-start", label: "007 intercept", start: 18, end: 46 },
+      { id: "catch", label: "caught", start: 46, end: 60 },
+      { id: "wave", label: "wave the envelope", start: 60, end: 84 },
+      { id: "return-idle", label: "back to idle", start: 84, end: 100 }
     ];
     const ACTION = {
       idleEnd: 6,
@@ -397,7 +397,7 @@ const NS = "http://www.w3.org/2000/svg";
 
 
   const EXPORT_DURATION_MS = 3333.333;
-  const BAKED_RAW_ANCHORS = {"A":{"x":65,"y":153,"label":"左边界"},"L":{"x":137.77,"y":162.56,"label":"左弧低点"},"C":{"x":171.37,"y":154.02,"label":"鼻梁左"},"D":{"x":189.69,"y":147.65,"label":"鼻梁峰"},"E":{"x":210.43,"y":157.48,"label":"鼻梁右"},"R":{"x":240.66,"y":162.63,"label":"右弧低点"},"G":{"x":309,"y":153,"label":"右边界"},"B":{"x":138,"y":157,"label":"左眼中心"},"F":{"x":237,"y":157,"label":"右眼中心"},"N":{"x":187,"y":170,"label":"鼻中心"},"J":{"x":187,"y":177,"label":"鼻下"},"ML":{"x":163,"y":192,"label":"嘴左端"},"MR":{"x":211,"y":192,"label":"嘴右端"},"BL":{"x":92,"y":185,"label":"左腮红"},"BR":{"x":281,"y":185,"label":"右腮红"},"H":{"x":187,"y":48,"label":"头顶"},"T":{"x":203,"y":16,"label":"呆毛"},"EL":{"x":101,"y":73,"label":"左耳"},"ER":{"x":286,"y":73,"label":"右耳"},"LS":{"x":62,"y":238,"label":"左腮影起"},"LC1":{"x":70,"y":250,"label":"左腮影控1"},"LC2":{"x":84,"y":256,"label":"左腮影控2"},"LE":{"x":100,"y":256,"label":"左腮影止"},"RS":{"x":312,"y":238,"label":"右腮影起"},"RC1":{"x":304,"y":250,"label":"右腮影控1"},"RC2":{"x":290,"y":256,"label":"右腮影控2"},"RE":{"x":274,"y":256,"label":"右腮影止"},"ELR":{"x":88,"y":102,"label":"左耳根"},"ELC":{"x":101,"y":73,"label":"左耳心"},"ELI":{"x":101,"y":73,"label":"左内耳"},"ERR":{"x":274,"y":102,"label":"右耳根"},"ERC":{"x":286,"y":73,"label":"右耳心"},"ERI":{"x":286,"y":73,"label":"右内耳"},"TLR":{"x":182,"y":49,"label":"左呆毛根"},"TLC":{"x":184,"y":35,"label":"左呆毛控"},"TLT":{"x":192,"y":15,"label":"左呆毛尖"},"TRR":{"x":200,"y":50,"label":"右呆毛根"},"TRC":{"x":203,"y":34,"label":"右呆毛控"},"TRT":{"x":214,"y":16,"label":"右呆毛尖"}};
+  const BAKED_RAW_ANCHORS = {"A":{"x":65,"y":153,"label":"left boundary"},"L":{"x":137.77,"y":162.56,"label":"left arc low point"},"C":{"x":171.37,"y":154.02,"label":"nose bridge left"},"D":{"x":189.69,"y":147.65,"label":"nose bridge peak"},"E":{"x":210.43,"y":157.48,"label":"nose bridge right"},"R":{"x":240.66,"y":162.63,"label":"right arc low point"},"G":{"x":309,"y":153,"label":"right boundary"},"B":{"x":138,"y":157,"label":"left eye center"},"F":{"x":237,"y":157,"label":"right eye center"},"N":{"x":187,"y":170,"label":"nose center"},"J":{"x":187,"y":177,"label":"below nose"},"ML":{"x":163,"y":192,"label":"mouth left end"},"MR":{"x":211,"y":192,"label":"mouth right end"},"BL":{"x":92,"y":185,"label":"left blush"},"BR":{"x":281,"y":185,"label":"right blush"},"H":{"x":187,"y":48,"label":"top of head"},"T":{"x":203,"y":16,"label":"ahoge"},"EL":{"x":101,"y":73,"label":"left ear"},"ER":{"x":286,"y":73,"label":"right ear"},"LS":{"x":62,"y":238,"label":"left cheek shadow start"},"LC1":{"x":70,"y":250,"label":"left cheek shadow control 1"},"LC2":{"x":84,"y":256,"label":"left cheek shadow control 2"},"LE":{"x":100,"y":256,"label":"left cheek shadow end"},"RS":{"x":312,"y":238,"label":"right cheek shadow start"},"RC1":{"x":304,"y":250,"label":"right cheek shadow control 1"},"RC2":{"x":290,"y":256,"label":"right cheek shadow control 2"},"RE":{"x":274,"y":256,"label":"right cheek shadow end"},"ELR":{"x":88,"y":102,"label":"left ear root"},"ELC":{"x":101,"y":73,"label":"left ear center"},"ELI":{"x":101,"y":73,"label":"left inner ear"},"ERR":{"x":274,"y":102,"label":"right ear root"},"ERC":{"x":286,"y":73,"label":"right ear center"},"ERI":{"x":286,"y":73,"label":"right inner ear"},"TLR":{"x":182,"y":49,"label":"left ahoge root"},"TLC":{"x":184,"y":35,"label":"left ahoge control"},"TLT":{"x":192,"y":15,"label":"left ahoge tip"},"TRR":{"x":200,"y":50,"label":"right ahoge root"},"TRC":{"x":203,"y":34,"label":"right ahoge control"},"TRT":{"x":214,"y":16,"label":"right ahoge tip"}};
   const BAKED_TURN_TARGET = {"headCapD":"M64.00 153.00 C45.52 88.00 106.76 48.00 187.00 48.00 C256.45 49.81 307.88 89.55 310.00 153.00 C310 214 257 253 187 253 C117 253 64 214 64 153Z","cheekD":"M65 153 C69.14 154.15 92.2 162.44 99.48 162.56 C105.73 162.66 121.22 155.55 125.72 154.02 C130.21 152.49 139.09 147.29 143.22 147.65 C147.34 148.01 159.58 155.94 165.82 157.48 C172.06 159.02 189.15 163.09 203.88 162.63 C221.06 162.09 296.39 154.16 309 153 C320.06 180.73 321.87 218.27 303.00 246.00 C270.00 268.00 104.00 268.00 71.00 246.00 C35.12 221.00 40.60 178.00 65.00 153.00Z","leftCreaseD":"M64.54 238.22 C70.60 243.25 78.38 247.59 96.39 252.92","rightCreaseD":"M305.37 238.22 C302.16 243.65 295.62 247.59 277.61 252.92","mouthLeftD":"M187.00 177.00 C187.00 190.00 181.05 198.00 173.40 198.00 C169.15 198.00 166.60 195.00 166.60 192.00","mouthRightD":"M187.00 177.00 C187.00 190.00 194.00 198.00 203.00 198.00 C208.00 198.00 211.00 195.00 211.00 192.00"};
   let exportRafId = 0;
   let exportStartMs = 0;
@@ -512,7 +512,7 @@ function applyStageTheme() {}
 
     function parseSvg(text, label) {
       const doc = new DOMParser().parseFromString(text, "image/svg+xml");
-      if (doc.querySelector("parsererror")) throw new Error(`${label} 解析失败`);
+      if (doc.querySelector("parsererror")) throw new Error(`${label} failed to parse`);
       return document.importNode(doc.documentElement, true);
     }
 
@@ -967,8 +967,8 @@ function applyStageTheme() {}
     }
 
     function stageForProgress(progress) {
-      if (Math.abs(progress - ACTION.catchPeak) < 0.001) return { id: "start-peak", label: "截获峰值" };
-      if (Math.abs(progress - ACTION.settled) < 0.001) return { id: "settled-catch", label: "已接住" };
+      if (Math.abs(progress - ACTION.catchPeak) < 0.001) return { id: "start-peak", label: "intercept peak" };
+      if (Math.abs(progress - ACTION.settled) < 0.001) return { id: "settled-catch", label: "caught" };
       return TIMELINE.find((item) => progress >= item.start && progress < item.end) || TIMELINE[TIMELINE.length - 1];
     }
 
@@ -1918,7 +1918,7 @@ function applyStageTheme() {}
           stroke: "#fffaf3",
           "stroke-width": "3"
         });
-        text.textContent = side === state.tiptoeSide ? "踮脚接地" : "平脚接地";
+        text.textContent = side === state.tiptoeSide ? "tiptoe contact" : "flat-foot contact";
         layer.appendChild(text);
       });
     }

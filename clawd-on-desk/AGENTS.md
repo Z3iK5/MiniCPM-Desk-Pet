@@ -4,7 +4,7 @@ This file is the entry point for coding agents working in this repository. Keep 
 
 ## Project Overview
 
-Clawd 是一个 Electron 桌宠：通过 hook、日志轮询、plugin 和 extension 感知 AI coding agent 的工作状态，并播放像素风动画。当前支持 Claude Code、Codex CLI、Copilot CLI、Gemini CLI、Antigravity CLI (agy)、Cursor Agent、CodeBuddy、Kiro CLI、Kimi Code CLI (Kimi-CLI)、Qwen Code、CodeWhale、opencode、Pi、OpenClaw、Hermes Agent、Qoder、Reasonix；内置 Clawd / Calico / Cloudling 三套主题，支持用户主题；平台覆盖 Windows、macOS、Linux，UI 支持 en / zh / ko / ja。
+Clawd is an Electron desk pet: it senses what AI coding agents are doing via hooks, log polling, plugins, and extensions, and plays pixel-art animations in response. Currently supported: Claude Code, Codex CLI, Copilot CLI, Gemini CLI, Antigravity CLI (agy), Cursor Agent, CodeBuddy, Kiro CLI, Kimi Code CLI (Kimi-CLI), Qwen Code, CodeWhale, opencode, Pi, OpenClaw, Hermes Agent, Qoder, Reasonix. It ships three built-in themes (Clawd / Calico / Cloudling) plus user themes, runs on Windows, macOS, and Linux, and the UI is available in en / zh / ko / ja.
 
 ## Common Commands
 
@@ -55,133 +55,134 @@ bash test-macos.sh
 bash test-oneshot-gate.sh [state] [seconds]
 ```
 
-新安装默认只把 Claude Code 和 Codex 标记为已安装并启用；其他 agent 默认未安装、未启用。正常启动时，Clawd 只会为 `integrationInstalled=true` 且 `enabled=true` 的 agent 自动同步 Claude / Codex / Copilot / Gemini / Antigravity / Cursor / CodeBuddy / Kiro / Kimi / Qwen / CodeWhale / Qoder / Reasonix hooks、opencode / OpenClaw / Hermes plugins 和 Pi extension。Settings Agent 页的 Install 会安装并启用该集成；Uninstall 会卸载 Clawd 管理的 hook/plugin/extension，并同时把该 agent 设为未安装、未启用。单独关闭 enabled 只会跳过启动同步并屏蔽事件/权限入口，不卸载用户已有 hooks / plugins / extensions；重新启用未安装 agent 只打开事件入口，不会写本机集成文件。手动安装命令主要用于调试、重装或远程部署。
-Copilot CLI 同步走 `<COPILOT_HOME 或 ~/.copilot>/hooks/hooks.json`，marker-based 增量合并只接管含 `copilot-hook.js` 标记的条目，用户其他 entry / 其他 `hooks/*.json` 文件原样保留；hooks.json 或 `settings.json` 顶层 `disableAllHooks: true` 时 doctor 报 warning（不挂 Fix 按钮）。详见 `docs/guides/copilot-setup.md`。
+A fresh install marks only Claude Code and Codex as installed and enabled; every other agent starts uninstalled and disabled. On a normal launch, Clawd only auto-syncs Claude / Codex / Copilot / Gemini / Antigravity / Cursor / CodeBuddy / Kiro / Kimi / Qwen / CodeWhale / Qoder / Reasonix hooks, the opencode / OpenClaw / Hermes plugins, and the Pi extension for agents with `integrationInstalled=true` and `enabled=true`. Install on the Settings → Agent page installs and enables that integration; Uninstall removes the hook/plugin/extension Clawd manages and simultaneously marks that agent as uninstalled and disabled. Turning `enabled` off on its own only skips the startup sync and shuts off the event/permission entry points — it does not remove the user's existing hooks / plugins / extensions; re-enabling an uninstalled agent only opens the event entry point and does not write any local integration files. The manual install commands are mainly for debugging, reinstalling, or remote deployment.
+
+Copilot CLI syncs through `<COPILOT_HOME or ~/.copilot>/hooks/hooks.json`. The marker-based incremental merge only takes over entries carrying the `copilot-hook.js` marker; the user's other entries and other `hooks/*.json` files are left untouched. When `disableAllHooks: true` is set at the top level of hooks.json or `settings.json`, doctor reports a warning (with no Fix button). See `docs/guides/copilot-setup.md` for details.
 
 ## Read These Docs
 
-- `docs/project/project-introduction.md`：5 分钟了解项目定位、状态映射和目录结构
-- `docs/project/agent-runtime-architecture.md`：集成方式、数据流、多 agent、permission bubble、opencode、终端聚焦、自动同步
-- `docs/project/project-architecture.md`：更完整的模块边界和启动/运行时分层
-- `docs/project/theme-state-ui.md`：状态机、主题系统、settings、mini mode、素材规则、平台限制、待落地 UI 决策
-- `docs/project/release-process.md`：发版 checklist、release note 核对、tag 触发 GitHub 打包和资产确认
-- `docs/guides/copilot-setup.md`：Copilot CLI 自动同步说明、`COPILOT_HOME` 兼容性、手动配置备选模板
-- `docs/guides/state-mapping.md`：状态 → 动画权威表
-- `docs/guides/guide-theme-creation.md`：主题作者指南
-- `docs/guides/setup-guide.md`：安装、远程 SSH、各 agent 接入
-- `docs/guides/known-limitations.md`：用户向已知限制
-- `docs/guides/codex-wsl-clarification.md`：Codex / WSL 路径与 Node 说明
+- `docs/project/project-introduction.md`: a 5-minute tour of the project's purpose, state mapping, and directory structure
+- `docs/project/agent-runtime-architecture.md`: integration methods, data flow, multi-agent, permission bubble, opencode, terminal focus, auto-sync
+- `docs/project/project-architecture.md`: fuller module boundaries and the startup/runtime layering
+- `docs/project/theme-state-ui.md`: state machine, theme system, settings, mini mode, asset rules, platform limits, pending UI decisions
+- `docs/project/release-process.md`: release checklist, release-note review, tag-triggered GitHub packaging and asset verification
+- `docs/guides/copilot-setup.md`: Copilot CLI auto-sync notes, `COPILOT_HOME` compatibility, manual-config fallback templates
+- `docs/guides/state-mapping.md`: the authoritative state → animation table
+- `docs/guides/guide-theme-creation.md`: theme author's guide
+- `docs/guides/setup-guide.md`: installation, remote SSH, per-agent integration
+- `docs/guides/known-limitations.md`: user-facing known limitations
+- `docs/guides/codex-wsl-clarification.md`: Codex / WSL path and Node notes
 
 ## Runtime Summary
 
-- 事件主路径：hook / log monitor → `src/server.js` → `src/state.js` → IPC → `src/renderer.js`
-- 桌宠采用双窗口模型：渲染窗口只负责显示；输入窗口负责 pointer 事件和拖拽
-- 多会话 UI 主路径：`src/state.js` 生成 session snapshot → Dashboard / Session HUD；HUD 贴近桌宠显示当前 live session，Dashboard 负责详情、别名和跳转终端
-- `src/server.js` 启动后会为已安装且已启用的 agent 异步同步缺失 hooks / plugins；Codex official hooks 为 primary，JSONL 轮询保留为 fallback
-- `src/server.js` 只在 Claude Code 已安装、已启用且 `manageClaudeHooksAutomatically` 打开时 watch `~/.claude/settings.json`，并在 hook 被抹掉时自动重装
-- `src/agent-gate.js` 控制各 agent 的安装意图、启用状态、权限气泡开关和 wait-for-input notification 子开关
-- 设置系统主链路是 `src/prefs.js` → `src/settings-controller.js` → `src/settings-store.js`，写入 side effects 收敛在 `src/settings-actions.js`
-- 启动时还会尝试自动安装 VS Code / Cursor terminal-focus extension，并初始化 updater
-- 远程场景依赖 Settings Remote SSH runtime / deploy 路径、`scripts/remote-deploy.sh` CLI 备选和 SSH 反向端口转发
+- Main event path: hook / log monitor → `src/server.js` → `src/state.js` → IPC → `src/renderer.js`
+- The desk pet uses a dual-window model: the render window only displays; the input window handles pointer events and dragging
+- Main multi-session UI path: `src/state.js` produces a session snapshot → Dashboard / Session HUD. The HUD sits next to the pet and shows the current live session; the Dashboard handles details, aliases, and jumping to the terminal
+- After starting, `src/server.js` asynchronously syncs missing hooks / plugins for agents that are installed and enabled. Codex official hooks are primary; JSONL polling is kept as a fallback
+- `src/server.js` only watches `~/.claude/settings.json` when Claude Code is installed, enabled, and `manageClaudeHooksAutomatically` is on — and reinstalls the hook automatically if it gets wiped
+- `src/agent-gate.js` controls each agent's install intent, enabled state, permission-bubble switch, and the wait-for-input notification sub-switch
+- The settings system's main chain is `src/prefs.js` → `src/settings-controller.js` → `src/settings-store.js`, with write side effects concentrated in `src/settings-actions.js`
+- Startup also tries to auto-install the VS Code / Cursor terminal-focus extension and initializes the updater
+- Remote scenarios rely on the Settings Remote SSH runtime / deploy paths, the `scripts/remote-deploy.sh` CLI fallback, and SSH reverse port forwarding
 
 ## Core Files
 
-更细的背景见 `docs/project/agent-runtime-architecture.md` 和 `docs/project/theme-state-ui.md`。
+For deeper background see `docs/project/agent-runtime-architecture.md` and `docs/project/theme-state-ui.md`.
 
 | File | Responsibility |
 |------|------|
-| `src/main.js` | Electron 主进程胶水，窗口、IPC、生命周期、上下文组装 |
-| `src/server.js` | `/state`、`/permission`、端口发现、按 agent gate 的 hook/plugin 按需自动同步 |
-| `src/state.js` | 状态机、多会话合并、优先级、自动回退、睡眠/DND |
-| `src/renderer.js` | 动画切换、SVG 预加载、眼球追踪渲染 |
-| `src/permission.js` | 权限气泡创建、堆叠、决策回包 |
-| `src/update-bubble.js` | 更新气泡创建、测高、跟随桌宠定位，避让 HUD / permission stack |
-| `src/dashboard.js` + `src/dashboard-renderer.js` | Sessions Dashboard 窗口、会话列表、别名编辑、终端跳转 |
-| `src/session-hud.js` + `src/session-hud-renderer.js` | 桌宠旁轻量会话 HUD、折叠行、点击跳转 |
-| `src/session-alias.js` | session alias key 规范化、TTL pruning、Kiro cwd scope |
-| `src/theme-loader.js` | 主题加载、能力校验、变体 merge、SVG 消毒 |
-| `src/prefs.js` | 偏好 schema、load/save/migrate/validate，设置持久化入口 |
-| `src/settings-actions.js` | 设置 validators / commands / effects，agent flag 和系统副作用入口 |
-| `src/settings-controller.js` | 设置系统唯一写入者 |
-| `src/settings-store.js` | 不可变 snapshot store |
-| `src/settings-renderer.js` | Settings UI 主逻辑 |
-| `src/menu.js` | 托盘 / 右键菜单，串起设置、Dashboard、语言、mini mode、更新入口 |
-| `src/mini.js` | 极简模式入场、滑动、peek、状态映射 |
-| `src/tick.js` | 主循环、鼠标轮询、眼球和 idle/sleep 逻辑 |
-| `src/drag-position.js` | 拖拽落点规范化与跨显示器钳制 |
-| `src/visible-margins.js` | 可视角色边距与 edge pinning 规则 |
-| `src/updater.js` | Git 模式 / `electron-updater` 双路径更新逻辑 |
-| `src/focus.js` | 终端聚焦 |
-| `src/hit-renderer.js` + `src/hit-geometry.js` | 输入窗口命中、拖拽、连击反应 |
-| `src/remote-ssh-runtime.js` | Remote SSH 连接状态机、SSH / health probe、重试、Codex monitor 生命周期 |
-| `src/remote-ssh-deploy.js` | Settings 里的 Remote SSH Deploy / Repair Hooks 流程，与 CLI 脚本保持等价 |
-| `src/remote-ssh-node.js` | 远端 Node 探测、缓存、验证和远端 `node -e` 命令构造 |
-| `src/remote-ssh-profile.js` | Remote SSH profile schema、校验、默认值和持久化规范化 |
-| `src/remote-ssh-ipc.js` | Remote SSH runtime / deploy 的 IPC handler 和状态 / 进度广播 |
-| `src/remote-ssh-quote.js` | Remote SSH 终端命令与跨平台 shell quoting helper |
-| `agents/registry.js` | agent 注册表 |
-| `agents/codex-log-monitor.js` | Codex JSONL fallback 轮询 |
-| `agents/gemini-log-monitor.js` | legacy Gemini session JSON 轮询器；当前 Gemini hook-only 路径不启动 |
-| `hooks/clawd-hook.js` + `hooks/copilot-hook.js` | Claude Code / Copilot CLI 状态上报脚本 |
-| `hooks/install.js` | Claude hook 注册 / 卸载 |
-| `hooks/auto-start.js` | Claude `SessionStart` 自动拉起 Clawd 的 hook |
-| `hooks/codex-hook.js` / `hooks/codex-install.js` | Codex official hooks 状态与权限审批、安装 / 卸载 |
-| `hooks/cursor-install.js` / `gemini-install.js` / `antigravity-install.js` / `kiro-install.js` / `kimi-install.js` / `qwen-code-install.js` / `codewhale-install.js` / `codebuddy-install.js` / `opencode-install.js` / `pi-install.js` / `openclaw-install.js` / `hermes-install.js` / `qoder-install.js` / `reasonix-install.js` | 各 agent 集成安装逻辑 |
-| `hooks/qoder-hook.js` | Qoder state-only 状态上报脚本（Phase 1，stdout 恒为 `{}`） |
-| `hooks/codex-remote-monitor.js` | 远程 Codex JSONL 轮询并通过 SSH 隧道回传 |
-| `extensions/vscode/extension.js` | VS Code / Cursor 终端 tab 聚焦辅助扩展 |
+| `src/main.js` | Electron main-process glue: windows, IPC, lifecycle, context assembly |
+| `src/server.js` | `/state`, `/permission`, port discovery, on-demand auto-sync of hooks/plugins per agent gate |
+| `src/state.js` | State machine, multi-session merging, priority, auto-fallback, sleep/DND |
+| `src/renderer.js` | Animation switching, SVG preloading, eye-tracking rendering |
+| `src/permission.js` | Permission-bubble creation, stacking, decision responses |
+| `src/update-bubble.js` | Update-bubble creation, height measurement, follows the pet, avoids the HUD / permission stack |
+| `src/dashboard.js` + `src/dashboard-renderer.js` | Sessions Dashboard window, session list, alias editing, terminal jump |
+| `src/session-hud.js` + `src/session-hud-renderer.js` | Lightweight session HUD beside the pet, collapsed rows, click-to-jump |
+| `src/session-alias.js` | Session alias key normalization, TTL pruning, Kiro cwd scope |
+| `src/theme-loader.js` | Theme loading, capability validation, variant merge, SVG sanitization |
+| `src/prefs.js` | Preference schema, load/save/migrate/validate — the settings persistence entry point |
+| `src/settings-actions.js` | Settings validators / commands / effects; entry point for agent flags and system side effects |
+| `src/settings-controller.js` | The settings system's sole writer |
+| `src/settings-store.js` | Immutable snapshot store |
+| `src/settings-renderer.js` | Settings UI main logic |
+| `src/menu.js` | Tray / right-click menu, tying together settings, Dashboard, language, mini mode, update entry points |
+| `src/mini.js` | Mini-mode entry, sliding, peek, state mapping |
+| `src/tick.js` | Main loop, mouse polling, eye tracking, idle/sleep logic |
+| `src/drag-position.js` | Drag drop-point normalization and cross-display clamping |
+| `src/visible-margins.js` | Visible-character margins and edge-pinning rules |
+| `src/updater.js` | Dual-path update logic: git mode / `electron-updater` |
+| `src/focus.js` | Terminal focus |
+| `src/hit-renderer.js` + `src/hit-geometry.js` | Input-window hit testing, dragging, multi-click reactions |
+| `src/remote-ssh-runtime.js` | Remote SSH connection state machine, SSH / health probe, retries, Codex monitor lifecycle |
+| `src/remote-ssh-deploy.js` | The Remote SSH Deploy / Repair Hooks flow in Settings, kept equivalent to the CLI script |
+| `src/remote-ssh-node.js` | Remote Node detection, caching, validation, and remote `node -e` command construction |
+| `src/remote-ssh-profile.js` | Remote SSH profile schema, validation, defaults, and persistence normalization |
+| `src/remote-ssh-ipc.js` | IPC handlers for Remote SSH runtime / deploy plus state / progress broadcasts |
+| `src/remote-ssh-quote.js` | Remote SSH terminal commands and cross-platform shell quoting helpers |
+| `agents/registry.js` | Agent registry |
+| `agents/codex-log-monitor.js` | Codex JSONL fallback polling |
+| `agents/gemini-log-monitor.js` | Legacy Gemini session JSON poller; not started on the current hook-only Gemini path |
+| `hooks/clawd-hook.js` + `hooks/copilot-hook.js` | Claude Code / Copilot CLI state-reporting scripts |
+| `hooks/install.js` | Claude hook registration / removal |
+| `hooks/auto-start.js` | Claude `SessionStart` hook that auto-launches Clawd |
+| `hooks/codex-hook.js` / `hooks/codex-install.js` | Codex official hooks for state and permission approval, install / uninstall |
+| `hooks/cursor-install.js` / `gemini-install.js` / `antigravity-install.js` / `kiro-install.js` / `kimi-install.js` / `qwen-code-install.js` / `codewhale-install.js` / `codebuddy-install.js` / `opencode-install.js` / `pi-install.js` / `openclaw-install.js` / `hermes-install.js` / `qoder-install.js` / `reasonix-install.js` | Per-agent integration install logic |
+| `hooks/qoder-hook.js` | Qoder state-only reporting script (Phase 1, stdout is always `{}`) |
+| `hooks/codex-remote-monitor.js` | Polls remote Codex JSONL and reports back over the SSH tunnel |
+| `extensions/vscode/extension.js` | VS Code / Cursor terminal-tab focus helper extension |
 
 ## Constraints
 
-- Claude Code / CodeBuddy 的阻塞式权限审批走 `POST /permission` HTTP hook；普通状态事件走 command hook
-- Codex 的阻塞式权限审批走 official `PermissionRequest` command hook：hook 脚本长连接 `POST /permission`，只允许 stdout 返回 sanitized `behavior/message`，`updatedInput` / `updatedPermissions` / `interrupt` 必须 omit
-- hook 脚本只允许依赖 Node 内置模块，以及同目录的 `server-config.js`、`shared-process.js`、`json-utils.js`、`codex-subagent-fields.js`
-- hook 脚本需要稳定终端 PID 时，必须走 `getStablePid()` 进程树解析；不要用 `process.ppid` 做简化替代
-- opencode 权限不走 `permission.ask` hook，而是 event hook + reverse bridge
-- Pi 通过 `~/.pi/agent/extensions/clawd-on-desk` 的 global extension 推送状态；Clawd 对 Pi 是 **state-only**，不接管权限、不弹权限气泡，也不把 Pi 的默认 YOLO 流程改成手动确认
-- OpenClaw 通过 `~/.openclaw/openclaw.json` plugin 路径做 state-only 集成；Phase 1 不做 permission bubble / terminal focus，主要支持本地 `openclaw tui --local`
-- Antigravity CLI (agy) 通过 `~/.gemini/config/hooks.json` 做 **state-only** hook 集成（PreInvocation / PostToolUse / PostInvocation / Stop），**不注册 PreToolUse**。agy LLM 会主动调内置 `ask_permission` 工具，触发 agy 自己的 5 选项 native menu（含 "Persist to settings.json" 持久白名单），Clawd 不插手权限决策也不双层确认。`agents/antigravity-cli.js` `capabilities.permissionApproval` / `interactiveBubble` 均为 false。
-- Qwen Code 通过 `~/.qwen/settings.json` 做 hook-only 集成（SessionStart / SessionEnd / UserPromptSubmit / PreToolUse / PostToolUse / Stop / Notification / PermissionRequest），支持状态与阻塞式 `PermissionRequest` 权限气泡；`disableAllHooks: true` 时注册条目不会触发。
-- Qoder 通过 `~/.qoder/settings.json` 做 **state-only** hook 集成（Phase 1：SessionStart / UserPromptSubmit / PreToolUse / PostToolUse / PostToolUseFailure / Stop / Notification / PermissionRequest / PermissionDenied / SessionEnd）。Clawd 只把 `PermissionRequest` / `PermissionDenied` 当 notification 观察，**不替 Qoder 做权限决策**，hook stdout 恒为 `{}`，由 Qoder 原生权限流程接管；`agents/qoder.js` 的 `capabilities.permissionApproval` / `interactiveBubble` 均为 false。Windows 命令走 PowerShell `-EncodedCommand` 包装（与 Qwen / Antigravity 同款 cmd 引号剥离规避）。session id 命名空间是 `qoder:<raw>`；启动恢复只认 CLI 进程 `qodercli` / `qoder-cli`，不认 IDE 进程 `qoder.exe`。真实 Qoder CLI/IDE smoke 尚未完成。
-- HTTP 服务端口范围固定为 `127.0.0.1:23333-23337`；运行时端口写入 `~/.clawd/runtime.json`
-- Remote SSH 的远端 Node 探测要求 Node >= 14；`scripts/remote-deploy.sh` 与 `src/remote-ssh-node.js` 的 probe 顺序、候选路径、版本判断和输出字段必须保持行为对齐
-- 注册 Claude Code hook 时只能追加，不能覆盖用户已有 hook 数组
-- Copilot CLI hooks 走按需自动同步：`hooks/copilot-install.js` 在本地启动仅当 Copilot CLI 已安装且已启用时调用；`scripts/remote-deploy.sh --remote` 仍会在远端部署路径里调用。路径解析尊重 `COPILOT_HOME` env（trimmed 非空才生效，否则 fallback 到 `~/.copilot`）；`hooks/copilot-hook.js` 的 session-state resolver 同样走 env
-- 禁用 agent 不应卸载 hooks / plugins / extensions：只停止对应 monitor、清理 session / bubble、让 HTTP hook 入口快速 fallback；重新启用未安装 agent 不触发本机 integration sync。卸载集成必须走 Settings Agent 页的 Uninstall / 对应 uninstall 命令，并同时清掉 `integrationInstalled`
-- Kiro 的 `sessionId="default"` 会复用；session alias key 必须按 cwd scope 区分，同时保留旧 `local|kiro-cli|default` 只读 fallback
-- Windows NSIS release 必须产出明确架构的 x64 / ARM64 安装包：`win.artifactName` 保留 `${arch}`，`nsis.buildUniversalInstaller` 保持 `false`
-- 资源路径统一用 `path.join(__dirname, ...)`
-- 需要编辑发布素材时，先复制到 `assets/source/` 再改，不要直接改工作素材来源不明的文件
-- `assets/source/cloudling-pointer-bridge/` 是 Cloudling 指针桥素材的保留源文件目录；运行时逻辑已内联进主题 SVG，不要把这个 source 目录当临时文件清理
-- 主题状态、sleep/DND、mini mode、状态映射的细节在 `docs/project/theme-state-ui.md`
-- Settings 体系里，store 是唯一真相，controller 是唯一写入者；不要绕开 `settings-controller.js`
+- Blocking permission approval for Claude Code / CodeBuddy goes through the `POST /permission` HTTP hook; ordinary state events go through the command hook
+- Blocking permission approval for Codex goes through the official `PermissionRequest` command hook: the hook script holds a long-lived `POST /permission` connection, may only return a sanitized `behavior/message` on stdout, and must omit `updatedInput` / `updatedPermissions` / `interrupt`
+- Hook scripts may only depend on Node built-in modules plus `server-config.js`, `shared-process.js`, `json-utils.js`, and `codex-subagent-fields.js` in the same directory
+- When a hook script needs a stable terminal PID, it must go through `getStablePid()` process-tree resolution; do not substitute `process.ppid` as a shortcut
+- opencode permissions do not use the `permission.ask` hook — they go through an event hook + reverse bridge
+- Pi pushes state via the global extension at `~/.pi/agent/extensions/clawd-on-desk`. Clawd is **state-only** for Pi: it does not take over permissions, does not raise permission bubbles, and does not turn Pi's default YOLO flow into manual confirmation
+- OpenClaw does a state-only integration via the plugin path in `~/.openclaw/openclaw.json`. Phase 1 has no permission bubble / terminal focus and mainly supports local `openclaw tui --local`
+- Antigravity CLI (agy) does a **state-only** hook integration through `~/.gemini/config/hooks.json` (PreInvocation / PostToolUse / PostInvocation / Stop) and **does not register PreToolUse**. The agy LLM calls its built-in `ask_permission` tool itself, which triggers agy's own 5-option native menu (including "Persist to settings.json" for a durable allowlist); Clawd stays out of the permission decision and adds no second confirmation layer. In `agents/antigravity-cli.js`, both `capabilities.permissionApproval` and `interactiveBubble` are false.
+- Qwen Code does a hook-only integration through `~/.qwen/settings.json` (SessionStart / SessionEnd / UserPromptSubmit / PreToolUse / PostToolUse / Stop / Notification / PermissionRequest), supporting both state and blocking `PermissionRequest` permission bubbles. Registered entries do not fire when `disableAllHooks: true`.
+- Qoder does a **state-only** hook integration through `~/.qoder/settings.json` (Phase 1: SessionStart / UserPromptSubmit / PreToolUse / PostToolUse / PostToolUseFailure / Stop / Notification / PermissionRequest / PermissionDenied / SessionEnd). Clawd only observes `PermissionRequest` / `PermissionDenied` as notifications and **does not make permission decisions on Qoder's behalf**: hook stdout is always `{}` and Qoder's native permission flow takes over. In `agents/qoder.js`, both `capabilities.permissionApproval` and `interactiveBubble` are false. Windows commands are wrapped in PowerShell `-EncodedCommand` (the same cmd quote-stripping workaround used for Qwen / Antigravity). The session id namespace is `qoder:<raw>`; startup recovery only recognizes the CLI processes `qodercli` / `qoder-cli`, not the IDE process `qoder.exe`. A real Qoder CLI/IDE smoke test has not been done yet.
+- The HTTP server port range is fixed at `127.0.0.1:23333-23337`; the runtime port is written to `~/.clawd/runtime.json`
+- Remote SSH's remote Node detection requires Node >= 14. `scripts/remote-deploy.sh` and `src/remote-ssh-node.js` must keep their probe order, candidate paths, version checks, and output fields behaviorally aligned
+- When registering a Claude Code hook you may only append — never overwrite the user's existing hook arrays
+- Copilot CLI hooks use on-demand auto-sync: `hooks/copilot-install.js` is called at local startup only when Copilot CLI is installed and enabled; `scripts/remote-deploy.sh --remote` still calls it on the remote deploy path. Path resolution respects the `COPILOT_HOME` env var (only when trimmed and non-empty, otherwise it falls back to `~/.copilot`); the session-state resolver in `hooks/copilot-hook.js` uses the same env var
+- Disabling an agent must not uninstall hooks / plugins / extensions: it only stops the corresponding monitor, cleans up sessions / bubbles, and lets the HTTP hook entry point fall back quickly. Re-enabling an uninstalled agent does not trigger a local integration sync. Removing an integration must go through Uninstall on the Settings → Agent page or the matching uninstall command, which also clears `integrationInstalled`
+- Kiro reuses `sessionId="default"`, so session alias keys must be scoped by cwd while keeping the old `local|kiro-cli|default` read-only fallback
+- Windows NSIS releases must produce architecture-specific x64 / ARM64 installers: keep `${arch}` in `win.artifactName` and keep `nsis.buildUniversalInstaller` at `false`
+- Always build resource paths with `path.join(__dirname, ...)`
+- To edit release assets, copy them into `assets/source/` first — never edit working assets of unknown provenance directly
+- `assets/source/cloudling-pointer-bridge/` is the retained source directory for the Cloudling pointer-bridge assets. The runtime logic is already inlined into the theme SVG; do not clean this source directory up as if it were temporary
+- Details on theme states, sleep/DND, mini mode, and state mapping live in `docs/project/theme-state-ui.md`
+- In the settings system the store is the single source of truth and the controller is the only writer; do not bypass `settings-controller.js`
 
 ## Testing
 
-- 自动化测试使用 Node 内置 test runner：`npm test`
-- 当前 `test/*.test.js` 已覆盖 hooks/installers、agent registry、server state/permission 路由、state、theme-loader / overrides、settings、menu、tick、Dashboard、session HUD、session alias、update bubble、updater、remote-deploy、remote-ssh runtime / deploy / profile / node / IPC、work-area / visible margins 等纯逻辑模块
-- 当前开发环境是 Windows-first；macOS 特定路径无法在这里手动 QA，改到 mac 逻辑时要用 code-review-first 的方式说明行为变化和残余风险
-- 涉及 Claude Code hook payload 的改动（尤其 `/permission`、`permission_suggestions`、`updatedPermissions`、elicitation 输入）至少用一次真实 Claude Code 验证；`curl` 自编 payload 不够
-- 透明窗口、托盘、真实拖拽、跨平台前台聚焦等 Electron 行为仍以手动验证为主
+- Automated tests use the Node built-in test runner: `npm test`
+- The current `test/*.test.js` files cover pure-logic modules: hooks/installers, agent registry, server state/permission routes, state, theme-loader / overrides, settings, menu, tick, Dashboard, session HUD, session alias, update bubble, updater, remote-deploy, remote-ssh runtime / deploy / profile / node / IPC, work-area / visible margins, and more
+- The current dev environment is Windows-first; macOS-specific paths cannot be manually QA'd here, so changes to mac logic should take a code-review-first approach that spells out the behavior change and the residual risk
+- Changes touching Claude Code hook payloads (especially `/permission`, `permission_suggestions`, `updatedPermissions`, and elicitation input) must be verified at least once against a real Claude Code — hand-written `curl` payloads are not enough
+- Electron behaviors such as transparent windows, the tray, real dragging, and cross-platform foreground focus are still mostly verified manually
 
 ## High-Risk Gotchas
 
-- `hitWin.focusable = true` 是修复 Windows 拖拽 bug 的关键，不要轻易改回去
-- `miniTransitioning` 期间，所有窗口定位路径都必须先检查保护标志，否则 `setPosition()` 可能并发崩
-- DND 会屏蔽 hook 事件并压住 bubble，但**不应替用户做权限决定**：opencode 走 silent drop 回到 TUI 提示，Claude Code / CodeBuddy 走断连回到内置聊天/终端确认，Codex official hook 走 no-decision `{}` 回到原生审批提示；Pi 是 state-only，不进入权限审批链路
-- 隐藏桌宠（petHidden）≠ 免打扰：隐藏只收起宠物/HUD/update bubble/当时 pending 的权限气泡，**隐藏期间新到的权限请求仍照常弹气泡，这是有意设计、不要当 bug 修**；要静默权限气泡走 DND（见上条）。详见 `docs/project/theme-state-ui.md` State Machine 节
-- Session HUD 显示所有非 headless、非 sleeping 的 live session，包括 badge=Done 的 idle session；不要再按 `state !== "idle"` 过滤，否则完成后的 Claude Code 会话会从 HUD 消失
-- update bubble 跟随桌宠时要同时避让 Session HUD 和 permission stack；permission bubble 增删、测高、deny-and-focus 后都要触发 update bubble 重排
-- `mini-working` 是可选主题能力，缺失时必须优雅降级
-- `contextMenuOwner` 必须保留 `parent: win`；配合 `closable:false` 才不会把退出流程卡死
-- Windows 前台窗口锁依赖 ALT trick + `koffi` FFI；相关回归通常不是单点逻辑 bug
-- `~/.claude/settings.json` 的 hook 恢复 watcher 必须盯目录而不是文件；原子替换会让文件级 watch 在 Windows 上静默失效
-- Claude watcher 必须同时受 `manageClaudeHooksAutomatically`、`claude-code.integrationInstalled` 和 `claude-code.enabled` 保护；不要让未安装或禁用 Claude Code 后的 watcher 重新写回 hooks
-- opencode 的 `permission.ask` hook 目前不可用，权限只能走 event hook + bridge
-- Codex CLI official hooks 已接入；JSONL 轮询仍是 fallback，用于 hook 不可用、hook 未覆盖事件（如 WebSearch / compaction / abort）和历史兼容。Windows command 必须用 PowerShell `& "node" ...` 格式，裸 `"node" "hook.js"` 会 exit 1
-- Kiro 没有 global hooks，只能注入到 `~/.kiro/agents/*.json`
-- `src/renderer.js` 里给 `<img>` SVG 追加的 `?_t=` cache-bust query 不能删；Chromium 会复用同 URL SVG 的动画时间线，一次性动画会停在末帧
+- `hitWin.focusable = true` is the key fix for a Windows drag bug — don't casually revert it
+- During `miniTransitioning`, every window-positioning path must check the guard flag first, or concurrent `setPosition()` calls can crash
+- DND suppresses hook events and holds back bubbles, but **must not make permission decisions for the user**: opencode does a silent drop back to the TUI prompt, Claude Code / CodeBuddy disconnect back to the built-in chat/terminal confirmation, and the Codex official hook returns a no-decision `{}` back to the native approval prompt. Pi is state-only and never enters the permission-approval path
+- Hiding the pet (petHidden) ≠ Do Not Disturb: hiding only puts away the pet / HUD / update bubble / permission bubbles pending at that moment. **Permission requests that arrive while hidden still raise bubbles as usual — this is intentional, do not "fix" it as a bug.** To silence permission bubbles, use DND (see above). See the State Machine section of `docs/project/theme-state-ui.md`
+- The Session HUD shows every non-headless, non-sleeping live session, including idle sessions with badge=Done. Do not filter by `state !== "idle"` again, or finished Claude Code sessions will vanish from the HUD
+- While following the pet, the update bubble must avoid both the Session HUD and the permission stack; adding/removing a permission bubble, re-measuring height, and deny-and-focus must all trigger an update-bubble relayout
+- `mini-working` is an optional theme capability and must degrade gracefully when absent
+- `contextMenuOwner` must keep `parent: win`; combined with `closable:false` this is what keeps the quit flow from deadlocking
+- The Windows foreground-window lock relies on the ALT trick + `koffi` FFI; regressions here are usually not single-point logic bugs
+- The hook-recovery watcher for `~/.claude/settings.json` must watch the directory, not the file — atomic replacement silently breaks file-level watches on Windows
+- The Claude watcher must be guarded by `manageClaudeHooksAutomatically`, `claude-code.integrationInstalled`, and `claude-code.enabled` together; never let the watcher write hooks back after Claude Code is uninstalled or disabled
+- opencode's `permission.ask` hook is currently unusable, so permissions must go through the event hook + bridge
+- Codex CLI official hooks are wired up; JSONL polling remains a fallback for when hooks are unavailable, for events hooks don't cover (WebSearch / compaction / abort), and for backward compatibility. Windows commands must use the PowerShell `& "node" ...` form — a bare `"node" "hook.js"` exits 1
+- Kiro has no global hooks, so injection must go into `~/.kiro/agents/*.json`
+- The `?_t=` cache-bust query appended to `<img>` SVGs in `src/renderer.js` must not be removed; Chromium reuses the animation timeline for an SVG at the same URL, which leaves one-shot animations stuck on their final frame
 
 ## Do Not Revisit
 
-Language 子菜单底部截断是 Electron 透明窗口 + Windows DWM 的底层兼容问题。不要再尝试通过切换 `alwaysOnTop`、透明窗策略或 JS 菜单布局修它。
+The bottom-truncated Language submenu is a low-level compatibility issue between Electron transparent windows and Windows DWM. Do not try to fix it again by toggling `alwaysOnTop`, changing the transparent-window strategy, or reworking the JS menu layout.

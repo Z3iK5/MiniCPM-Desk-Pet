@@ -114,7 +114,7 @@
           </g>
         </g>
 
-        <!-- mini 专用 z 序：爪层在脸之上（鹿鹿定稿） -->
+        <!-- mini-specific z order: the paw layer sits above the face (signed off by 鹿鹿) -->
         <g id="hands-layer" data-layer="hands-above-face">
           <g id="left-hand" data-part="left-hand" clip-path="url(#mini-paw-clip-left)"
              transform="translate(122.5 7) rotate(90 -9.5 268) translate(-9.5 268) scale(1.25) translate(9.5 -268)">
@@ -128,7 +128,7 @@
           </g>
         </g>
 
-        <!-- mini 专用 z 序：领带在手臂之上（鹿鹿定稿）；组内 blade 前 knot 后；定稿串写死为 base -->
+        <!-- mini-specific z order: the tie sits above the arms (signed off by 鹿鹿); within the group the blade is in front and the knot behind; the final string is hardcoded as the base -->
         <g id="tie" data-part="tie" transform="translate(153 260)">
           <path id="tie-shadow" d="M24 27 L44 27 L54 68 C55 72.5 53 76 49 80 L38 93 C35.5 96 31 96 28.5 93 L17.5 80 C14 76 13 72.5 14.5 68 Z" fill="#000000" opacity=".08" transform="translate(7 6.5) rotate(59.5 33.5 14) translate(2 2)"/>
           <path id="tie-blade" d="M24 24 L44 24 L54 66 C55 70.5 53 74 49 78 L38 91 C35.5 94 31 94 28.5 91 L17.5 78 C14 74 13 70.5 14.5 66 Z" fill="#21201e" stroke="#151515" stroke-width="2" stroke-linejoin="round" transform="translate(7 6.5) rotate(59.5 33.5 14)"/>
@@ -141,10 +141,10 @@
     </g>
 
   <script type="application/ecmascript"><![CDATA[
-// mini-idle-engine-v1.js — 机器生成, 勿手改; 改动走 _build-mini-idle-engine-v1.py
-// 来源: confirmed hamster-idle-follow-v2.svg 的内嵌引擎(逐字提取) + 3 处 mini patch(见生成器)。
-// 引擎所有几何在母版坐标系内工作; mini 的整体 rotate(-90 187 230) 是外层 wrapper,
-// 因此 cheek 锚点公式 / facePlane / 腮红 clip 合同 / 墨镜弹簧全部零改动复用。
+// mini-idle-engine-v1.js — machine generated, do not hand-edit; make changes via _build-mini-idle-engine-v1.py
+// Source: the embedded engine from the confirmed hamster-idle-follow-v2.svg (extracted verbatim) + 3 mini patches (see the generator).
+// All engine geometry works in the master coordinate system; mini's overall rotate(-90 187 230) is an outer wrapper,
+// so the cheek anchor formula / facePlane / blush clip contract / sunglasses spring are all reused unchanged.
 
 (function () {
   "use strict";
@@ -157,25 +157,25 @@
   // no fetch / external dependency. Only A/L/C/D/E/R/G are read by the look
   // geometry, but the full flattened set is inlined verbatim for fidelity.
   var rawAnchors = {
-    A:  { x: 65,     y: 153,    label: "左边界" },
-    L:  { x: 137.77, y: 162.56, label: "左弧低点" },
-    C:  { x: 171.37, y: 154.02, label: "鼻梁左" },
-    D:  { x: 189.69, y: 147.65, label: "鼻梁峰" },
-    E:  { x: 210.43, y: 157.48, label: "鼻梁右" },
-    R:  { x: 240.66, y: 162.63, label: "右弧低点" },
-    G:  { x: 309,    y: 153,    label: "右边界" },
-    B:  { x: 138,    y: 157,    label: "左眼中心" },
-    F:  { x: 237,    y: 157,    label: "右眼中心" },
-    N:  { x: 187,    y: 170,    label: "鼻中心" },
-    J:  { x: 187,    y: 177,    label: "鼻下" },
-    ML: { x: 163,    y: 192,    label: "嘴左端" },
-    MR: { x: 211,    y: 192,    label: "嘴右端" },
-    BL: { x: 92,     y: 185,    label: "左腮红" },
-    BR: { x: 281,    y: 185,    label: "右腮红" },
-    H:  { x: 187,    y: 48,     label: "头顶" },
-    T:  { x: 203,    y: 16,     label: "呆毛" },
-    EL: { x: 101,    y: 73,     label: "左耳" },
-    ER: { x: 286,    y: 73,     label: "右耳" }
+    A:  { x: 65,     y: 153,    label: "left boundary" },
+    L:  { x: 137.77, y: 162.56, label: "left arc low point" },
+    C:  { x: 171.37, y: 154.02, label: "nose bridge left" },
+    D:  { x: 189.69, y: 147.65, label: "nose bridge peak" },
+    E:  { x: 210.43, y: 157.48, label: "nose bridge right" },
+    R:  { x: 240.66, y: 162.63, label: "right arc low point" },
+    G:  { x: 309,    y: 153,    label: "right boundary" },
+    B:  { x: 138,    y: 157,    label: "left eye center" },
+    F:  { x: 237,    y: 157,    label: "right eye center" },
+    N:  { x: 187,    y: 170,    label: "nose center" },
+    J:  { x: 187,    y: 177,    label: "below nose" },
+    ML: { x: 163,    y: 192,    label: "mouth left end" },
+    MR: { x: 211,    y: 192,    label: "mouth right end" },
+    BL: { x: 92,     y: 185,    label: "left blush" },
+    BR: { x: 281,    y: 185,    label: "right blush" },
+    H:  { x: 187,    y: 48,     label: "top of head" },
+    T:  { x: 203,    y: 16,     label: "ahoge" },
+    EL: { x: 101,    y: 73,     label: "left ear" },
+    ER: { x: 286,    y: 73,     label: "right ear" }
   };
 
   // ── look-geometry constants (verbatim from idle-look-v2) ──────────────────
@@ -259,8 +259,8 @@
   // pointer-driven. We keep a tiny `state`-shaped object so the ported geometry
   // functions read state.yaw / state.pitch unchanged.
   // ── mini patch: mini viewBox(screen) coords -> master coords ──
-  // 整体 wrapper = rotate(-90 187 230); 逆变换 = rotate(+90 187 230)。
-  // 入口处换算后, 引擎内部 pointerVB / FACE_CENTER / HALF_W/H 全部保持母版系语义。
+  // Overall wrapper = rotate(-90 187 230); the inverse transform = rotate(+90 187 230).
+  // After converting at the entry point, the engine's internal pointerVB / FACE_CENTER / HALF_W/H all keep master-system semantics.
   var MINI_PIVOT = { x: 187, y: 230 };
   function miniToMasterPoint(p) {
     var dx = p.x - MINI_PIVOT.x;

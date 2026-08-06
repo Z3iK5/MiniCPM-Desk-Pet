@@ -1,8 +1,8 @@
 <!--
   clawd-experiment-working-building-helmet-v1.svg (2026-04-24)
-  基础 = D:\animation\assets\svg\clawd-working-building.svg
-  改动 = 把原黄色安全帽 (#FBC02D/#F9A825) 换成 helmet-tryon-v1 的三色橙帽 (#EFA74A/#B7782E/#FAB253)
-  帽子仍放在 body-squash 组内, 跟随锤击 squash; z-order: torso → helmet → eyes (helmet 不遮眼, 无视觉冲突)
+  Base = D:\animation\assets\svg\clawd-working-building.svg
+  Change = swap the original yellow hard hat (#FBC02D/#F9A825) for helmet-tryon-v1's three-tone orange hat (#EFA74A/#B7782E/#FAB253)
+  The hat stays inside the body-squash group so it follows the hammer squash; z-order: torso → helmet → eyes (the helmet does not cover the eyes, so there is no visual conflict)
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -25 45 45" width="500" height="500" shape-rendering="crispEdges">
   <defs>
@@ -225,7 +225,7 @@
         <!-- Torso -->
         <rect x="2" y="6" width="11" height="7" fill="#DE886D"/>
 
-        <!-- Eyes [look 5s > blink 4s] — 放在 helmet 之前, 让帽子压过眼睛 -->
+        <!-- Eyes [look 5s > blink 4s] — placed before the helmet so the hat draws over the eyes -->
         <g class="eyes-look">
           <g class="blink" fill="#000">
             <rect x="4" y="8" width="1" height="2"/>
@@ -233,7 +233,7 @@
           </g>
         </g>
 
-        <!-- Helmet (from helmet-tryon-v1: 三色橙, translate(0.5 1) scale(0.7) — v1 下移 1 格戴更低) -->
+        <!-- Helmet (from helmet-tryon-v1: three-tone orange, translate(0.5 1) scale(0.7) — v1 shifts down 1 unit to sit lower) -->
         <g id="helmet" transform="translate(0.5 1) scale(0.7)">
           <g fill="#EFA74A">
             <rect x="7" y="0" width="6" height="1"/>

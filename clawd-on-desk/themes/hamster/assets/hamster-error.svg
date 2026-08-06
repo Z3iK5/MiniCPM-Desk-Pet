@@ -8,7 +8,7 @@
   "source": "drafts/error-motion-v1/error-decor-tuner-v1/hamster-error-decor-tuner-v1.html",
   "exportDate": "2026-06-11",
   "viewBox": "-90 -125 554 548",
-  "font": "Source Han Sans SC / 思源黑体, fallback sans-serif",
+  "font": "Source Han Sans SC, fallback sans-serif",
   "animation": "fixed decor opacity follows accepted body error rhythm"
 }
 ]]></metadata>

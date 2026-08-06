@@ -1,131 +1,131 @@
 ---
 name: local-minicpm-pet-openvino
 description: |
-  一键部署 MiniCPM 桌宠体验环境，后端采用 OpenVINO 推理引擎（Deploy MiniCPM Desk Pet with OpenVINO backend）.
-  使用本 Skill 可部署一个完整的桌宠体验环境，在 Intel AIPC 上本地运行，无需云端服务。
-  部署完成后，用户直接通过桌宠 UI 界面进行对话交互。
+  Deploy the MiniCPM Desk Pet environment in one click, with an OpenVINO inference backend.
+  This skill sets up a complete desk pet environment running locally on Intel AIPC, with no cloud service.
+  Once deployed, the user interacts through the desk pet UI.
   Use this skill when the user wants to deploy/set up/run the MiniCPM desk pet with OpenVINO backend,
   or build a local AI pet experience environment on Intel hardware.
-  Trigger on: 部署桌宠/体验环境/搭建环境/本地推理/OpenVINO后端/桌宠环境/deploy pet/setup environment/run desk pet/
-  英特尔/intel/AIPC/本地/离线/offline/MiniCPM/OpenVINO/桌宠.
+  Trigger on: deploy pet/setup environment/run desk pet/local inference/OpenVINO backend/pet environment/
+  Intel/intel/AIPC/local/offline/MiniCPM/OpenVINO/desk pet.
   This is a DEPLOYMENT skill — it sets up the environment and launches the pet.
   After deployment, the user interacts with the pet directly through its UI (not via this script).
 ---
 
 # Local-MiniCPM-Pet-OpenVINO Skill Guide
 
-> 使用本 Skill 可**一键部署**一个完整的 MiniCPM 桌宠体验环境。
-> 后端采用 OpenVINO 推理引擎，前端从源码 `npm start` 启动。
-> 部署完成后，用户直接与桌宠对话，无需再次调用本脚本。
+> This skill deploys a complete MiniCPM Desk Pet environment **in one click**.
+> The backend uses the OpenVINO inference engine; the frontend is started from source with `npm start`.
+> Once deployed, the user talks to the pet directly and does not need to invoke this script again.
 
 ---
 
-## !! CRITICAL: 环境依赖 !!
+## !! CRITICAL: Environment Dependencies !!
 
-以下依赖**缺一不可**，必须在执行前验证：
+**All** of the following are required and must be verified before running:
 
-| 依赖 | 最低版本 | 验证命令 | 用途 |
+| Dependency | Minimum version | Verification command | Purpose |
 | --- | --- | --- | --- |
-| Windows 10/11 | - | - | 操作系统 |
-| Intel AIPC 硬件 | LNL/ARL/PTL/WCL | `bin\platform.exe --is-aipc` | 本地推理加速 |
-| Python | 3.11 | `python --version` | OpenVINO 推理服务 |
-| Node.js | 18+ | `node --version` | 桌宠前端 |
-| npm | - | `npm --version` | 桌宠依赖安装 |
-| git | - | `git --version` | 获取桌宠源码 |
+| Windows 10/11 | - | - | Operating system |
+| Intel AIPC hardware | LNL/ARL/PTL/WCL | `bin\platform.exe --is-aipc` | Local inference acceleration |
+| Python | 3.11 | `python --version` | OpenVINO inference service |
+| Node.js | 18+ | `node --version` | Pet frontend |
+| npm | - | `npm --version` | Installing pet dependencies |
+| git | - | `git --version` | Fetching the pet source |
 
 ---
 
-## !! CRITICAL: 中国大陆网络环境 !!
+## !! CRITICAL: Mainland China Network Environment !!
 
-**所有网络操作必须使用国内源**，否则极慢或不可用：
+**All network operations must use China-based mirrors**, or they will be extremely slow or unusable:
 
-| 操作 | 国内源 | 说明 |
+| Operation | China mirror | Notes |
 | --- | --- | --- |
-| git clone | GitCode 镜像 | `gitcode.com/OpenBMB/MiniCPM-Desk-Pet.git` |
-| pip 安装 | 清华镜像 | `mirrors.tuna.tsinghua.edu.cn` |
-| npm 安装 | 淘宝镜像 | `registry.npmmirror.com` |
-| Electron 下载 | npmmirror | `npmmirror.com/mirrors/electron/` |
-| 模型下载 | ModelScope | 默认国内直连 |
+| git clone | GitCode mirror | `gitcode.com/OpenBMB/MiniCPM-Desk-Pet.git` |
+| pip install | Tsinghua mirror | `mirrors.tuna.tsinghua.edu.cn` |
+| npm install | Taobao mirror | `registry.npmmirror.com` |
+| Electron download | npmmirror | `npmmirror.com/mirrors/electron/` |
+| Model download | ModelScope | Direct connection from China by default |
 | HuggingFace | hf-mirror | `hf-mirror.com` |
 
-**`--china` 参数已内置上述所有配置，无需手动设置。**
+**The `--china` flag already applies all of the above; no manual configuration is needed.**
 
 ---
 
-## !! CRITICAL: 沙箱外运行要求 !!
+## !! CRITICAL: Out-Of-Sandbox Requirements !!
 
-以下目录**必须持久化**（沙箱外），否则每次重试将重新下载 ~2.4GB：
+The following directories **must be persistent** (outside the sandbox), or every retry re-downloads ~2.4GB:
 
-| 目录 | 大小 | 内容 |
+| Directory | Size | Contents |
 | --- | --- | --- |
-| `%USERPROFILE%\.openvino\venv\` | ~500MB | Python 虚拟环境 |
-| `%USERPROFILE%\.openvino\models\` | ~1.5GB | AI 模型文件 |
-| `%LOCALAPPDATA%\electron\Cache\` | ~180MB | Electron 二进制缓存 |
-| 桌宠源码 `node_modules\` | ~200MB | npm 依赖 |
+| `%USERPROFILE%\.openvino\venv\` | ~500MB | Python virtual environment |
+| `%USERPROFILE%\.openvino\models\` | ~1.5GB | AI model files |
+| `%LOCALAPPDATA%\electron\Cache\` | ~180MB | Electron binary cache |
+| The pet source's `node_modules\` | ~200MB | npm dependencies |
 
 ---
 
-## 严格执行流程（必须按顺序，不可跳过）
+## Strict Execution Flow (in order, no steps skipped)
 
-### Step 0: 判断用户网络环境（Agent 必须在调用前完成）
+### Step 0: Determine the user's network environment (the agent must do this before invoking)
 
-**调用 `scripts\run.ps1` 之前，Agent 必须先判断用户的网络环境。**
+**Before calling `scripts\run.ps1`, the agent must determine the user's network environment.**
 
-判断方法（任选其一）：
-- 用户明确说在中国大陆 / 国内
-- 用户系统语言为中文（zh-CN）
-- 用户时区为 UTC+8 且非新加坡/港澳台
-- 网络环境无法直接访问 GitHub / PyPI / npmjs.org
+Ways to determine it (any one is enough):
+- The user explicitly says they're in mainland China
+- The user's system language is Chinese (zh-CN)
+- The user's timezone is UTC+8 and not Singapore/Hong Kong/Macau/Taiwan
+- The network cannot reach GitHub / PyPI / npmjs.org directly
 
-**判断为中国大陆环境 → 加 `--china`；否则不加。**
+**Mainland China → add `--china`; otherwise leave it off.**
 
-### Step 1–8: 由 run.ps1 自动执行
+### Steps 1–8: performed automatically by run.ps1
 
-**Agent 必须使用以下方式调用脚本**（禁止直接双击 ps1 文件）：
+**The agent must invoke the script as follows** (never double-click the ps1 file directly):
 ```powershell
-# 中国大陆环境（一条命令完成全部部署）
+# Mainland China environment (one command performs the whole deployment)
 powershell -ExecutionPolicy Bypass -File "scripts\run.ps1" --china
 
-# 海外 / 可直连环境
+# Overseas / direct-connection environment
 powershell -ExecutionPolicy Bypass -File "scripts\run.ps1"
 
-# 指定推理设备（可选：NPU、GPU、CPU，默认自动检测）
+# Specify the inference device (optional: NPU, GPU, CPU; auto-detected by default)
 powershell -ExecutionPolicy Bypass -File "scripts\run.ps1" --china --device NPU
 ```
 
-或使用 `run.cmd` 包装入口（用户可直接双击）：
+Or use the `run.cmd` wrapper (which users can double-click):
 ```
 scripts\run.cmd --china
 ```
 
-脚本自动完成以下步骤：
-1. 硬件检测（Intel AIPC）
-2. 配置镜像源（`--china` 时锁定国内源）
-3. 创建 Python 虚拟环境 + 安装 OpenVINO 依赖
-4. 获取桌宠源码（git clone）
-5. 安装桌宠 npm 依赖
-6. 预写 Onboarding Sentinel（跳过引导界面）
-7. 启动 OpenVINO 推理服务（HTTP，端口 18765）
-8. 启动桌宠前端（npm start）
+The script performs these steps automatically:
+1. Hardware detection (Intel AIPC)
+2. Mirror configuration (pins China mirrors with `--china`)
+3. Creates a Python virtual environment + installs the OpenVINO dependencies
+4. Fetches the pet source (git clone)
+5. Installs the pet's npm dependencies
+6. Pre-writes the onboarding sentinel (skipping the wizard)
+7. Starts the OpenVINO inference service (HTTP, port 18765)
+8. Starts the pet frontend (npm start)
 
-**部署完成后，用户直接通过桌宠界面进行对话。**
+**Once deployment finishes, the user chats through the pet UI directly.**
 
-### Step 9: 验证部署结果（Agent 必须执行）
+### Step 9: Verify the deployment (the agent must do this)
 
-**部署脚本执行完毕后，Agent 必须验证部署是否成功，不能直接报告"已完成"。**
+**After the deployment script finishes, the agent must verify success — it may not simply report "done".**
 
-验证方法：
+Verification:
 
 ```powershell
 scripts\run.ps1 --status
 ```
 
-判断标准（解析脚本输出）：
-- 输出包含 `推理服务: 运行中` **且** `桌宠前端: 运行中` → 部署成功，向用户报告
-- 输出包含 `推理服务: 未运行` → 部署失败，执行排障流程（见下方排障指南）
-- 输出包含 `桌宠前端: 未运行` → 前端未启动，再次执行 `scripts\run.ps1` 重试
+Criteria (parsing the script output):
+- Output contains `Inference service: running` **and** `Pet frontend: running` → deployment succeeded, report to the user
+- Output contains `Inference service: not running` → deployment failed, follow the troubleshooting guide below
+- Output contains `Pet frontend: not running` → the frontend didn't start; run `scripts\run.ps1` again to retry
 
-脚本在部署结束时也会输出结构化摘要，格式如下：
+The script also prints a structured summary at the end of deployment, in this format:
 ```
 [DEPLOY_RESULT]
 server_status=ok|error|timeout
@@ -135,57 +135,57 @@ model_status=loaded|downloading|error
 [/DEPLOY_RESULT]
 ```
 
-Agent 应解析此摘要：
-- `server_status=ok` + `pet_frontend=running` → 部署成功
-- `server_status=error` → 执行 `scripts\run.ps1 --debug` 获取诊断信息
-- `model_status=downloading` → 模型仍在下载中，提示用户等待
+The agent should parse this summary:
+- `server_status=ok` + `pet_frontend=running` → deployment succeeded
+- `server_status=error` → run `scripts\run.ps1 --debug` to collect diagnostics
+- `model_status=downloading` → the model is still downloading; tell the user to wait
 
-如果 `--debug` 也无法定位问题，将 debug 输出展示给用户协助排查。
-
----
-
-## 部署后的架构
-
-```
-┌────────────────┐   HTTP :18765   ┌────────────────────┐   OpenVINO   ┌──────────┐
-│  桌宠前端       │ ──────────────→ │  server.py (FastAPI)│ ──────────→ │ MiniCPM5 │
-│  (Electron)    │ ←────────────── │  (常驻后台)          │ ←────────── │ INT8 模型 │
-└────────────────┘                 └────────────────────┘             └──────────┘
-```
-
-- `server.py` 提供 `/v1/chat/completions`（OpenAI 兼容）和 `/api/health`
-- 桌宠前端通过 HTTP 与推理服务通信
-- 模型首次运行时从 ModelScope 自动下载 (~1.5GB)
+If `--debug` also fails to pinpoint the problem, show its output to the user to help diagnose.
 
 ---
 
-## 参数说明
+## Post-Deployment Architecture
 
-| 参数 | 说明 |
+```
+┌────────────────┐   HTTP :18765   ┌─────────────────────┐   OpenVINO   ┌────────────┐
+│  Pet frontend  │ ──────────────→ │ server.py (FastAPI) │ ──────────→ │  MiniCPM5  │
+│  (Electron)    │ ←────────────── │ (long-running)      │ ←────────── │ INT8 model │
+└────────────────┘                 └─────────────────────┘             └────────────┘
+```
+
+- `server.py` provides `/v1/chat/completions` (OpenAI-compatible) and `/api/health`
+- The pet frontend talks to the inference service over HTTP
+- On first run the model downloads automatically from ModelScope (~1.5GB)
+
+---
+
+## Parameters
+
+| Parameter | Description |
 | --- | --- |
-| `--china` | 锁定中国大陆镜像源，不做网络探测 |
-| `--device NPU\|GPU\|CPU` | 指定推理设备（默认自动检测，优先 GPU） |
-| `--status` | 查看当前运行状态（推理服务 + 桌宠前端） |
-| `--stop` | 停止所有服务（推理服务 + 桌宠前端，含强杀残留进程） |
-| `--debug` | 输出详细诊断信息（Python 环境、模型文件、端口、日志） |
+| `--china` | Pin mainland China mirrors; skip network probing |
+| `--device NPU\|GPU\|CPU` | Specify the inference device (auto-detected by default, preferring GPU) |
+| `--status` | Show the current runtime status (inference service + pet frontend) |
+| `--stop` | Stop all services (inference service + pet frontend, including force-killing leftovers) |
+| `--debug` | Print detailed diagnostics (Python environment, model files, ports, logs) |
 
-**注意事项：**
-- Agent 必须使用 `powershell -ExecutionPolicy Bypass -File` 方式调用（Windows 默认不允许直接执行 .ps1）
-- git clone 时自动设置 `GIT_LFS_SKIP_SMUDGE=1` 跳过 LFS 大文件（模型由 server.py 单独从 ModelScope 下载）
-- 处理器检测：非 Intel CPU 会直接阻断，非 Core Ultra 系列会警告但继续
+**Notes:**
+- The agent must invoke it via `powershell -ExecutionPolicy Bypass -File` (Windows does not allow executing .ps1 directly by default)
+- `GIT_LFS_SKIP_SMUDGE=1` is set automatically during git clone to skip LFS large files (the model is downloaded separately from ModelScope by server.py)
+- Processor detection: a non-Intel CPU blocks outright; a non-Core-Ultra CPU warns but continues
 
-生命周期示例：
+Lifecycle example:
 ```powershell
-# 部署并启动
+# Deploy and start
 scripts\run.ps1 --china
 
-# 查看状态
+# Check status
 scripts\run.ps1 --status
 
-# 不想跑了，停止所有服务
+# Done for now — stop all services
 scripts\run.ps1 --stop
 
-# 再次启动（幂等，跳过已完成的步骤）
+# Start again (idempotent, skips completed steps)
 scripts\run.ps1 --china
 ```
 
@@ -193,65 +193,65 @@ scripts\run.ps1 --china
 
 ## Exit Codes
 
-| Exit Code | 含义 |
+| Exit Code | Meaning |
 | --- | --- |
-| 0 | 部署成功，桌宠已启动 |
-| 1 | 一般错误（硬件不支持、环境缺失、网络失败） |
+| 0 | Deployment succeeded, the pet is running |
+| 1 | General error (unsupported hardware, missing environment, network failure) |
 
 ---
 
-## 排障指南（Agent 遇到错误时参考）
+## Troubleshooting Guide (for the agent when it hits an error)
 
-### 推理服务未运行（server_status=error 或 timeout）
+### Inference service not running (server_status=error or timeout)
 
-1. 执行 `scripts\run.ps1 --debug` 查看诊断信息
-2. 检查「Python 环境」部分：确认 openvino-genai 已安装
-3. 检查「端口 18765 占用」：如果被其他进程占用，先 kill 再重试
-4. 检查「最近日志」：查找 Python traceback 或 ImportError
-5. 常见原因：
-   - Python 依赖安装不完整 → 删除 venv 重新执行部署
-   - 端口被占用 → `netstat -ano | findstr :18765` 找到 PID 并 kill
-   - OpenVINO 不支持当前硬件 → 确认是 Intel AIPC（LNL/ARL/PTL/WCL）
+1. Run `scripts\run.ps1 --debug` to view the diagnostics
+2. Check the "Python environment" section: confirm openvino-genai is installed
+3. Check "Port 18765 usage": if another process holds it, kill it and retry
+4. Check "Recent logs": look for a Python traceback or ImportError
+5. Common causes:
+   - Incomplete Python dependency install → delete the venv and re-run the deployment
+   - Port in use → `netstat -ano | findstr :18765` to find the PID, then kill it
+   - OpenVINO doesn't support the current hardware → confirm it's an Intel AIPC (LNL/ARL/PTL/WCL)
 
-### 桌宠前端未运行（pet_frontend=not_running）
+### Pet frontend not running (pet_frontend=not_running)
 
-1. 确认 Node.js 18+ 和 npm 已安装：`node --version`
-2. 确认 `MINICPM_BACKEND=openvino` 环境变量已设置
-3. 检查 npm install 是否成功完成（是否有 node_modules 目录）
-4. 再次执行 `scripts\run.ps1`（幂等，会自动重试启动前端）
-5. 如果前端卡在 onboarding 引导界面：说明 `MINICPM_BACKEND` 未正确传递，检查环境变量
+1. Confirm Node.js 18+ and npm are installed: `node --version`
+2. Confirm the `MINICPM_BACKEND=openvino` environment variable is set
+3. Check that npm install finished successfully (is there a node_modules directory?)
+4. Run `scripts\run.ps1` again (idempotent — it retries starting the frontend)
+5. If the frontend is stuck on the onboarding wizard: `MINICPM_BACKEND` wasn't passed through correctly — check the environment variables
 
-### 模型下载超时（model_status=downloading）
+### Model download timeout (model_status=downloading)
 
-1. 这不是错误，模型约 1.5GB，首次下载需要时间
-2. 确认已使用 `--china` 参数（国内 ModelScope 直连更快）
-3. 用 `scripts\run.ps1 --status` 查看推理服务是否仍在下载
-4. 下载完成后推理服务会自动加载模型，无需额外操作
+1. This is not an error — the model is ~1.5GB and the first download takes time
+2. Confirm the `--china` flag was used (a direct ModelScope connection is faster from China)
+3. Use `scripts\run.ps1 --status` to see whether the inference service is still downloading
+4. Once the download completes, the inference service loads the model automatically; nothing else is needed
 
-### 通用排障步骤
+### General troubleshooting steps
 
 ```powershell
-# 1. 查看完整诊断信息
+# 1. View the full diagnostics
 scripts\run.ps1 --debug
 
-# 2. 停止所有服务
+# 2. Stop all services
 scripts\run.ps1 --stop
 
-# 3. 重新部署（幂等，已完成的步骤会跳过）
+# 3. Redeploy (idempotent — completed steps are skipped)
 scripts\run.ps1 --china
 
-# 4. 验证
+# 4. Verify
 scripts\run.ps1 --status
 ```
 
-日志位置：`%USERPROFILE%\.openvino\log\`
+Log location: `%USERPROFILE%\.openvino\log\`
 
 ---
 
-## 本 Skill 不做的事
+## What This Skill Does Not Do
 
-- 不接受对话 prompt 参数（对话通过桌宠 UI 进行）
-- 不调用任何云端服务
-- 不支持非 Intel 平台
-- 不在沙箱内执行大文件下载
-- 不使用预构建 .exe 安装包（从源码运行）
+- It does not accept a conversation prompt parameter (chatting happens in the pet UI)
+- It does not call any cloud service
+- It does not support non-Intel platforms
+- It does not download large files inside the sandbox
+- It does not use a prebuilt .exe installer (it runs from source)

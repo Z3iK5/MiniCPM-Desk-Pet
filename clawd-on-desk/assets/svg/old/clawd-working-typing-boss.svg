@@ -1,57 +1,71 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -25 45 45" width="500" height="500">
-  <!-- ✅ FINAL · clawd 老板皮肤定稿版 (2026-04-16 鹿鹿确认)
-       定稿 = v13. 后续 v14/v15 尝试加墨镜反光滑动被否, 画蛇添足, 留档不删
+  <!-- ✅ FINAL · the finished clawd boss skin (confirmed by 鹿鹿 on 2026-04-16)
+       Final = v13. Later attempts in v14/v15 to add a sliding reflection on the sunglasses were
+       rejected as gilding the lily; they are archived rather than deleted
 
-       动作清单:
-         - 踱步 pacing gait (左两腿 / 右两腿 交替抬, 周期 2.2s 气定神闲)
-         - body-walk 身体起伏 + 左右重心转移 (锁相踱步)
-         - 金币摆 (pivot 金币顶部挂点, rotate ±3°, 锁相 body-walk)
-         - 雪茄摆 (pivot 手握端, rotate -150°±3°, 周期 2.8s 互质自主节奏)
-         - 影子跟随 (translateX 跟 body-walk, scale+opacity 脉动)
-         - 代码烟雾 (8 符号从火星飘起, 已在 v10 修好初始帧 bug)
-         - 外层 rotate(+1°) 克制抬头气场
-         - 墨镜 / V 形金链条 / 雪茄火星明灭 (v8 / v10 继承)
+       Motion list:
+         - pacing gait (the two left legs and two right legs lift alternately, a calm 2.2s period)
+         - body-walk: body rise and fall + left-right weight shift (phase-locked to the pacing)
+         - coin swing (pivot at the coin's top hanging point, rotate ±3°, phase-locked to body-walk)
+         - cigar swing (pivot at the held end, rotate -150°±3°, a 2.8s coprime independent rhythm)
+         - shadow follow (translateX tracks body-walk, with scale+opacity pulsing)
+         - code smoke (8 symbols drifting up from the ember; the initial-frame bug was fixed in v10)
+         - an outer rotate(+1°) for a restrained chin-up presence
+         - sunglasses / V-shaped gold chain / flickering cigar ember (inherited from v8 / v10)
 
-       v13 · v12 基础上修影子 (让影子跟身体走 + 改对相位)
-       v12 → v13 修改:
-         1. 影子加 translateX 跟随 body-walk 左右晃:
-            - 身体 25% 向右偏 +0.15 → 影子也 +0.15
-            - 身体 75% 向左偏 -0.15 → 影子也 -0.15
-         2. scale/opacity 相位修正:
-            - v12 错在: 身体抬起瞬间 (25%/75%) 影子变大+深, 反物理
-            - v13 改: 身体下沉瞬间 (0%/50%/100%) 影子变大+深 (贴地重, 压得深)
-                     身体抬起瞬间 (25%/75%) 影子变小+浅 (离地轻, 影子收敛)
-         3. 幅度保持克制 (scale ±1.5%, opacity 0.5↔0.52) — 身体本身起伏就小
+       v13 · builds on v12 by fixing the shadow (making it travel with the body + correcting its phase)
+       v12 → v13 changes:
+         1. The shadow gains a translateX that follows body-walk's side-to-side sway:
+            - the body shifts right +0.15 at 25% → the shadow also +0.15
+            - the body shifts left -0.15 at 75% → the shadow also -0.15
+         2. scale/opacity phase correction:
+            - v12 was wrong: the shadow grew larger and darker at the moment the body lifted
+              (25%/75%), which is backwards physically
+            - v13 fix: the shadow grows larger and darker as the body sinks (0%/50%/100%) — close to
+              the ground it is heavy and presses deep
+                     and smaller and lighter as the body lifts (25%/75%) — off the ground it is light
+                     and the shadow contracts
+         3. Amplitude stays restrained (scale ±1.5%, opacity 0.5↔0.52) — the body's own rise and fall
+            is already small
 
-       其他保留 v12 (踱步 pacing gait / 金币摆 / 雪茄摆 / 代码烟雾)
+       Everything else is kept from v12 (pacing gait / coin swing / cigar swing / code smoke)
 
-       v11 → v12 修改:
-         1. 金币摆 (coin-sway):
-            - pivot 金币顶部挂点 (12.7, 10.9275) — 链条汇合点, 模拟从链条挂下
-            - rotate ±3°, 周期 1.1s + alternate = 来回 2.2s 锁相 body-walk
-            - 金币外层包一层 g.coin-sway, 内层保持原 translate+scale
-         2. 雪茄摆 bug 修复:
-            - v11 用 transform-box: fill-box + 百分比 origin
-              SVG <g> 上浏览器 fill-box 支持不一致, 可能导致 animation 不生效
-            - 改成 carrying/pack-swing 同款的绝对坐标 origin (1px 10.5px), 稳妥
-            - 雪茄结构重构:
-              * 去掉外层 <g transform="translate(1 10)">, rects 坐标直接 shift 到 (1..6, 10..11)
-              * 内层新增 <g transform="rotate(-150 1 10.5)"> 做基础 -150° 旋转
-              * 外层 .cigar-sway 用 CSS 叠加 ±3° 旋转, pivot 同样 (1, 10.5)
-              * 两层 rotate 绕同一 pivot, 矩阵复合 = rotate(-150 ± 3°)
-         3. 火星全局坐标 (-2.9, 8.25) 不变 (验算: (5.5, 10.5) 绕 (1, 10.5) rotate(-150) = (-2.9, 8.25))
-            codesmoke 起点保持不变
+       v11 → v12 changes:
+         1. Coin swing (coin-sway):
+            - pivot at the coin's top hanging point (12.7, 10.9275) — where the chain converges,
+              simulating it hanging from the chain
+            - rotate ±3°, a 1.1s period + alternate = a 2.2s round trip, phase-locked to body-walk
+            - the coin gets an outer g.coin-sway wrapper while the inner layer keeps its original
+              translate+scale
+         2. Cigar swing bug fix:
+            - v11 used transform-box: fill-box with a percentage origin.
+              Browser support for fill-box on an SVG <g> is inconsistent and the animation may not apply
+            - changed to the same absolute-coordinate origin as carrying/pack-swing (1px 10.5px), which
+              is reliable
+            - the cigar structure was reworked:
+              * the outer <g transform="translate(1 10)"> was removed and the rect coordinates shifted
+                directly to (1..6, 10..11)
+              * an inner <g transform="rotate(-150 1 10.5)"> was added for the base -150° rotation
+              * the outer .cigar-sway layers ±3° of CSS rotation on top, with the same (1, 10.5) pivot
+              * both rotate layers share one pivot, so the matrix composition = rotate(-150 ± 3°)
+         3. The ember's global coordinates (-2.9, 8.25) are unchanged (check: (5.5, 10.5) rotated
+            -150° about (1, 10.5) = (-2.9, 8.25))
+            so the codesmoke start point stays the same
 
-       为什么金币 pivot 在顶部而不是中心:
-         物理上金币是从链条挂点吊下, 摆动轴 = 链条末端 = 金币顶部中心
-         pivot 放金币底部会看起来像"金币从底部被钉住", 反物理
+       Why the coin pivot is at the top rather than the center:
+         physically the coin hangs from the chain's attachment point, so the swing axis = the end of
+         the chain = the center of the coin's top edge
+         putting the pivot at the bottom of the coin would look like "the coin is nailed down at its
+         base", which is backwards physically
 
-       为什么金币周期对齐 body-walk (2.2s) 而不是错开:
-         金币挂在身上, 走路时自然应和身体律动, 不是独立节奏
-         错开反而显得金币有自主意识, 违和
-         雪茄是"大佬主动叼的", 有自主节奏 (2.8s 互质) 才像"悠着抽"
+       Why the coin's period matches body-walk (2.2s) rather than being offset:
+         the coin hangs on the body, so while walking it should naturally echo the body's rhythm
+         rather than keep its own
+         offsetting it would make the coin look like it had a will of its own, which reads wrong
+         the cigar, by contrast, is "something the boss chose to clamp in his mouth", so an independent
+         rhythm (a coprime 2.8s) is what makes it read as a leisurely smoke
 
-       其他保留 v11 (踱步 pacing gait / body-walk / 阴影脉动 / 代码烟雾) -->
+       Everything else is kept from v11 (pacing gait / body-walk / shadow pulsing / code smoke) -->
 
   <defs>
     <style>

@@ -1,8 +1,8 @@
 <!--
   clawd-experiment-headphones-groove-v6.svg
-  v5 基础上鹿鹿两个微调:
-  1. 眼睛 V 字 y +0.5 (顶 8->8.5 底 9->9.5) — v5 位置偏高
-  2. 耳罩压缩 0.78 -> 0.85 (缩量 22%->15%), 过冲 1.04 -> 1.02 一起收 — v5 压太多
+  Two tweaks by 鹿鹿 on top of v5:
+  1. The V-shaped eyes move y +0.5 (top 8->8.5, bottom 9->9.5) — v5 sat too high
+  2. Earcup compression 0.78 -> 0.85 (shrink 22%->15%), with the overshoot pulled back 1.04 -> 1.02 — v5 squeezed too much
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -25 45 45" width="500" height="500" shape-rendering="crispEdges">
   <defs>
@@ -41,15 +41,15 @@
         animation: arm-right-dance 1.6s infinite ease-in-out;
       }
 
-      /* 耳罩 squeeze: 拍点挤压, 中性回弹过冲 */
+      /* Earcup squeeze: compress on the beat, overshoot on the neutral rebound */
       .earcup-left {
         transform-box: fill-box;
-        transform-origin: 100% 50%; /* 右边缘 = 内侧, 朝身体方向收 */
+        transform-origin: 100% 50%; /* right edge = inner side, contracts toward the body */
         animation: earcup-squeeze 1.6s infinite ease-in-out;
       }
       .earcup-right {
         transform-box: fill-box;
-        transform-origin: 0% 50%;   /* 左边缘 = 内侧 */
+        transform-origin: 0% 50%;   /* left edge = inner side */
         animation: earcup-squeeze 1.6s infinite ease-in-out;
       }
 
@@ -102,7 +102,7 @@
         70%, 78% { transform: rotate(30deg); }
       }
 
-      /* 耳罩: 拍点 (左压/右压) 都 squeeze 0.78, 中性 50% 回弹过冲 1.04 */
+      /* Earcups: both beats (left press / right press) squeeze to 0.78; the neutral 50% rebound overshoots to 1.04 */
       @keyframes earcup-squeeze {
         0%, 100% { transform: scaleX(1); }
         22%, 30% { transform: scaleX(0.85); }
@@ -141,7 +141,7 @@
   <g class="body-sway">
     <rect x="2" y="6" width="11" height="7" fill="#DE886D"/>
 
-    <!-- 头带 (不参与 squeeze, 只跟随 body-sway) -->
+    <!-- Headband (not part of the squeeze, only follows body-sway) -->
     <g fill="#1D5C83">
       <rect x="4.9"   y="2.85" width="5.05" height="0.75"/>
       <rect x="4.46"  y="2.93" width="0.75" height="0.75"/>
@@ -162,14 +162,14 @@
       <rect x="12.85" y="5.25" width="0.75" height="0.75"/>
     </g>
 
-    <!-- 左耳罩 (三层) -->
+    <!-- Left earcup (three layers) -->
     <g class="earcup-left">
       <rect x="0.2" y="7"   width="0.6" height="2.4"  fill="#1D5C83"/>
       <rect x="0.8" y="6.5" width="0.6" height="3.25" fill="#256891"/>
       <rect x="1.4" y="6"   width="0.6" height="4.05" fill="#2E7AA8"/>
     </g>
 
-    <!-- 右耳罩 (三层) -->
+    <!-- Right earcup (three layers) -->
     <g class="earcup-right">
       <rect x="14.2" y="7"   width="0.6" height="2.4"  fill="#1D5C83"/>
       <rect x="13.6" y="6.5" width="0.6" height="3.25" fill="#256891"/>

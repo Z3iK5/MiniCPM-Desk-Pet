@@ -1,6 +1,6 @@
 {
   "name": "minicpm-desk-pet",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "MiniCPM Desk Pet — local-first desktop pet powered by MiniCPM5. Forked from clawd-on-desk.",
   "main": "src/main.js",
   "scripts": {
@@ -11,6 +11,7 @@
     "build:win:all": "electron-builder --win nsis:x64 nsis:arm64",
     "build:mac": "electron-builder --mac",
     "build:mac:mvp": "bash ../minicpm-sidecar/scripts/build-all.sh && electron-builder --mac --arm64 -c.mac.target=dmg",
+    "build:mac:allinone": "bash ../minicpm-trainer/scripts/build-runtime-bundle.sh && electron-builder --mac --arm64 -c.mac.target=dmg",
     "build:mac:repack": "electron-builder --mac --arm64 -c.mac.target=dmg",
     "build:mac:notarize": "bash scripts/build-dmg-notarize.sh",
     "build:mac:mvp:notarize": "bash ../minicpm-sidecar/scripts/build-all.sh && bash scripts/build-dmg-notarize.sh",
@@ -158,6 +159,7 @@
       "assets/sounds/**/*",
       "assets/dock-icon.png",
       "assets/tray-icon*.png",
+      "assets/persona-default.md",
       "hooks/**/*",
       "extensions/**/*",
       "agents/**/*",
@@ -203,6 +205,20 @@
           "**/USAGE.md",
           "**/adapter_config.json"
         ]
+      },
+      {
+        "from": "../minicpm-trainer",
+        "to": "minicpm-trainer",
+        "filter": [
+          "trainer/**/*.py",
+          "eval/*.jsonl",
+          "pyproject.toml",
+          "README.md"
+        ]
+      },
+      {
+        "from": "../minicpm-trainer/runtime",
+        "to": "trainer-runtime"
       }
     ],
     "publish": [

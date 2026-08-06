@@ -84,3 +84,23 @@ describe("parseProgressLine", () => {
     assert.strictEqual(parseProgressLine("{broken json"), null);
   });
 });
+
+// ── Regressions from the 0.12.0 review ────────────────────────────────
+describe("rotation never deletes the generation the user rolled back to", () => {
+  it("pins the active generation out of the drop list", () => {
+    // Gens 1 and 2 exist, user rolled back to 1, then a run promotes 3.
+    // Unpinned, rotationPlan drops gen 1 — the adapter that is loaded at
+    // that moment and the only one the user approved. Pinning vetoes that
+    // drop, so the run keeps one extra generation rather than deleting it.
+    const files = ["adapter_gen_001.gguf", "adapter_gen_002.gguf"];
+    assert.deepStrictEqual(rotationPlan(files, 3, 2, 1), []);
+  });
+
+  it("without a rollback, rotation is unchanged", () => {
+    const files = ["adapter_gen_001.gguf", "adapter_gen_002.gguf"];
+    assert.deepStrictEqual(
+      rotationPlan(files, 3, 2, 3),
+      [{ gguf: "adapter_gen_001.gguf", peft: "peft_gen_001" }],
+    );
+  });
+});

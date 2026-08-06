@@ -208,3 +208,82 @@ describe("createReminders", () => {
     r.shutdown();
   });
 });
+
+// ── Regressions from the 0.12.0 review ────────────────────────────────
+describe("task text placed before the time clause (0.12.0 regression)", () => {
+  // The English patterns led with `.*?` and only captured text AFTER the
+  // time clause, so the most natural phrasing scheduled a reminder whose
+  // body was empty and fired as a bare "time's up!".
+  const cases = [
+    ["remind me to take the pizza out in 12 min", 12 * 60000, "take the pizza out"],
+    ["remind me to call mom in 1 hour", 3600000, "call mom"],
+    ["remind me in 20 min to stretch", 20 * 60000, "stretch"],
+  ];
+  for (const [text, deltaMs, expectText] of cases) {
+    it(`en: "${text}"`, () => {
+      const parsed = parseReminder(matchGroups("en", text), NOW);
+      assert.ok(parsed, "should parse");
+      assert.strictEqual(parsed.dueAt, NOW + deltaMs);
+      assert.strictEqual(parsed.text, expectText);
+    });
+  }
+
+  it("en absolute with the task first keeps the task", () => {
+    const parsed = parseReminder(matchGroups("en", "remind me to ship the build at 3pm"), NOW);
+    const expect = new Date(NOW); expect.setHours(15, 0, 0, 0);
+    assert.strictEqual(parsed.dueAt, expect.getTime());
+    assert.strictEqual(parsed.text, "ship the build");
+  });
+});
+
+describe("absolute-time rollover uses calendar days, not +24h", () => {
+  // A fixed 86_400_000 lands an hour off the requested wall clock whenever
+  // the rollover crosses a DST boundary.
+  it("keeps the requested wall-clock hour across a DST transition", () => {
+    const prevTz = process.env.TZ;
+    process.env.TZ = "America/New_York";
+    try {
+      // 22:00 the night before US fall-back; "at 9pm" must roll to 21:00 the
+      // next day, which is 25 real hours later, not 24.
+      const base = new Date("2026-10-31T22:00:00").getTime();
+      const parsed = parseReminder({ hh: "9", ampm: "pm", text: "call mom" }, base);
+      const due = new Date(parsed.dueAt);
+      assert.strictEqual(due.getHours(), 21, "should still be 9pm local");
+      assert.strictEqual(due.getDate(), 1, "should be the next calendar day");
+    } finally {
+      if (prevTz === undefined) delete process.env.TZ; else process.env.TZ = prevTz;
+    }
+  });
+});
+
+describe("clear-all only fires on unqualified phrases (0.12.0 regression)", () => {
+  // clearAll() deletes every reminder with no undo. The remclear slop window
+  // also absorbed a qualifier naming ONE reminder, so "cancel my 3pm
+  // reminder" wiped the lot.
+  const cases = [
+    ["en", "cancel all reminders", true],
+    ["en", "clear my reminders", true],
+    ["en", "delete reminders", true],
+    ["en", "please clear all my reminders", true],
+    ["en", "cancel my 3pm reminder", false],
+    ["en", "delete the pizza timer", false],
+    ["en", "remove the standup reminder", false],
+    ["zh", "取消所有提醒", true],
+    ["zh", "取消提醒", true],
+    ["zh", "取消喝水的提醒", false],
+    ["zh-TW", "清空所有提醒", true],
+    ["zh-TW", "取消喝水的提醒", false],
+    // ko/ja put the qualifier BEFORE the noun, outside the matched span.
+    ["ko", "알림 전부 취소", true],
+    ["ko", "3시 알림 취소해줘", false],
+    ["ja", "リマインド全部消して", true],
+    ["ja", "ピザのリマインド削除", false],
+  ];
+  for (const [lang, text, expectClearAll] of cases) {
+    it(`${lang}: "${text}" → ${expectClearAll ? "clear all" : "ask which"}`, () => {
+      const m = text.match(i18n.getCommandPatterns(lang).remclear);
+      assert.ok(m, "remclear should still match the phrase");
+      assert.strictEqual(i18n.clearIsUnqualified(text, m), expectClearAll);
+    });
+  }
+});

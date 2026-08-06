@@ -3,11 +3,15 @@
 Two suites, two floors, pass^k trials (a 1B model is variance-prone, so
 one lucky completion proves nothing):
 
-  capability — 24 prompts with expected-answer hints; the candidate must
+  capability — 12 prompts with expected-answer hints; the candidate must
                keep >= CAP_FLOOR of them across ALL trials. Regression
                suite: this is the "did the fine-tune break the model" gate.
   persona    — ~10 prompts with persona-marker lists; >= PERSONA_FLOOR
                must show at least one marker in ALL trials.
+
+The capability file previously held each of those 12 prompts twice and the
+floor was 22/24 — identical coverage, double the gateway calls, and an
+even-numbered score space. Deduplicated to 12 with a floor of 11.
 
 ponytail: substring-hint + marker heuristics, no LLM judge; swap the
 persona check for a rubric call if markers prove gameable.
@@ -23,7 +27,7 @@ import re
 import urllib.request
 
 TRIALS = 3
-CAP_FLOOR = 22   # of 24
+CAP_FLOOR = 11   # of 12
 PERSONA_FLOOR = 8  # of 10
 
 
@@ -32,8 +36,15 @@ def normalize(s: str) -> str:
 
 
 def hint_pass(reply: str, hint: str) -> bool:
-    n_hint = normalize(hint)
-    return bool(n_hint) and n_hint in normalize(reply)
+    """True if the reply contains any "/"-separated alternative of the hint.
+
+    Hints were written as alternations ("no/不能") but matched as one literal
+    substring, so those rows could never pass and the gate's ceiling sat below
+    its own floor — every candidate was rejected regardless of quality.
+    """
+    n_reply = normalize(reply)
+    alts = [normalize(a) for a in str(hint or "").split("/")]
+    return any(a and a in n_reply for a in alts)
 
 
 def markers_pass(reply: str, markers: list[str]) -> bool:

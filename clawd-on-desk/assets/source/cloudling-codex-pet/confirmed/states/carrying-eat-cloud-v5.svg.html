@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>Cloudling — carrying (吃云) v5 quicker wrap</title>
+<title>Cloudling — carrying (eating clouds) v5 quicker wrap</title>
 <link rel="icon" href="data:,">
 <style>
 * { margin: 0; box-sizing: border-box; }
@@ -111,17 +111,17 @@ body.light .cloud-drop-shadow { flood-opacity: .13; }
 </head>
 <body>
 
-<h1>Cloudling — carrying <span class="tag">吃云 v5 quick wrap</span></h1>
+<h1>Cloudling — carrying <span class="tag">eat-cloud v5 quick wrap</span></h1>
 <div class="meta">
-  循环 4.5s: <b>大小不同的食物云飘入 → 贴到边缘 → 侧边外鼓包裹 → 同化成身体 puff → duang duang spring → 飘回中心</b>. 无嘴吃云, 用软体包裹表达.
+  A 4.5s loop: <b>differently sized food clouds drift in → rest against the edge → the side bulges outward and wraps them → they assimilate into a body puff → duang duang spring → drift back to center</b>. Eating without a mouth, expressed through a soft-body wrap.
 </div>
 
 <div class="toolbar">
   <button id="btn-theme" type="button">light / dark</button>
   <button id="btn-pause" type="button">⏸ pause / ▶ play</button>
   <button id="btn-replay" type="button">↻ replay</button>
-  <button id="btn-reset" type="button">reset 默认</button>
-  <button id="btn-dump" type="button">dump 当前参数</button>
+  <button id="btn-reset" type="button">reset to defaults</button>
+  <button id="btn-dump" type="button">dump current parameters</button>
 </div>
 
 <div class="scrubber-row">
@@ -133,16 +133,16 @@ body.light .cloud-drop-shadow { flood-opacity: .13; }
 <div class="layout">
   <div class="stage-card">
     <div class="stage-bg" id="stage"></div>
-    <div style="font: 10px ui-monospace, monospace; opacity: .5;">viewBox -30 -10 84 44 · 拖 scrubber 看任意瞬间</div>
+    <div style="font: 10px ui-monospace, monospace; opacity: .5;">viewBox -30 -10 84 44 · drag the scrubber to inspect any moment</div>
   </div>
   <div class="controls" id="controls"></div>
 </div>
 
-<div class="dump" id="dump">点 dump 把当前参数打印到这里...</div>
+<div class="dump" id="dump">Click dump to print the current parameters here...</div>
 
 <script>
 /* =========================================================================
- * Cloudling 主体几何 (沿用 V2 视觉定稿)
+ * Cloudling body geometry (follows the final V2 visual)
  * ========================================================================= */
 const CLOUD_D = "M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388z";
 
@@ -193,15 +193,16 @@ function catmullRomClosedPath(points, tension = 1) {
   return `${d} Z`;
 }
 
-/* 包裹形变: contactPoint 是 cloudling 局部坐标的接触点.
-   v4 不再把边缘压凹, 而是让接触侧外鼓成一个临时 puff, 把食物云包进轮廓里. */
+/* Wrap deformation: contactPoint is the contact point in cloudling local coordinates.
+   From v4 the edge no longer dents inward; instead the contact side bulges outward into a
+   temporary puff that wraps the food cloud inside the silhouette. */
 function makeSoftCloudPath(pressure, contactPoint) {
   const a = clamp01(pressure);
   if (a <= 0.0001) return CLOUD_D;
   const cx = 12, cy = 12;
   const cpX = contactPoint?.x ?? 12;
   const cpY = contactPoint?.y ?? 4.45;
-  // out 指向食物云所在的外侧, side 是沿边缘的切线方向.
+  // out points outward toward the food cloud; side is the tangent along the edge.
   const dx0 = cx - cpX, dy0 = cy - cpY;
   const len0 = Math.hypot(dx0, dy0) || 1;
   const outX = -dx0 / len0, outY = -dy0 / len0;
@@ -212,7 +213,7 @@ function makeSoftCloudPath(pressure, contactPoint) {
     const distToContact = Math.hypot(pt.x - cpX, pt.y - cpY);
     const contactWeight = clamp01(1 - distToContact / 9.2);
     const rx = pt.x - cx, ry = pt.y - cy;
-    const projOut = rx * outX + ry * outY; // >0 表示在接触侧
+    const projOut = rx * outX + ry * outY; // >0 means it is on the contact side
     const projSide = rx * sideX + ry * sideY;
     const contactSide = clamp01((projOut + 1.2) / 9.4);
     const centerBand = Math.pow(contactWeight, 1.24) * (0.36 + contactSide * 0.64);
@@ -230,12 +231,13 @@ function makeSoftCloudPath(pressure, contactPoint) {
 }
 
 /* =========================================================================
- * 食物云几何: 不规则圆润 puff (跟 long-idle bush peek 暖云同语言 但更冷淡)
- * 用 7-8 个圆 union 成蓬松云团, 比 cloudling 主体小约 60%
+ * Food cloud geometry: an irregular rounded puff (same language as the long-idle bush-peek
+ * warm clouds, but cooler in tone).
+ * 7-8 circles are unioned into a fluffy cloud roughly 60% smaller than the cloudling body.
  * ========================================================================= */
 function makeFoodCloudPath() {
-  // 局部坐标 viewBox 8x6, 中心 (0,0). 不规则但圆润.
-  // 用一组椭圆/圆通过 catmull rom 包出外轮廓
+  // Local viewBox 8x6, centered on (0,0). Irregular but rounded.
+  // A set of ellipses/circles wrapped into an outline with catmull-rom
   const pts = [
     {x:-3.7, y:-0.4},
     {x:-3.5, y:-1.6},
@@ -259,61 +261,61 @@ function makeFoodCloudPath() {
 }
 
 /* =========================================================================
- * 默认参数
+ * Default parameters
  * ========================================================================= */
 const DEFAULTS = {
-  // 主周期
+  // Main period
   T_CYCLE: 4.5,
 
-  // 融入时机 (单口, phase A 用直接值, phase B 镜像)
-  T_FOOD_ENTER_START: 0.00,   // 食物云开始飘入
-  T_FOOD_REACHED: 0.90,        // 食物云飘到接触位置
-  T_INTERCEPT_START: 0.55,     // 云宝开始飘向食物云
-  T_CONTACT: 1.00,             // 接触瞬间 (云宝 + 食物云相遇)
-  T_SWALLOW_END: 1.24,         // 食物云完全融入, v5 缩短包裹停顿
-  T_RETURN_END: 1.95,          // 云宝飘回中心
-  // duang spring (从完全融入后起算)
-  springAmp: 0.16,             // 弹幅 (15-18% 之间挑)
-  springFreq: 4.0,             // 弹频 Hz
-  springDamping: 5.0,          // 阻尼 (越大衰减越快)
-  springDuration: 0.65,        // 总时长 (之后纯呼吸)
+  // Absorption timing (one bite; phase A uses the direct values, phase B mirrors them)
+  T_FOOD_ENTER_START: 0.00,   // the food cloud starts drifting in
+  T_FOOD_REACHED: 0.90,        // the food cloud reaches the contact position
+  T_INTERCEPT_START: 0.55,     // the cloud baby starts drifting toward the food cloud
+  T_CONTACT: 1.00,             // moment of contact (cloud baby meets food cloud)
+  T_SWALLOW_END: 1.24,         // the food cloud is fully absorbed; v5 shortens the wrap pause
+  T_RETURN_END: 1.95,          // the cloud baby drifts back to center
+  // duang spring (timed from full absorption)
+  springAmp: 0.16,             // bounce amplitude (pick between 15-18%)
+  springFreq: 4.0,             // bounce frequency, Hz
+  springDamping: 5.0,          // damping (higher decays faster)
+  springDuration: 0.65,        // total duration (pure breathing afterwards)
 
-  // 食物云轨迹 (右口 phase A; 左口对角镜像 — 右上进 / 左下进)
-  // X offset = "距 cloudling 中心 12 的距离" (右口取 +offset, 左口取 -offset)
-  foodEnterOffsetX: 24,        // 画外起点距中心偏移 (右 = 36, 左 = -12)
-  foodTargetOffsetX: 13.5,     // 接触时食物云贴在边缘外侧 (右 = 25.5, 左 = -1.5)
-  foodTargetY: 12,             // 接触位置 Y (跟眼睛同高)
-  foodEnterYDelta: -4.5,       // 入场 Y 相对 target 的偏移 (右口 -4.5 = 偏上, 左口 sign=-1 → +4.5 = 偏下)
-  foodSize: 1.0,               // 食物云缩放
-  foodSizeRight: 1.08,          // 右侧食物云稍大
-  foodSizeLeft: 0.82,           // 左侧食物云稍小
+  // Food cloud trajectory (right bite = phase A; the left bite mirrors diagonally — enters upper right / lower left)
+  // X offset = "distance from the cloudling center at 12" (+offset for the right bite, -offset for the left)
+  foodEnterOffsetX: 24,        // offset of the off-screen start from center (right = 36, left = -12)
+  foodTargetOffsetX: 13.5,     // at contact the food cloud sits just outside the edge (right = 25.5, left = -1.5)
+  foodTargetY: 12,             // contact Y position (level with the eyes)
+  foodEnterYDelta: -4.5,       // entrance Y offset relative to the target (right bite -4.5 = higher, left bite sign=-1 → +4.5 = lower)
+  foodSize: 1.0,               // food cloud scale
+  foodSizeRight: 1.08,          // the right food cloud is slightly larger
+  foodSizeLeft: 0.82,           // the left food cloud is slightly smaller
   foodOpacity: 0.85,
-  foodDriftY: 0.22,            // 飘入时的微微上下浮动幅度
-  foodExitOvershoot: 0.15,     // 贴边时只轻轻贴住, 不穿进主体
+  foodDriftY: 0.22,            // slight vertical float amplitude while drifting in
+  foodExitOvershoot: 0.15,     // it only rests lightly against the edge, never penetrating the body
 
-  // 云宝拦截
-  interceptDx: 5.0,            // translate x 偏移 (右拦截 +5, 左 -5)
-  interceptDy: 0,              // translate y 偏移 (右上接触可让 -2, 跟 enterY 联动)
-  interceptDyMatch: 1,         // 1 = interceptDy 跟食物云对角入场镜像 (右 -, 左 +); 0 = 用上面的固定值
-  interceptEyePeekX: 1.6,      // 眼睛朝食物云偏移
+  // Cloud baby intercept
+  interceptDx: 5.0,            // translate x offset (right intercept +5, left -5)
+  interceptDy: 0,              // translate y offset (an upper-right contact can use -2, coupled to enterY)
+  interceptDyMatch: 1,         // 1 = interceptDy mirrors the food cloud's diagonal entrance (right -, left +); 0 = use the fixed value above
+  interceptEyePeekX: 1.6,      // eye offset toward the food cloud
   interceptEyePeekY: 0,
-  bodyRollFactor: 1.0,         // 云宝飘动时 body 滚轮 rotate (度/单位 cloudTx; 飘右 → 顶部往左倾)
-  bodyRollMax: 8,              // body roll 最大角度限制
+  bodyRollFactor: 1.0,         // body roll rotate while the cloud baby drifts (degrees per unit of cloudTx; drifting right → the top leans left)
+  bodyRollMax: 8,              // maximum body roll angle
 
-  // 接触 deform (侧向接触, 不是顶部)
-  contactSideX: 20.8,          // 接触点局部坐标 (右侧凸起)
+  // Contact deformation (a side contact, not the top)
+  contactSideX: 20.8,          // contact point in local coordinates (the right-side bulge)
   contactSideY: 12,
-  contactPressureMax: 0.90,    // 包裹最大强度
-  absorbDepth: 1.2,            // v4: 同化时只向主体贴近一点, 不钻入中心
-  absorbSqueezeX: 0.64,        // 同化中食物云轻微横压
-  absorbSqueezeY: 1.16,        // 同化中食物云轻微纵鼓
-  wrapBulgeOffset: 1.55,       // 同化时保留在侧边外鼓区域的距离
+  contactPressureMax: 0.90,    // maximum wrap strength
+  absorbDepth: 1.2,            // v4: during assimilation it only moves slightly toward the body, never burrowing to the center
+  absorbSqueezeX: 0.64,        // slight horizontal squeeze of the food cloud during assimilation
+  absorbSqueezeY: 1.16,        // slight vertical bulge of the food cloud during assimilation
+  wrapBulgeOffset: 1.55,       // distance kept inside the side bulge region during assimilation
 
-  // 呼吸 (跟 swallow 同步: 周期 = 2.25s = 半 cycle, 每口配一呼吸)
+  // Breathing (synced with the swallow: period = 2.25s = half a cycle, one breath per bite)
   breathLow: 0.97,
   breathHigh: 1.02,
 
-  // edge-system + 阴影
+  // edge-system + shadow
   cloudShadowOpacity: 0.18,
 };
 
@@ -322,7 +324,7 @@ let paused = false;
 let scrubbing = false;
 
 /* =========================================================================
- * defs (复用 cloudling 标准件)
+ * defs (reusing the standard cloudling parts)
  * ========================================================================= */
 function commonDefs(p, cloudD) {
   return `
@@ -365,7 +367,7 @@ function commonDefs(p, cloudD) {
 }
 
 /* =========================================================================
- * cloudling + 眼睛 (capsule + smile)
+ * cloudling + eyes (capsule + smile)
  * ========================================================================= */
 function makeEyes(p, mode, openness, offX, offY) {
   const lcx = 9, rcx = 15, cy = 12;
@@ -443,8 +445,8 @@ function makeAbsorbWash(p, cx, cy, scale, opacity, opts = {}) {
 
 /* =========================================================================
  * duang duang spring overshoot
- * 阻尼弹簧: scale = 1 + A × cos(2π × freq × t) × exp(-damping × t)
- * t = 0 时 scale = 1 + A (第一弹峰)
+ * Damped spring: scale = 1 + A × cos(2π × freq × t) × exp(-damping × t)
+ * At t = 0, scale = 1 + A (the first bounce peak)
  * ========================================================================= */
 function springOvershoot(tLocal, amp, freq, damping) {
   if (tLocal < 0) return 0;
@@ -452,9 +454,9 @@ function springOvershoot(tLocal, amp, freq, damping) {
 }
 
 /* =========================================================================
- * 单口 (half cycle = 2.25s) 求 frame
+ * Compute the frame for one bite (half cycle = 2.25s)
  * side: 'right' | 'left'
- * tHalf: 0 ~ T_CYCLE/2, 当口的本地时间
+ * tHalf: 0 ~ T_CYCLE/2, local time within this bite
  * ========================================================================= */
 function computeHalfCycle(tHalf, side) {
   const sign = (side === 'right') ? +1 : -1;
@@ -463,9 +465,9 @@ function computeHalfCycle(tHalf, side) {
   const cpX = (side === 'right') ? params.contactSideX : (24 - params.contactSideX);
   const cpY = params.contactSideY;
 
-  // ---- 云宝拦截 translate (对角拦截: Y 跟食物云入场对角联动) ----
-  // interceptDyMatch=1 时, 右口 cloudTy 向上 (-) 接住右上来的食物云; 左口向下 (+) 接住左下来的
-  // 接住 Y 偏移 = foodEnterYDelta 的一半 (云宝不必完全跟到食物云入场高度, 只是迎接)
+  // ---- Cloud baby intercept translate (diagonal intercept: Y is coupled to the food cloud's diagonal entrance) ----
+  // With interceptDyMatch=1, the right bite moves cloudTy up (-) to meet a food cloud from the upper right; the left bite moves down (+) for one from the lower left
+  // The catch Y offset is half of foodEnterYDelta (the cloud baby only leans toward the food cloud, it does not fully match its entrance height)
   const targetDy = params.interceptDyMatch
     ? sign * params.foodEnterYDelta * 0.45
     : params.interceptDy;
@@ -489,8 +491,8 @@ function computeHalfCycle(tHalf, side) {
   f.cloudTx = cloudTx;
   f.cloudTy = cloudTy;
 
-  // ---- 食物云 ----
-  // v4: 接触后停在侧边外鼓区域, 被主体包住并同化成临时 puff.
+  // ---- Food cloud ----
+  // v4: after contact it stops inside the side bulge region, wrapped by the body and assimilated into a temporary puff.
   const foodStart = cloudCenterX + sign * params.foodEnterOffsetX;
   const foodSurfaceX = cloudCenterX + sign * params.foodTargetOffsetX;
   const foodSurfaceY = targetDy + params.foodTargetY;
@@ -545,32 +547,32 @@ function computeHalfCycle(tHalf, side) {
   f.foodRot = foodRot;
   f.absorbWashOpacity = absorbWashOpacity;
 
-  // ---- body roll (滚轮感: 飘动时 body rotate, eyes 不 rotate) ----
+  // ---- body roll (a rolling feel: the body rotates while drifting, the eyes do not) ----
   let bodyRoll = -cloudTx * params.bodyRollFactor;
   bodyRoll = Math.max(-params.bodyRollMax, Math.min(params.bodyRollMax, bodyRoll));
   f.bodyRoll = bodyRoll;
 
-  // ---- 眼睛 (peek 朝食物云偏移) ----
+  // ---- Eyes (peek offset toward the food cloud) ----
   let eyeMode = 'capsule', eyeOpenness = 1, eyeOffX = 0, eyeOffY = 0;
   if (tHalf < params.T_FOOD_ENTER_START + 0.05) {
     eyeMode = 'capsule';
   } else if (tHalf < params.T_CONTACT) {
-    // 看到食物云 → peek
+    // Sees the food cloud → peek
     const u = progress(tHalf, params.T_FOOD_ENTER_START + 0.05, params.T_INTERCEPT_START);
     eyeOffX = lerp(0, sign * params.interceptEyePeekX, easeOut(u));
     eyeOffY = params.interceptEyePeekY;
   } else if (tHalf < params.T_SWALLOW_END) {
-    // 融入时保持专注, 不用嘴部符号.
+    // Stays focused during absorption; no mouth symbol.
     const u = progress(tHalf, params.T_CONTACT, params.T_SWALLOW_END);
     eyeMode = 'capsule';
     eyeOpenness = lerp(1, 0.55, Math.sin(u * Math.PI));
     eyeOffX = sign * params.interceptEyePeekX * 0.55;
   } else if (tHalf < params.T_SWALLOW_END + 0.24) {
-    // 完全融入后才 smile + 弹.
+    // Only smiles and bounces once fully absorbed.
     eyeMode = 'smile';
     eyeOffX = sign * params.interceptEyePeekX * 0.35;
   } else if (tHalf < params.T_RETURN_END) {
-    // 飘回时眼睛 capsule + offset 回中
+    // While drifting back, the eye capsule and offset re-center
     const u = progress(tHalf, params.T_SWALLOW_END + 0.24, params.T_RETURN_END);
     eyeMode = 'capsule';
     eyeOffX = lerp(sign * params.interceptEyePeekX * 0.35, 0, easeOut(u));
@@ -580,8 +582,8 @@ function computeHalfCycle(tHalf, side) {
   f.eyeOffX = eyeOffX;
   f.eyeOffY = eyeOffY;
 
-  // ---- 接触 deform pressure ----
-  // 贴边前开始外鼓, 同化时保持包裹, 融完后释放.
+  // ---- Contact deform pressure ----
+  // The bulge starts before contact, holds the wrap during assimilation, and releases once merged.
   let pressure = 0;
   const tPressureStart = params.T_CONTACT - 0.20;
   const tPressurePeak = params.T_CONTACT + 0.08;
@@ -599,7 +601,7 @@ function computeHalfCycle(tHalf, side) {
   f.pressure = pressure;
   f.contactPoint = { x: cpX, y: cpY };
 
-  // ---- duang spring scale (完全融入后才弹) ----
+  // ---- duang spring scale (only bounces after full absorption) ----
   let springScale = 1;
   const springStart = params.T_SWALLOW_END + 0.03;
   if (tHalf >= springStart && tHalf < springStart + params.springDuration) {
@@ -608,7 +610,7 @@ function computeHalfCycle(tHalf, side) {
   }
   f.springScale = springScale;
 
-  // ---- 呼吸 (持续, 周期 = T_CYCLE / 2 = 2.25s; 每口对齐一个呼吸) ----
+  // ---- Breathing (continuous, period = T_CYCLE / 2 = 2.25s; one breath aligned per bite) ----
   const breathPeriod = params.T_CYCLE / 2;
   const breathPhase = (Math.cos(2 * Math.PI * tHalf / breathPeriod) + 1) / 2;
   f.breathScale = lerp(params.breathLow, params.breathHigh, breathPhase);
@@ -617,7 +619,7 @@ function computeHalfCycle(tHalf, side) {
 }
 
 /* =========================================================================
- * 主帧计算: 把全局 t 切成两个 half cycle
+ * Main frame computation: split the global t into two half cycles
  * ========================================================================= */
 function computeFrame(t) {
   const T = params.T_CYCLE;
@@ -639,7 +641,7 @@ function computeFrame(t) {
 }
 
 /* =========================================================================
- * 渲染
+ * Rendering
  * ========================================================================= */
 const stage = document.getElementById('stage');
 
@@ -651,7 +653,7 @@ function renderFrame(t) {
   const cloudlingBody = makeCloudlingBody(p);
   const eyes = makeEyes(p, f.eyeMode, f.eyeOpenness, f.eyeOffX, f.eyeOffY);
 
-  // food cloud: 接触前在背景层, 接触后压到主体表面层.
+  // food cloud: on the background layer before contact, pushed onto the body surface layer after.
   const foodBehindHTML = f.foodVisible && f.foodLayer === 'behind'
     ? makeFoodCloud(p, f.foodCx, f.foodCy, f.foodScale, f.foodOpacity)
     : '';
@@ -680,7 +682,7 @@ function renderFrame(t) {
         ${commonDefs(p, cloudD)}
         <path id="${p}-cloud-shape" d="${cloudD}"/>
       </defs>
-      <!-- 食物云 (背景层) -->
+      <!-- Food cloud (background layer) -->
       ${foodBehindHTML}
       <!-- cloudling: translate → spring → breath → (body roll) -->
       <g class="scene" transform="translate(${f.cloudTx.toFixed(3)} ${f.cloudTy.toFixed(3)})">
@@ -701,7 +703,7 @@ function renderFrame(t) {
 }
 
 /* =========================================================================
- * 主循环 + 控件
+ * Main loop + controls
  * ========================================================================= */
 let startT = performance.now();
 let elapsedOffset = 0;
@@ -754,62 +756,62 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 });
 document.getElementById('btn-dump').addEventListener('click', () => {
   const dump = document.getElementById('dump');
-  const lines = ['/* carrying eat-cloud v5 quicker wrap 锁定参数 */', 'const CARRYING_V5_WRAP = {'];
+  const lines = ['/* carrying eat-cloud v5 quicker wrap locked parameters */', 'const CARRYING_V5_WRAP = {'];
   for (const k of Object.keys(params)) lines.push(`  ${k}: ${params[k]},`);
   lines.push('};');
   dump.textContent = lines.join('\n');
 });
 
 const SLIDERS = [
-  { section: '主周期' },
-  { key: 'T_CYCLE', label: '总周期', min: 3.0, max: 7.0, step: 0.1, unit: 's' },
+  { section: 'Main period' },
+  { key: 'T_CYCLE', label: 'Total period', min: 3.0, max: 7.0, step: 0.1, unit: 's' },
 
-  { section: '单口时间线 (秒, 半周期内)' },
-  { key: 'T_FOOD_ENTER_START', label: '食物云入场', min: 0, max: 0.6, step: 0.05 },
-  { key: 'T_INTERCEPT_START', label: '云宝起飞', min: 0.2, max: 1.0, step: 0.05 },
-  { key: 'T_CONTACT', label: '接触瞬间', min: 0.7, max: 1.5, step: 0.05 },
-  { key: 'T_SWALLOW_END', label: '融完', min: 1.0, max: 1.6, step: 0.05 },
-  { key: 'T_RETURN_END', label: '飘回中心', min: 1.5, max: 2.25, step: 0.05 },
+  { section: 'One-bite timeline (seconds, within a half period)' },
+  { key: 'T_FOOD_ENTER_START', label: 'Food cloud entrance', min: 0, max: 0.6, step: 0.05 },
+  { key: 'T_INTERCEPT_START', label: 'Cloud baby launches', min: 0.2, max: 1.0, step: 0.05 },
+  { key: 'T_CONTACT', label: 'Moment of contact', min: 0.7, max: 1.5, step: 0.05 },
+  { key: 'T_SWALLOW_END', label: 'Merge complete', min: 1.0, max: 1.6, step: 0.05 },
+  { key: 'T_RETURN_END', label: 'Drift back to center', min: 1.5, max: 2.25, step: 0.05 },
 
-  { section: 'duang spring (融入后弹)' },
-  { key: 'springAmp', label: '弹幅', min: 0.05, max: 0.30, step: 0.01 },
-  { key: 'springFreq', label: '弹频', min: 2, max: 8, step: 0.1, unit: 'Hz' },
-  { key: 'springDamping', label: '阻尼', min: 2, max: 12, step: 0.1 },
-  { key: 'springDuration', label: '弹时长', min: 0.3, max: 1.2, step: 0.05, unit: 's' },
+  { section: 'duang spring (bounces after absorption)' },
+  { key: 'springAmp', label: 'Bounce amplitude', min: 0.05, max: 0.30, step: 0.01 },
+  { key: 'springFreq', label: 'Bounce frequency', min: 2, max: 8, step: 0.1, unit: 'Hz' },
+  { key: 'springDamping', label: 'Damping', min: 2, max: 12, step: 0.1 },
+  { key: 'springDuration', label: 'Bounce duration', min: 0.3, max: 1.2, step: 0.05, unit: 's' },
 
-  { section: '食物云 (贴边 + 包裹)' },
-  { key: 'foodEnterOffsetX', label: '画外起点偏移 X', min: 12, max: 28, step: 0.5 },
-  { key: 'foodTargetOffsetX', label: '接触位置偏移 X', min: 7, max: 16, step: 0.5 },
-  { key: 'foodTargetY', label: '接触位置 Y', min: 6, max: 18, step: 0.5 },
-  { key: 'foodEnterYDelta', label: '入场 Y 偏移', min: -8, max: 8, step: 0.5 },
-  { key: 'foodExitOvershoot', label: '贴边压入', min: 0, max: 4, step: 0.1 },
-  { key: 'foodSize', label: '食物云大小', min: 0.5, max: 1.6, step: 0.05 },
-  { key: 'foodSizeRight', label: '右云倍率', min: 0.6, max: 1.5, step: 0.01 },
-  { key: 'foodSizeLeft', label: '左云倍率', min: 0.5, max: 1.3, step: 0.01 },
-  { key: 'foodOpacity', label: '食物云不透明', min: 0.4, max: 1.0, step: 0.05 },
-  { key: 'foodDriftY', label: '飘动幅度 Y', min: 0, max: 1.5, step: 0.05 },
+  { section: 'Food cloud (edge contact + wrap)' },
+  { key: 'foodEnterOffsetX', label: 'Off-screen start offset X', min: 12, max: 28, step: 0.5 },
+  { key: 'foodTargetOffsetX', label: 'Contact position offset X', min: 7, max: 16, step: 0.5 },
+  { key: 'foodTargetY', label: 'Contact position Y', min: 6, max: 18, step: 0.5 },
+  { key: 'foodEnterYDelta', label: 'Entrance Y offset', min: -8, max: 8, step: 0.5 },
+  { key: 'foodExitOvershoot', label: 'Edge press-in', min: 0, max: 4, step: 0.1 },
+  { key: 'foodSize', label: 'Food cloud size', min: 0.5, max: 1.6, step: 0.05 },
+  { key: 'foodSizeRight', label: 'Right cloud factor', min: 0.6, max: 1.5, step: 0.01 },
+  { key: 'foodSizeLeft', label: 'Left cloud factor', min: 0.5, max: 1.3, step: 0.01 },
+  { key: 'foodOpacity', label: 'Food cloud opacity', min: 0.4, max: 1.0, step: 0.05 },
+  { key: 'foodDriftY', label: 'Drift amplitude Y', min: 0, max: 1.5, step: 0.05 },
 
-  { section: '云宝拦截' },
-  { key: 'interceptDx', label: '拦截 X 偏移', min: 0, max: 9, step: 0.5 },
-  { key: 'interceptDyMatch', label: '对角拦截 (0/1)', min: 0, max: 1, step: 1 },
-  { key: 'interceptDy', label: '固定 Y 偏移', min: -3, max: 3, step: 0.5 },
-  { key: 'interceptEyePeekX', label: '眼朝食偏 X', min: 0, max: 3, step: 0.1 },
-  { key: 'interceptEyePeekY', label: '眼朝食偏 Y', min: -2, max: 2, step: 0.1 },
-  { key: 'bodyRollFactor', label: '滚轮强度', min: 0, max: 2.5, step: 0.05 },
-  { key: 'bodyRollMax', label: '滚轮上限', min: 0, max: 15, step: 0.5, unit: '°' },
+  { section: 'Cloud baby intercept' },
+  { key: 'interceptDx', label: 'Intercept X offset', min: 0, max: 9, step: 0.5 },
+  { key: 'interceptDyMatch', label: 'Diagonal intercept (0/1)', min: 0, max: 1, step: 1 },
+  { key: 'interceptDy', label: 'Fixed Y offset', min: -3, max: 3, step: 0.5 },
+  { key: 'interceptEyePeekX', label: 'Eye-toward-food offset X', min: 0, max: 3, step: 0.1 },
+  { key: 'interceptEyePeekY', label: 'Eye-toward-food offset Y', min: -2, max: 2, step: 0.1 },
+  { key: 'bodyRollFactor', label: 'Roll strength', min: 0, max: 2.5, step: 0.05 },
+  { key: 'bodyRollMax', label: 'Roll limit', min: 0, max: 15, step: 0.5, unit: '°' },
 
-  { section: '接触 deform' },
-  { key: 'contactSideX', label: '接触点 X', min: 18, max: 22, step: 0.1 },
-  { key: 'contactSideY', label: '接触点 Y', min: 8, max: 16, step: 0.5 },
-  { key: 'contactPressureMax', label: '包裹强度', min: 0, max: 1.2, step: 0.05 },
-  { key: 'wrapBulgeOffset', label: '外鼓距离', min: 0.3, max: 3.2, step: 0.05 },
-  { key: 'absorbDepth', label: '同化贴近', min: 0, max: 3, step: 0.1 },
-  { key: 'absorbSqueezeX', label: '同化横压', min: 0.35, max: 1.0, step: 0.01 },
-  { key: 'absorbSqueezeY', label: '同化纵鼓', min: 0.9, max: 1.4, step: 0.01 },
+  { section: 'Contact deform' },
+  { key: 'contactSideX', label: 'Contact point X', min: 18, max: 22, step: 0.1 },
+  { key: 'contactSideY', label: 'Contact point Y', min: 8, max: 16, step: 0.5 },
+  { key: 'contactPressureMax', label: 'Wrap strength', min: 0, max: 1.2, step: 0.05 },
+  { key: 'wrapBulgeOffset', label: 'Bulge distance', min: 0.3, max: 3.2, step: 0.05 },
+  { key: 'absorbDepth', label: 'Assimilation closeness', min: 0, max: 3, step: 0.1 },
+  { key: 'absorbSqueezeX', label: 'Assimilation horizontal squeeze', min: 0.35, max: 1.0, step: 0.01 },
+  { key: 'absorbSqueezeY', label: 'Assimilation vertical bulge', min: 0.9, max: 1.4, step: 0.01 },
 
-  { section: '呼吸' },
-  { key: 'breathLow', label: '呼吸下界', min: 0.92, max: 1.0, step: 0.005 },
-  { key: 'breathHigh', label: '呼吸上界', min: 1.0, max: 1.08, step: 0.005 },
+  { section: 'Breathing' },
+  { key: 'breathLow', label: 'Breath lower bound', min: 0.92, max: 1.0, step: 0.005 },
+  { key: 'breathHigh', label: 'Breath upper bound', min: 1.0, max: 1.08, step: 0.005 },
 ];
 
 const controlsEl = document.getElementById('controls');

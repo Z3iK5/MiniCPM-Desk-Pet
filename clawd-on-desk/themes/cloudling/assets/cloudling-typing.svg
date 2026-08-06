@@ -44,7 +44,7 @@
       </clipPath>
     </defs>
 
-    <!-- 云朵 layer (rotate + scale, 配置不变 — drop shadow + radial highlight + body-grad) -->
+    <!-- Cloud layer (rotate + scale, config unchanged — drop shadow + radial highlight + body-grad) -->
     <g id="cloud-group">
       <g id="edge-system">
         <use class="edge-contact" href="#cloud-shape" fill="none" stroke="#7d8aa7" stroke-width="1.05" stroke-linejoin="round" transform="translate(0 0.18)" filter="url(#edge-blur)"/>
@@ -57,7 +57,7 @@
       </g>
     </g>
 
-    <!-- 眼睛 layer (只 scale 不 rotate, 字符直立; d/fill/stroke 由 JS 实时填充) -->
+    <!-- Eye layer (scale only, no rotate, so characters stay upright; d/fill/stroke are filled in live by JS) -->
     <g id="eye-group">
       <path id="eye-l-path" stroke-linecap="round" stroke-linejoin="round"/>
       <path id="eye-r-path" stroke-linecap="round" stroke-linejoin="round"/>
@@ -70,7 +70,7 @@ const eyeL = document.getElementById('eye-l-path');
 const eyeR = document.getElementById('eye-r-path');
 const eyeGrad = document.getElementById('eye-grad');
 
-/* token 库保留原版 8 个; 组合池过滤纯随机撞出的丑 pair. */
+/* The token library keeps the original 8; the combination pool filters out ugly pairs that pure randomness would hit. */
 const TOKENS = ['gt', 'lt', 'und', 'colon', 'eq', 'plus', 'slash', 'bslash'];
 const A_PAIRS = [
   ['lt', 'gt'], ['lt', 'eq'], ['gt', 'eq'], ['eq', 'gt'], ['eq', 'lt'],
@@ -83,26 +83,26 @@ const B_PAIRS = [
 ];
 const ACTIVE_PAIRS = [...A_PAIRS, ...A_PAIRS, ...A_PAIRS, ...B_PAIRS];
 
-/* token builder: 返回 { d, mode, sw }. mode='stroke' 用描边, mode='fill' 用填充 (圆点类). */
+/* token builder: returns { d, mode, sw }. mode='stroke' uses a stroke, mode='fill' uses a fill (for dot-like glyphs). */
 function tok(d, mode, sw) { return { d, mode, sw }; }
 
 const TOKEN_BUILDERS = {
-  /* > chevron (描边折角) */
+  /* > chevron (stroked corner) */
   gt: (cx, cy) => tok(
     `M ${cx-0.78} ${cy-1.58} L ${cx+0.74} ${cy} L ${cx-0.78} ${cy+1.58}`,
     'stroke', 1.16
   ),
-  /* < chevron (反向) */
+  /* < chevron (reversed) */
   lt: (cx, cy) => tok(
     `M ${cx+0.78} ${cy-1.58} L ${cx-0.74} ${cy} L ${cx+0.78} ${cy+1.58}`,
     'stroke', 1.16
   ),
-  /* _ underscore (下划线) */
+  /* _ underscore */
   und: (cx, cy) => tok(
     `M ${cx-1.18} ${cy+1.42} L ${cx+1.18} ${cy+1.42}`,
     'stroke', 1.10
   ),
-  /* : colon (上下两个圆点, fill 实心) */
+  /* : colon (two stacked dots, solid fill) */
   colon: (cx, cy) => {
     const r = 0.64;
     return tok(
@@ -111,31 +111,31 @@ const TOKEN_BUILDERS = {
       'fill', 0
     );
   },
-  /* = 两道横线 (多线交叉降到 0.9 防糊) */
+  /* = two horizontal lines (multi-line crossings drop to 0.9 to avoid smearing) */
   eq: (cx, cy) => tok(
     `M ${cx-1.08} ${cy-0.72} L ${cx+1.08} ${cy-0.72} ` +
     `M ${cx-1.08} ${cy+0.72} L ${cx+1.08} ${cy+0.72}`,
     'stroke', 0.84
   ),
-  /* + 十字 (多线交叉 0.9) */
+  /* + cross (multi-line crossing, 0.9) */
   plus: (cx, cy) => tok(
     `M ${cx-0.96} ${cy} L ${cx+0.96} ${cy} ` +
     `M ${cx} ${cy-0.96} L ${cx} ${cy+0.96}`,
     'stroke', 0.82
   ),
-  /* / slash 斜杠 (左下到右上) */
+  /* / slash (bottom-left to top-right) */
   slash: (cx, cy) => tok(
     `M ${cx-0.92} ${cy+1.48} L ${cx+0.92} ${cy-1.48}`,
     'stroke', 1.16
   ),
-  /* \ bslash 反斜杠 (左上到右下) */
+  /* \ backslash (top-left to bottom-right) */
   bslash: (cx, cy) => tok(
     `M ${cx-0.92} ${cy-1.48} L ${cx+0.92} ${cy+1.48}`,
     'stroke', 1.16
   )
 };
 
-/* 把 token 应用到 path 元素 (每次切换调一次, 切 fill/stroke 模式 + d + stroke-width + 字符尺寸缩放) */
+/* Apply a token to a path element (called once per switch: toggles fill/stroke mode + d + stroke-width + character-size scaling) */
 function applyToken(el, cx, cy, tokenId, sx = 1, sy = 1, opacity = 1) {
   const t = TOKEN_BUILDERS[tokenId](cx, cy);
   el.setAttribute('d', t.d);
@@ -149,7 +149,7 @@ function applyToken(el, cx, cy, tokenId, sx = 1, sy = 1, opacity = 1) {
     el.setAttribute('stroke-width', t.sw);
   }
   el.setAttribute('opacity', opacity.toFixed(3));
-  /* 以字符中心为锚整体缩放 (stroke 跟随放大, 视觉一致) */
+  /* Scale uniformly around the character center (the stroke scales with it, keeping the look consistent) */
   el.setAttribute(
     'transform',
     `translate(${cx} ${cy}) scale(${(P.EYE_SIZE * sx).toFixed(3)} ${(P.EYE_SIZE * sy).toFixed(3)}) translate(${-cx} ${-cy})`
@@ -157,22 +157,22 @@ function applyToken(el, cx, cy, tokenId, sx = 1, sy = 1, opacity = 1) {
 }
 
 const P = {
-  /* 字符尺寸 (鹿鹿 2026-04-26 锁定 1.40×) */
+  /* Character size (locked at 1.40× by 鹿鹿 on 2026-04-26) */
   EYE_SIZE: 1.40,
-  /* 卡顿旋转 (鹿鹿 2026-04-26 锁定, 总周期 4.45s) */
+  /* Stuttering rotation (locked by 鹿鹿 on 2026-04-26, total period 4.45s) */
   ROT_AMOUNT: 190, ROT_DIR: -1,
   T_SPIN: 1.40, OVERSHOOT: 8,
   T_HOLD_FAR: 0.85, T_BACK: 1.00, T_HOLD_HOME: 1.20,
-  /* 大呼吸 */
+  /* Large breathing */
   SCALE_LOW: 0.94, SCALE_HIGH: 1.05, BREATH_PERIOD: 1.6,
-  /* 字符切换 (角速度阈值, 大角度 — 旋转一周才换 1-2 次) */
+  /* Character switching (angular-velocity threshold, large angle — only 1-2 switches per rotation) */
   SWITCH_DEG_L: 96, SWITCH_DEG_R: 96, SWITCH_JITTER: 0.25,
   SWITCH_SOFT_MS: 90,
-  /* 流动渐变 */
+  /* Flowing gradient */
   FLOW_PERIOD: 3.0, FLOW_AMP: 4
 };
 
-/* 字符切换状态 */
+/* Character switch state */
 let lastLeft = 'gt', lastRight = 'und';
 let switchAccumL = 0, switchAccumR = 0;
 let nextThresholdL = P.SWITCH_DEG_L;
@@ -229,7 +229,7 @@ function settleToA(now) {
   }
 }
 
-/* 选 token: 另一只眼固定, 从 A/B 组合池中过滤候选; A-only 区间只用 A 档. */
+/* Pick a token: with the other eye fixed, filter candidates from the A/B combination pools; A-only intervals use tier A exclusively. */
 function pickToken(side, prev, otherEye, aOnly) {
   const pool = aOnly ? A_PAIRS : ACTIVE_PAIRS;
   const candidates = pool
@@ -263,7 +263,7 @@ function spinOutWithOvershoot(k, overshootRatio) {
   }
 }
 
-/* 主旋转: 周期内分四段 */
+/* Main rotation: four segments per period */
 function getRotation(t) {
   const cycle = P.T_SPIN + P.T_HOLD_FAR + P.T_BACK + P.T_HOLD_HOME;
   const phase = t % Math.max(cycle, 0.01);
@@ -282,7 +282,7 @@ function getRotation(t) {
   }
 }
 
-/* 初始字符 */
+/* Initial characters */
 applyToken(eyeL, 9, 12, lastLeft);
 applyToken(eyeR, 15, 12, lastRight);
 
@@ -296,29 +296,29 @@ function loop(now) {
   const t = (now - startT) / 1000;
   const phaseInfo = getPhaseInfo(t);
 
-  /* 卡顿旋转 */
+  /* Stuttering rotation */
   const angleDeg = getRotation(t);
-  /* 角速度 (用于字符切换累积) */
+  /* Angular velocity (accumulated for character switching) */
   const angularVelDeg = Math.abs(angleDeg - prevAngle) / Math.max(dt, 0.001);
   prevAngle = angleDeg;
 
-  /* 大幅呼吸 */
+  /* Large-amplitude breathing */
   const phase = (Math.cos(2 * Math.PI * t / Math.max(P.BREATH_PERIOD, 0.01)) + 1) / 2;
   const scale = P.SCALE_LOW + (P.SCALE_HIGH - P.SCALE_LOW) * phase;
 
-  /* 应用 cloud transform */
+  /* Apply the cloud transform */
   cloudGroup.setAttribute(
     'transform',
     `translate(12 12) rotate(${angleDeg.toFixed(3)}) scale(${scale.toFixed(4)}) translate(-12 -12)`
   );
 
-  /* 眼睛 group: 只 scale, 字符直立 */
+  /* Eye group: scale only, characters stay upright */
   eyeGroup.setAttribute(
     'transform',
     `translate(12 12) scale(${scale.toFixed(4)}) translate(-12 -12)`
   );
 
-  /* ⭐ 字符联动切换: 累积转过的角度, 到阈值才切换 */
+  /* ⭐ Coupled character switching: accumulate rotated angle and only switch at the threshold */
   if (phaseInfo.aOnly) settleToA(now);
   const angleStep = angularVelDeg * dt;
   switchAccumL += angleStep;
@@ -341,7 +341,7 @@ function loop(now) {
   applyToken(eyeL, 9, 12, lastLeft, softL.sx, softL.sy, softL.opacity);
   applyToken(eyeR, 15, 12, lastRight, softR.sx, softR.sy, softR.opacity);
 
-  /* 流动渐变 (stroke 用 url(#eye-grad), 流动让描边色微妙变化) */
+  /* Flowing gradient (the stroke uses url(#eye-grad); the flow subtly shifts the stroke color) */
   const flowOffset = Math.sin(2 * Math.PI * t / Math.max(P.FLOW_PERIOD, 0.01)) * P.FLOW_AMP;
   eyeGrad.setAttribute('y1', (3 + flowOffset).toFixed(2));
   eyeGrad.setAttribute('y2', (21 + flowOffset).toFixed(2));

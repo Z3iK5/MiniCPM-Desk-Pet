@@ -1,0 +1,3 @@
+# electron-builder copies this directory into the app as trainer-runtime/.
+# Empty in a standard build; build-runtime-bundle.sh fills it for the
+# all-in-one release. Keeps extraResources from failing on a missing path.

@@ -50,7 +50,7 @@
           </g>
         </g>
 
-        <!-- alert 保持段闹铃摆 wrapper：引擎每帧写内部各层自己(baseTransform 叠加)，摆动写外层避免互踩 -->
+        <!-- alert hold-phase alarm-sway wrapper: the engine writes each inner layer itself every frame (stacking on baseTransform), so the sway is written on the outer layer to avoid clobbering -->
         <g id="alert-head-sway">
         <g id="ears-layer" data-layer="ears">
           <g id="left-ear" data-part="left-ear">
@@ -90,7 +90,7 @@
             <ellipse id="left-eye" cx="138" cy="157" rx="12.5" ry="17" fill="#5a300f"/>
             <ellipse id="right-eye" cx="237" cy="157" rx="12.5" ry="17" fill="#5a300f"/>
           </g>
-          <!-- alert 墨镜惊跳 wrapper：引擎每帧写 #sunglasses 自己(弹簧缓动)，惊跳写外层避免互踩 -->
+          <!-- alert sunglasses startle wrapper: the engine writes #sunglasses itself every frame (spring easing), so the startle is written on the outer layer to avoid clobbering -->
           <g id="alert-glasses-jump">
             <g id="sunglasses" data-part="sunglasses">
               <g id="left-sunglass" data-part="left-sunglass">
@@ -120,7 +120,7 @@
         </g>
         </g><!-- /alert-head-sway -->
 
-        <!-- mini 专用 z 序：爪层在脸之上（鹿鹿定稿） -->
+        <!-- mini-specific z order: the paw layer sits above the face (signed off by 鹿鹿) -->
         <g id="hands-layer" data-layer="hands-above-face">
           <g id="left-hand" data-part="left-hand" clip-path="url(#mini-paw-clip-left)"
              transform="translate(122.5 7) rotate(90 -9.5 268) translate(-9.5 268) scale(1.25) translate(9.5 -268)">
@@ -134,7 +134,7 @@
           </g>
         </g>
 
-        <!-- mini 专用 z 序：领带在手臂之上（鹿鹿定稿）；组内 blade 前 knot 后；定稿串写死为 base -->
+        <!-- mini-specific z order: the tie sits above the arms (signed off by 鹿鹿); within the group the blade is in front and the knot behind; the final string is hardcoded as the base -->
         <g id="tie" data-part="tie" transform="translate(153 260)">
           <path id="tie-shadow" d="M24 27 L44 27 L54 68 C55 72.5 53 76 49 80 L38 93 C35.5 96 31 96 28.5 93 L17.5 80 C14 76 13 72.5 14.5 68 Z" fill="#000000" opacity=".08" transform="translate(7 6.5) rotate(59.5 33.5 14) translate(2 2)"/>
           <path id="tie-blade" d="M24 24 L44 24 L54 66 C55 70.5 53 74 49 78 L38 91 C35.5 94 31 94 28.5 91 L17.5 78 C14 74 13 70.5 14.5 66 Z" fill="#21201e" stroke="#151515" stroke-width="2" stroke-linejoin="round" transform="translate(7 6.5) rotate(59.5 33.5 14)"/>
@@ -146,17 +146,17 @@
       </g>
     </g>
 
-    <!-- 通知音波层：从耳朵向屏幕内散开（屏幕坐标，回头报信后才发射） -->
+    <!-- Notification sound-wave layer: radiates from the ear into the screen (screen coordinates; only emitted after it turns back to report) -->
     <g id="alert-ripple-layer" pointer-events="none"></g>
 
-    <!-- 感叹号层：屏幕坐标、竖直、最上层 -->
+    <!-- Exclamation-mark layer: screen coordinates, vertical, topmost -->
     <g id="alert-exclamation-layer"></g>
 
   <script type="application/ecmascript"><![CDATA[
-// mini-idle-engine-v1.js — 机器生成, 勿手改; 改动走 _build-mini-idle-engine-v1.py
-// 来源: confirmed hamster-idle-follow-v2.svg 的内嵌引擎(逐字提取) + 3 处 mini patch(见生成器)。
-// 引擎所有几何在母版坐标系内工作; mini 的整体 rotate(-90 187 230) 是外层 wrapper,
-// 因此 cheek 锚点公式 / facePlane / 腮红 clip 合同 / 墨镜弹簧全部零改动复用。
+// mini-idle-engine-v1.js — machine generated, do not hand-edit; make changes via _build-mini-idle-engine-v1.py
+// Source: the embedded engine from the confirmed hamster-idle-follow-v2.svg (extracted verbatim) + 3 mini patches (see the generator).
+// All engine geometry works in the master coordinate system; mini's overall rotate(-90 187 230) is an outer wrapper,
+// so the cheek anchor formula / facePlane / blush clip contract / sunglasses spring are all reused unchanged.
 
 (function () {
   "use strict";
@@ -169,25 +169,25 @@
   // no fetch / external dependency. Only A/L/C/D/E/R/G are read by the look
   // geometry, but the full flattened set is inlined verbatim for fidelity.
   var rawAnchors = {
-    A:  { x: 65,     y: 153,    label: "左边界" },
-    L:  { x: 137.77, y: 162.56, label: "左弧低点" },
-    C:  { x: 171.37, y: 154.02, label: "鼻梁左" },
-    D:  { x: 189.69, y: 147.65, label: "鼻梁峰" },
-    E:  { x: 210.43, y: 157.48, label: "鼻梁右" },
-    R:  { x: 240.66, y: 162.63, label: "右弧低点" },
-    G:  { x: 309,    y: 153,    label: "右边界" },
-    B:  { x: 138,    y: 157,    label: "左眼中心" },
-    F:  { x: 237,    y: 157,    label: "右眼中心" },
-    N:  { x: 187,    y: 170,    label: "鼻中心" },
-    J:  { x: 187,    y: 177,    label: "鼻下" },
-    ML: { x: 163,    y: 192,    label: "嘴左端" },
-    MR: { x: 211,    y: 192,    label: "嘴右端" },
-    BL: { x: 92,     y: 185,    label: "左腮红" },
-    BR: { x: 281,    y: 185,    label: "右腮红" },
-    H:  { x: 187,    y: 48,     label: "头顶" },
-    T:  { x: 203,    y: 16,     label: "呆毛" },
-    EL: { x: 101,    y: 73,     label: "左耳" },
-    ER: { x: 286,    y: 73,     label: "右耳" }
+    A:  { x: 65,     y: 153,    label: "left boundary" },
+    L:  { x: 137.77, y: 162.56, label: "left arc low point" },
+    C:  { x: 171.37, y: 154.02, label: "nose bridge left" },
+    D:  { x: 189.69, y: 147.65, label: "nose bridge peak" },
+    E:  { x: 210.43, y: 157.48, label: "nose bridge right" },
+    R:  { x: 240.66, y: 162.63, label: "right arc low point" },
+    G:  { x: 309,    y: 153,    label: "right boundary" },
+    B:  { x: 138,    y: 157,    label: "left eye center" },
+    F:  { x: 237,    y: 157,    label: "right eye center" },
+    N:  { x: 187,    y: 170,    label: "nose center" },
+    J:  { x: 187,    y: 177,    label: "below nose" },
+    ML: { x: 163,    y: 192,    label: "mouth left end" },
+    MR: { x: 211,    y: 192,    label: "mouth right end" },
+    BL: { x: 92,     y: 185,    label: "left blush" },
+    BR: { x: 281,    y: 185,    label: "right blush" },
+    H:  { x: 187,    y: 48,     label: "top of head" },
+    T:  { x: 203,    y: 16,     label: "ahoge" },
+    EL: { x: 101,    y: 73,     label: "left ear" },
+    ER: { x: 286,    y: 73,     label: "right ear" }
   };
 
   // ── look-geometry constants (verbatim from idle-look-v2) ──────────────────
@@ -271,8 +271,8 @@
   // pointer-driven. We keep a tiny `state`-shaped object so the ported geometry
   // functions read state.yaw / state.pitch unchanged.
   // ── mini patch: mini viewBox(screen) coords -> master coords ──
-  // 整体 wrapper = rotate(-90 187 230); 逆变换 = rotate(+90 187 230)。
-  // 入口处换算后, 引擎内部 pointerVB / FACE_CENTER / HALF_W/H 全部保持母版系语义。
+  // Overall wrapper = rotate(-90 187 230); the inverse transform = rotate(+90 187 230).
+  // After converting at the entry point, the engine's internal pointerVB / FACE_CENTER / HALF_W/H all keep master-system semantics.
   var MINI_PIVOT = { x: 187, y: 230 };
   function miniToMasterPoint(p) {
     var dx = p.x - MINI_PIVOT.x;
@@ -999,23 +999,23 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const svg = document.getElementById("mini-stage");
 
-  // ── confirmed 常量 ──
-  // 感叹号造型 = notification confirmed（颜色/茎弯/圆点比例），mini 版更大更显眼
+  // ── confirmed constants ──
+  // The exclamation-mark shape = the confirmed notification one (color / stem bend / dot proportions); the mini version is bigger and more prominent
   const EXCLAMATION = {
     stemTop: -38, stemBottom: -13, dotY: 9.5, stemWidth: 8, dotR: 6.1,
     haloOpacity: .38,
     fill: "#f5b642", stroke: "#8a5a24", halo: "#fff7da", highlight: "#fff1b8"
   };
-  // 惊讶嘴 = PROGRESS「惊讶嘴遮罩公式」confirmed 数值（progress=100 全开形态）
+  // The surprised mouth = the confirmed values of the PROGRESS "surprised-mouth mask formula" (progress=100 is the fully open shape)
   const SURPRISE_MOUTH = {
     maxProgress: 100, cx: 187, sideY: 200, halfW: 14, bottomDrop: 23,
     cavityY: 205, cavityW: 25, cavityH: 45,
     lowerCavityY: 218, lowerCavityW: 13, lowerCavityH: 8
   };
-  // 视线换算（mini-idle 引擎语义）：master 等效点 = FACE_CENTER + ratio*(HALF_W/H)，
-  // master→mini 屏幕坐标 = rotate(-90 187 230) 正变换：mini=(masterY-43, 417-masterX)
+  // Gaze conversion (mini-idle engine semantics): the master-equivalent point = FACE_CENTER + ratio*(HALF_W/H),
+  // master→mini screen coordinates = the forward rotate(-90 187 230) transform: mini=(masterY-43, 417-masterX)
   const LOOK = { centerX: 187, centerY: 157, halfW: 150, halfH: 120 };
-  // 认真眉 = notification confirmed BROW_POSES（逐字搬运），browFocus 0→1 逐数字 lerp
+  // The serious brows = the confirmed notification BROW_POSES (ported verbatim), with browFocus lerping each number 0→1
   const BROW_POSES = {
     leftNeutral: "M127 116 C137 108 148 110 154 118",
     rightNeutral: "M247 116 C237 108 226 110 220 118",
@@ -1029,14 +1029,14 @@
     if (a.length !== b.length) return t < 1 ? from : to;
     return from.replace(/-?\d*\.?\d+/g, () => { const v = lerp(a[i], b[i], t); i += 1; return fmt(v); });
   }
-  // 音波色票（鹿鹿定撞色方向，蟹蟹定青蓝主推；纯色 stroke 无 gradient）
+  // Sound-wave swatch (鹿鹿 set the contrasting-color direction and 蟹蟹 picked cyan-blue as the primary; a solid stroke with no gradient)
   const RIPPLE_PALETTES = [
-    { name: "青蓝", main: "#4fb8d8", under: "#2a7a96" },
-    { name: "天蓝", main: "#6fb6e8", under: "#3a6ea8" },
-    { name: "橙红", main: "#f08858", under: "#a84e2a" }
+    { name: "cyan blue", main: "#4fb8d8", under: "#2a7a96" },
+    { name: "sky blue", main: "#6fb6e8", under: "#3a6ea8" },
+    { name: "orange red", main: "#f08858", under: "#a84e2a" }
   ];
 
-  // ── 可调参数（tuner state）──
+  // ── Tunable parameters (tuner state) ──
   const state = {
     speed: 1, turnDur: 0.2, stareDur: 1.05,
     lookYaw: 0.85, lookPitch: 0.6,
@@ -1046,26 +1046,26 @@
     swayAmp: 3, swayFreq: 4.4, tuftFloat: 2.5,
     mouthInset: 7.5, browLift: 7, glassJump: 4.5, tuftPerk: -10
   };
-  let autoLoop = /[?&]loop=1/.test((typeof location !== "undefined" && location.search) || ""); // 默认播一次; ?loop=1 循环重播(showcase 先例)
-  const SWAY_PIVOT = { x: 187, y: 252 }; // 闹铃摆心 = 母版系脖根
+  let autoLoop = /[?&]loop=1/.test((typeof location !== "undefined" && location.search) || ""); // plays once by default; ?loop=1 replays in a loop (showcase 先例)
+  const SWAY_PIVOT = { x: 187, y: 252 }; // alarm sway pivot = the neck root in master space
 
-  // ── 分镜时间线锚点（依 turnDur/stareDur 动态算；总入场默认 ≈2.4s）──
+  // ── Storyboard timeline anchors (computed dynamically from turnDur/stareDur; the full entrance defaults to ≈2.4s) ──
   function timeline() {
-    const t1 = 0.45;                          // pop 完 → 快速转头（阶跃喂点，引擎 ~150ms 插值完成）
-    const t2 = t1 + Math.max(.18, state.turnDur); // 转头到位 → 张嘴（间隔滑块，最小 0.18 给插值留时间）
-    const t3 = t2 + state.stareDur;           // 回头开始 + 感叹号开始消失（惊讶段内：快张快闭嘴+切认真眉）
-    const t4 = t3 + 0.50;                     // 回头到位（认真脸保持）
-    const holdStart = t4;                     // 回头到位**直接**进小闹钟（鹿鹿四轮：别停顿）
+    const t1 = 0.45;                          // pop finishes → a fast head turn (a step feed point; the engine interpolates in ~150ms)
+    const t2 = t1 + Math.max(.18, state.turnDur); // the turn completes → the mouth opens (the gap slider, minimum 0.18 to leave time for interpolation)
+    const t3 = t2 + state.stareDur;           // the turn back begins + the exclamation mark starts disappearing (within the surprise beat: a fast open and close of the mouth + switching to the serious brows)
+    const t4 = t3 + 0.50;                     // the turn back completes (holding the serious face)
+    const holdStart = t4;                     // once turned back, go **straight** into the little-alarm-clock loop (per 鹿鹿, round four: no pause)
     return { t1, t2, t3, t4, holdStart };
   }
 
-  // ── 工具（confirmed 风格）──
+  // ── Utilities (confirmed style) ──
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smooth01(v) { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); }
   function smoothRange(a, b, v) { return smooth01(clamp((v - a) / (b - a), 0, 1)); }
   function easeOutBack(v) { const t = clamp(v, 0, 1) - 1; return 1 + t * t * (2.70158 * t + 1.70158); }
-  function fmt(v) { return String(parseFloat(Number(v).toFixed(2))); } // 防 200→20 坑：parseFloat(toFixed)
+  function fmt(v) { return String(parseFloat(Number(v).toFixed(2))); } // guards against the 200→20 pitfall: parseFloat(toFixed)
   function el(tag, attrs) {
     const node = document.createElementNS(SVG_NS, tag);
     for (const k in attrs) if (attrs[k] !== null && attrs[k] !== undefined) node.setAttribute(k, String(attrs[k]));
@@ -1077,7 +1077,7 @@
     return defs;
   }
 
-  // ── 嘴 rig（notification confirmed 搬运：clip + interior(暗面/浅舌) + W 线最上）──
+  // ── Mouth rig (ported from the confirmed notification: clip + interior (dark side / pale tongue) + the W line on top) ──
   function prepareMouthRig() {
     const noseMouth = svg.querySelector("#nose-mouth");
     const nose = svg.querySelector("#nose-fill");
@@ -1163,8 +1163,8 @@
     cavity.setAttribute("d", mouthCavityD(open));
     lower.setAttribute("d", mouthLowerCavityD(open));
   }
-  // thinking 定稿闭嘴收口搬运：母版嘴 d 不动，stroke-dasharray 从外端裁短
-  // （源 = hamster-thinking-loop-v1.svg applyMouthMaskMotion，inset 语义一致）
+  // Ported from thinking's final mouth-close: the master mouth `d` is unchanged and stroke-dasharray trims it from the outer ends
+  // (source = applyMouthMaskMotion in hamster-thinking-loop-v1.svg; the inset semantics match)
   function applyMouthInset(inset) {
     ["mouth-left", "mouth-right"].forEach((id) => {
       const node = svg.querySelector(`#${id}`);
@@ -1181,7 +1181,7 @@
     });
   }
 
-  // ── 感叹号（notification confirmed drawNotificationExclamation 搬运；呼吸涨缩版）──
+  // ── Exclamation mark (ported from the confirmed notification drawNotificationExclamation; the breathing scale version) ──
   const exLayer = document.getElementById("alert-exclamation-layer");
   function drawAlertExclamation(mark) {
     exLayer.textContent = "";
@@ -1217,12 +1217,12 @@
     exLayer.appendChild(group);
   }
 
-  // ── 音波（cloudling mini-alert 弧段脉冲机制；圆心=耳朵屏幕位；回头后才发）──
-  // 母版耳心经 rotate(-90 187 230)：上耳(母版右耳 286,73)→(30,131)，下耳(母版左耳 101,73)→(30,316)
+  // ── Sound waves (the arc-segment pulse mechanism from cloudling mini-alert; the circle center is the ear's screen position; only emitted after the turn back) ──
+  // Master ear centers through rotate(-90 187 230): the upper ear (master right ear 286,73)→(30,131), the lower ear (master left ear 101,73)→(30,316)
   const EAR_CENTERS = [{ x: 30, y: 131 }, { x: 30, y: 316 }];
   const RIPPLE = {
     startRadius: 42, lifetime: 1.05, strokeW: 5,
-    segments: [[148, 212], [98, 134], [226, 262]]  // 朝屏幕内(180°)的断续弧段
+    segments: [[148, 212], [98, 134], [226, 262]]  // broken arc segments facing into the screen (180°)
   };
   const ripLayer = document.getElementById("alert-ripple-layer");
   let ripples = [];
@@ -1268,20 +1268,20 @@
   }
   let lastEmitCycle = -1;
 
-  // ── 视线喂点（mini-idle 引擎接口；剧本驱动，hover 已被 pointer-events:none 掐掉）──
-  // lookAmount 0..1：0=看观众(正脸)，1=看感叹号方向(幅度由 lookYaw/lookPitch 滑块定)。
-  // 感叹号在屏幕上方偏内 → master 系 yaw+ / pitch-（mini-idle 真机验证语义）。
+  // ── Gaze feed points (the mini-idle engine interface; script-driven, with hover disabled by pointer-events:none) ──
+  // lookAmount 0..1: 0 = looking at the viewer (front-facing), 1 = looking toward the exclamation mark (the magnitude is set by the lookYaw/lookPitch sliders).
+  // The exclamation mark is above and inward on screen → master-space yaw+ / pitch- (semantics verified on-device with mini-idle).
   function feedLook(lookAmount) {
     if (typeof window.__cloudlingSetPointer !== "function") return;
     const masterX = LOOK.centerX + state.lookYaw * lookAmount * LOOK.halfW;
     const masterY = LOOK.centerY - state.lookPitch * lookAmount * LOOK.halfH;
-    // master → mini 屏幕坐标（rotate(-90 187 230) 正变换）
+    // master → mini screen coordinates (the forward rotate(-90 187 230) transform)
     const miniX = masterY - 43;
     const miniY = 417 - masterX;
     window.__cloudlingSetPointer({ x: miniX, y: miniY, inside: true });
   }
 
-  // ── 每帧应用 ──
+  // ── Applied per frame ──
   function setT(id, transform) {
     const node = svg.querySelector(`#${id}`);
     if (node) {
@@ -1295,15 +1295,15 @@
     const t = (now - t0) / 1000 * state.speed;
     const { t1, t2, t3, t4, holdStart } = timeline();
 
-    // 感叹号：冒出（线性喂 easeOutBack 过冲 + 从下往上升）→ 呼吸涨缩 → 回头时消失（戏演完退场）
+    // Exclamation mark: pops up (a linear feed with an easeOutBack overshoot + rising from below) → breathes in and out → disappears on the turn back (exits once its scene is played)
     const popT = clamp(t / t1, 0, 1);
     const popScale = easeOutBack(popT);
-    const popRise = (1 - popT) * 16;            // 从低 16px「冒」上来
+    const popRise = (1 - popT) * 16;            // "pops" up from 16px below
     const breathT = Math.max(0, t - t1);
     const breathWave = Math.sin(2 * Math.PI * breathT / state.exBreathPeriod);
     const breathScale = 1 + state.exBreath * breathWave;
     const breathDy = 1.5 * Math.sin(2 * Math.PI * breathT / state.exBreathPeriod - .6);
-    const exFade = 1 - smoothRange(t3, t3 + .4, t);  // 回头段淡出 + 缩没
+    const exFade = 1 - smoothRange(t3, t3 + .4, t);  // fades out and shrinks away during the turn-back beat
     drawAlertExclamation({
       x: state.exX,
       y: state.exY + popRise + (t > t1 ? breathDy : 0),
@@ -1312,20 +1312,20 @@
       opacity: smoothRange(0, .22, t) * exFade
     });
 
-    // 视线（鹿鹿三轮：快速转头）：t1 一步阶跃喂终点，引擎 150ms 短段插值自身就是快转
-    // （host 离散 pointer 同款行为；连续轨迹反而会被每帧重置插值的指数阻尼拖慢——实测踩坑）
+    // Gaze (per 鹿鹿, round three: a fast head turn): at t1 the endpoint is fed in one step, and the engine's short 150ms interpolation is itself the fast turn
+    // (the same behavior as the host's discrete pointer; a continuous track is actually slowed by exponential damping as the interpolation resets each frame — a measured pitfall)
     const lookAmount = (t >= t1 && t < t3) ? 1 : 0;
     feedLook(lookAmount);
 
-    // 嘴（鹿鹿三轮口径）：转头到位后才张嘴——快张(0.16s)→停一拍→快闭(0.18s)，闭的同时直接收成 thinking 小嘴
+    // Mouth (per 鹿鹿, round three): it only opens once the turn completes — a fast open (0.16s) → hold a beat → a fast close (0.18s), collapsing straight into thinking's small mouth as it closes
     const open = smoothRange(t2, t2 + .16, t) * (1 - smoothRange(t2 + .42, t2 + .6, t));
     applyMouthPose(open);
-    // 保持段嘴角微动：thinking 同款 inset 呼吸波动（中值 mouthInset、±2.5、周期 4s；sin 从 0 起与闭嘴终值无缝衔接）
+    // Hold-phase mouth-corner micro-motion: the same inset breathing wobble as thinking (centered on mouthInset, ±2.5, period 4s; the sin starts at 0 so it joins seamlessly with the closed-mouth end value)
     const insetBase = state.mouthInset * smoothRange(t2 + .42, t2 + .62, t);
     const insetWave = 2.5 * Math.sin(2 * Math.PI * (t - holdStart) / 4) * smoothRange(holdStart, holdStart + .3, t);
     applyMouthInset(Math.max(0, insetBase + insetWave));
 
-    // 眉毛：快转瞬间惊弹（快弹快回）；闭嘴时切到 notification 认真眉并一直保持（认真脸）
+    // Brows: a startled pop at the instant of the fast turn (out fast, back fast); on the mouth close they switch to notification's serious brows and stay there (the serious face)
     const browLiftY = state.browLift * smoothRange(t1 + .02, t1 + .18, t) * (1 - smoothRange(t2 + .35, t2 + .65, t));
     const browFocus = smoothRange(t2 + .4, t2 + .7, t);
     const browT = browLiftY > .01 ? `translate(0 ${fmt(-browLiftY)})` : "";
@@ -1336,11 +1336,11 @@
     if (lb) lb.setAttribute("d", lerpPathNumbers(BROW_POSES.leftNeutral, BROW_POSES.leftFocus, browFocus));
     if (rb) rb.setAttribute("d", lerpPathNumbers(BROW_POSES.rightNeutral, BROW_POSES.rightFocus, browFocus));
 
-    // 墨镜惊跳：随快转同步（写 wrapper，#sunglasses 自己归引擎弹簧缓动管）
+    // Sunglasses startle: synced with the fast turn (written on the wrapper; #sunglasses itself is managed by the engine's spring easing)
     const glassY = -state.glassJump * smoothRange(t1 + .02, t1 + .14, t) * (1 - smoothRange(t1 + .18, t1 + .5, t));
     setT("alert-glasses-jump", Math.abs(glassY) > .02 ? `translate(0 ${fmt(glassY)})` : "");
 
-    // 呆毛：快竖 → 回头时回落重力角；保持段叠轻飘（两根错相 0.8Hz，鹿鹿三轮：小闹钟别呆板）
+    // Ahoge: snaps upright → falls back to the gravity angle on the turn back; a light drift is layered on during the hold (the two strands are 0.8Hz out of phase — per 鹿鹿, round three: the little alarm clock should not look stiff)
     const perk = smoothRange(t1 + .02, t1 + .18, t) * (1 - smoothRange(t3, t3 + .5, t));
     const floatRamp = smoothRange(holdStart, holdStart + .3, t);
     const floatL = Math.sin(2 * Math.PI * .8 * (t - holdStart)) * state.tuftFloat * floatRamp;
@@ -1349,21 +1349,21 @@
     setT("left-tuft", `rotate(${fmt(tuftBase + floatL)} 182 49)`);
     setT("right-tuft", `rotate(${fmt(tuftBase + floatR)} 200 50)`);
 
-    // 保持段闹铃摆：头部 wrapper 绕脖根小幅往复（鹿鹿口径「像小闹铃晃来晃去」，配音波=响铃中）
+    // Hold-phase alarm sway: the head wrapper oscillates slightly around the neck root (per 鹿鹿, "like a little alarm clock rocking back and forth"), paired with the sound waves = ringing
     const swayRamp = smoothRange(holdStart, holdStart + .2, t);
     const swayAngle = swayRamp > 0
       ? Math.sin(2 * Math.PI * state.swayFreq * (t - holdStart)) * state.swayAmp * swayRamp
       : 0;
     setT("alert-head-sway", Math.abs(swayAngle) > .02 ? `rotate(${fmt(swayAngle)} ${SWAY_PIVOT.x} ${SWAY_PIVOT.y})` : "");
 
-    // 音波：鹿鹿口径「回头后再音波」——holdStart 起每周期一波，入场剧场段零波纹
+    // Sound waves: per 鹿鹿, "the waves come after the turn back" — one wave per cycle from holdStart, with none during the entrance scene
     if (t >= holdStart) {
       const cycle = Math.floor((t - holdStart) / state.ripPeriod);
       if (cycle > lastEmitCycle) { lastEmitCycle = cycle; emitRipple(.85, t); }
     }
     renderRipples(t);
 
-    // tuner 看片便利：保持段播够 4.5s 自动重播整段剧场
+    // A tuner viewing convenience: after 4.5s of hold it automatically replays the whole scene
     if (autoLoop && t >= holdStart + 4.5) resetPlayback();
 
     refreshJson();
@@ -1377,7 +1377,7 @@
     feedLook(0);
   }
 
-  function refreshJson() {} // 面板已剥离(导出无 tuner)
+  function refreshJson() {} // the panel has been stripped (exports carry no tuner)
 
   prepareMouthRig();
   resetPlayback();

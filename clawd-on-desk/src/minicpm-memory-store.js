@@ -18,6 +18,9 @@
 
 const fs = require("fs");
 const path = require("path");
+// minicpm-memory-extract is a pure module with no requires of its own, so
+// this cannot cycle back into here.
+const { PERSONA_MARKER } = require("./minicpm-memory-extract");
 
 // Per-persona history cap. Mirrors MAX_HISTORY_TURNS in
 // minicpm-chat-context.js — the renderer already prunes to this, we
@@ -52,11 +55,35 @@ function sanitizeHistory(input, maxTurns = MAX_TURNS) {
   return out.length > maxTurns ? out.slice(-maxTurns) : out;
 }
 
+// Trim to a char budget on line boundaries. A raw slice() cut the last line
+// mid-word and fed the model a dangling fragment.
+//   fromEnd=true  keep the NEWEST lines (memory.md is append-ordered, so a
+//                 head slice froze the pet's knowledge at the oldest facts)
+//   fromEnd=false keep the leading lines (persona.md leads with the identity
+//                 block, which must survive ahead of the learned section)
+function capWholeLines(text, budget, { fromEnd = false } = {}) {
+  const trimmed = String(text || "").trim();
+  if (!trimmed || trimmed.length <= budget) return trimmed;
+  const lines = trimmed.split("\n");
+  const kept = [];
+  let used = 0;
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = fromEnd ? lines[lines.length - 1 - i] : lines[i];
+    const cost = line.length + (kept.length ? 1 : 0); // +1 for the newline
+    if (used + cost > budget) break;
+    used += cost;
+    if (fromEnd) kept.unshift(line); else kept.push(line);
+  }
+  // A single line longer than the whole budget would keep nothing; fall back
+  // to a hard slice so we never silently drop the only content there is.
+  return kept.length ? kept.join("\n") : trimmed.slice(0, budget);
+}
+
 // Persona profile FIRST (identity anchors the prompt), memory index LAST,
 // each hard-capped so the pair can never crowd out the conversation.
 function buildSystemContext({ personaMd, memoryMd } = {}) {
-  const persona = typeof personaMd === "string" ? personaMd.trim().slice(0, MAX_PERSONA_CHARS) : "";
-  const memory = typeof memoryMd === "string" ? memoryMd.trim().slice(0, MAX_MEMORY_CHARS) : "";
+  const persona = typeof personaMd === "string" ? capWholeLines(personaMd, MAX_PERSONA_CHARS) : "";
+  const memory = typeof memoryMd === "string" ? capWholeLines(memoryMd, MAX_MEMORY_CHARS, { fromEnd: true }) : "";
   if (persona && memory) return persona + "\n\n" + memory;
   return persona || memory || "";
 }
@@ -182,11 +209,27 @@ function createMemoryStore({ userDataDir, fsImpl = fs, log = () => {} } = {}) {
 
     // First-run: copy the git-tracked template into <userData>/persona.md.
     // Idempotent — never overwrites the user's (or the trainer's) copy.
+    //
+    // Also repairs the identity-less file 0.12.0 could leave behind: that
+    // build shipped without assets/persona-default.md in the asar, so seeding
+    // failed, and the first extraction then wrote a persona.md that was
+    // nothing but a learned section. Existence-gating alone would strand
+    // those installs forever, so re-seed the identity while keeping whatever
+    // was learned.
     seedPersonaMd(templatePath) {
       try {
-        if (fsImpl.existsSync(personaPath)) return false;
+        const exists = fsImpl.existsSync(personaPath);
+        let learned = "";
+        if (exists) {
+          const current = fsImpl.readFileSync(personaPath, "utf-8");
+          const idx = current.indexOf(PERSONA_MARKER);
+          const identity = (idx < 0 ? current : current.slice(0, idx)).trim();
+          if (identity) return false;            // healthy file — leave it alone
+          learned = idx < 0 ? "" : current.slice(idx);
+        }
         const template = fsImpl.readFileSync(templatePath, "utf-8");
-        writeAtomic(personaPath, template);
+        writeAtomic(personaPath, learned ? `${template.trim()}\n\n${learned.trim()}\n` : template);
+        if (exists) log("[memory] repaired persona.md that had no identity section");
         return true;
       } catch (err) {
         log(`[memory] persona seed failed: ${err && err.message}`);

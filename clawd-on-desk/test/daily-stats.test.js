@@ -187,3 +187,40 @@ describe("createDailyStats", () => {
     assert.strictEqual(agg.lastRecapDay, dayKey(T0));
   });
 });
+
+// ── Regressions from the 0.12.0 review ────────────────────────────────
+describe("record() double-counting (0.12.0 regression)", () => {
+  it("ignores a replayed event object", () => {
+    // The narration queue re-enters onStateEvent with the SAME object, so
+    // every deferred event was logged twice and inflated the recap.
+    const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "dstats-replay-"));
+    const stats = createDailyStats({ userDataDir: dir2, now: () => T0 });
+    const evt = { session_id: "s1", event: "Stop", agent_id: "claude-code", cwd: "/p" };
+    stats.record(evt);
+    stats.record(evt);   // dispatchNarration replay
+    stats.record(evt);   // flushQueuedEventIfStale replay
+    assert.strictEqual(stats.aggregateToday().completions, 1);
+  });
+
+  it("collapses sibling hooks reporting the same session event", () => {
+    // Distinct objects, same session+event moments apart (Cursor ships a
+    // claude-code companion hook that mirrors the event).
+    const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "dstats-sibling-"));
+    let t = T0;
+    const stats = createDailyStats({ userDataDir: dir2, now: () => t });
+    stats.record({ session_id: "s1", event: "Stop", agent_id: "claude-code", cwd: "/p" });
+    t += 500;
+    stats.record({ session_id: "s1", event: "Stop", agent_id: "cursor", cwd: "/p" });
+    assert.strictEqual(stats.aggregateToday().completions, 1);
+  });
+
+  it("still records a genuinely later completion", () => {
+    const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "dstats-later-"));
+    let t = T0;
+    const stats = createDailyStats({ userDataDir: dir2, now: () => t });
+    stats.record({ session_id: "s1", event: "Stop", agent_id: "claude-code", cwd: "/p" });
+    t += 60_000;
+    stats.record({ session_id: "s1", event: "Stop", agent_id: "claude-code", cwd: "/p" });
+    assert.strictEqual(stats.aggregateToday().completions, 2);
+  });
+});

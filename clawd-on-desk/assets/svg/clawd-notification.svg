@@ -1,43 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -25 45 45" width="500" height="500">
-  <!-- PoC v8: v7 左右翻转版
-       唯一改动: master-group 加 transform="translate(15, 0) scale(-1, 1)"
-                围绕 viewBox 中心 X=7.5 镜像翻转
-       视觉效果: 举手从右上变左上, body 倾斜方向反转, 左右腿角色互换
-       本仓库版额外压缩前段 timing: 更快举手, 保留中后段亮灯 hold
-       ground-shadow 在 master-group 外保持不动 (本身左右对称)
+  <!-- PoC v8: the left-right mirrored version of v7
+       Only change: master-group gains transform="translate(15, 0) scale(-1, 1)",
+                mirroring around the viewBox center X=7.5
+       Visual effect: the raised arm moves from upper right to upper left, the body tilt reverses,
+       and the left and right legs swap roles
+       This repo's version additionally compresses the early timing: a faster arm raise, keeping
+       the mid-to-late lamp-lit hold
+       ground-shadow stays outside master-group and does not move (it is symmetric already)
   -->
 
-  <!-- v7 原注释保留作为技术参考: v6 + 眼睛序列 + 灯泡跟手摆动 + rays 居中修正
-       v6 → v7 三件改动:
-         1. 眼睛运动序列:
-            - 11-16% rect 眼移到右上看灯泡 (+1px, -0.5px)
-            - 16-24% 保持看灯泡
-            - 28% 回正中
-            - 30% 眨眼 (scaleY 0.1)
-            - 31-72% 切换为 ^^ 微笑眼 (复刻 mini-happy 的 polyline)
-            - 73-74% 微笑收起, rect 重新睁开
-            实现: rect 眼 + smile 眼 两套元素叠加, opacity step-end 切换 + scaleY 眨眼
-         2. 灯泡跟手微摆: lightbulb-zone 在 hold 期 (30-66%) 加微抖 (跟身体晃同步)
-            translate ±0.3px / ±0.2px, 比身体晃小一档, 表达"被举着也跟着重心晃"
-         3. rays 重排居中:
-            - 上下 y 范围从 [-5.8~7.2] 改为 [-5~5] 严格对称
-            - 几何中心从 (13.5, 1.0) 上移到 (13.5, 0.5), 更接近灯泡玻璃罩中心 (13.04, 0.16)
-            - transform-origin 同步改为 13.5px 0.5px
+  <!-- The original v7 comment is kept as technical reference: v6 + the eye sequence + the bulb
+       swaying with the hand + centering the rays
+       Three changes from v6 → v7:
+         1. Eye motion sequence:
+            - 11-16% the rect eyes move up-right to look at the bulb (+1px, -0.5px)
+            - 16-24% keep looking at the bulb
+            - 28% back to center
+            - 30% blink (scaleY 0.1)
+            - 31-72% switch to ^^ smiling eyes (a copy of mini-happy's polyline)
+            - 73-74% the smile is put away and the rects open again
+            Implementation: the rect eyes and smile eyes are two overlaid element sets, switched
+            with an opacity step-end and blinking via scaleY
+         2. The bulb sways with the hand: lightbulb-zone gains a slight jitter during the hold
+            (30-66%), synced with the body sway.
+            translate ±0.3px / ±0.2px, one notch smaller than the body sway, expressing "it sways
+            with the center of gravity even while being held up"
+         3. Rays rearranged and centered:
+            - the vertical y range goes from [-5.8~7.2] to a strictly symmetric [-5~5]
+            - the geometric center moves up from (13.5, 1.0) to (13.5, 0.5), closer to the bulb
+              glass center (13.04, 0.16)
+            - transform-origin updated to match at 13.5px 0.5px
 
-       6s loop 时间轴:
+       6s loop timeline:
          0-3%    idle
-         3-10%   右手举到 -3px
-         10-16%  右手 hold + 灯泡 pop, 11% 眼睛开始看灯泡
-         16-24%  ★ 用力: body 右倾下压, 左腿被挤抬, 右手多举 1.5px
-         24-30%  眼睛回正中 + 灯丝亮起
-         24-66%  hold 用力姿态 + rays 闪 + body/腿/灯泡微抖
-         30%     眨眼瞬间
-         31-72%  ^^ 微笑眼显示
-         66-76%  右手回到 -3px, body 回正
-         70%     灯泡消失
-         73-74%  微笑收起, rect 眼重新睁开
-         76-84%  右手放下
-         84-100% 复位 idle
+         3-10%   the right arm raises to -3px
+         10-16%  the right arm holds + the bulb pops in; at 11% the eyes start looking at it
+         16-24%  ★ straining: the body tilts right and presses down, the left leg is squeezed up, and the right arm raises another 1.5px
+         24-30%  the eyes return to center + the filament lights up
+         24-66%  hold the straining pose + the rays flash + slight jitter on the body/legs/bulb
+         30%     the blink
+         31-72%  the ^^ smiling eyes are shown
+         66-76%  the right arm returns to -3px and the body straightens
+         70%     the bulb disappears
+         73-74%  the smile is put away and the rect eyes open again
+         76-84%  the right arm lowers
+         84-100% reset to idle
   -->
 
   <defs>
@@ -64,7 +71,7 @@
         72%                { opacity: 0.44; transform: scaleX(0.94); }
       }
 
-      /* === body 右倾下压 + hold 期 4 次微晃 (重心不稳) === */
+      /* === The body tilts right and presses down + 4 slight sways during the hold (an unstable center of gravity) === */
       .body-tilt {
         transform-box: view-box;
         transform-origin: 7.5px 13px;
@@ -79,7 +86,7 @@
         66%                { transform: rotate(3deg) scaleY(0.97); }
       }
 
-      /* === 左两腿被挤抬起 + hold 期 6 次微抖 (用力颤抖) === */
+      /* === Both left legs are squeezed upward + 6 slight jitters during the hold (a strained tremble) === */
       .leg-left-inner {
         transform-box: fill-box;
         transform-origin: 50% 0%;
@@ -111,7 +118,7 @@
         66%                { transform: rotate(22deg); }
       }
 
-      /* === 左手: hold 期下沉 + 微晃 (配重稳平衡) === */
+      /* === Left arm: sinks during the hold + a slight sway (counterweighting for balance) === */
       .arm-l-balance {
         transform-box: fill-box;
         transform-origin: 100% 0%;
@@ -127,7 +134,7 @@
         66%                { transform: translate(0, 0.5px) rotate(0deg); }
       }
 
-      /* === 右手: idle → 举到 -3 → 用力多举到 -4.5 → 回落 → 放下 === */
+      /* === Right arm: idle → raise to -3 → strain up to -4.5 → fall back → lower === */
       .arm-r {
         transform-origin: 13px 10px;
         animation: arm-r 6s infinite ease-in-out;
@@ -140,7 +147,7 @@
         80%, 100% { transform: none; }
       }
 
-      /* === 灯泡 + rays 整组跟着右手举更高 + hold 期跟身体微摆 === */
+      /* === The bulb + rays group rises with the right arm + sways slightly with the body during the hold === */
       .lightbulb-zone {
         transform-box: view-box;
         transform-origin: 0 0;
@@ -155,7 +162,7 @@
         66%                { transform: translate(0, -1.5px); }
       }
 
-      /* === 眼睛: rect 眼 (idle/看灯泡/眨眼) === */
+      /* === Eyes: the rect eyes (idle / looking at the bulb / blinking) === */
       .eyes-rect {
         transform-box: view-box;
         transform-origin: 7.5px 9px;
@@ -165,11 +172,11 @@
       }
       @keyframes eyes-rect-move {
         0%, 11%       { transform: translate(0, 0) scaleY(1); }
-        16%, 24%      { transform: translate(1px, -0.5px) scaleY(1); }   /* 看灯泡 */
-        28%           { transform: translate(0, 0) scaleY(1); }          /* 回正中 */
-        30%           { transform: translate(0, 0) scaleY(0.1); }        /* 眨眼 */
-        72%           { transform: translate(0, 0) scaleY(0.1); }        /* 闭眼期 */
-        74%, 100%     { transform: translate(0, 0) scaleY(1); }          /* 睁开 */
+        16%, 24%      { transform: translate(1px, -0.5px) scaleY(1); }   /* looking at the bulb */
+        28%           { transform: translate(0, 0) scaleY(1); }          /* back to center */
+        30%           { transform: translate(0, 0) scaleY(0.1); }        /* blink */
+        72%           { transform: translate(0, 0) scaleY(0.1); }        /* eyes closed */
+        74%, 100%     { transform: translate(0, 0) scaleY(1); }          /* open */
       }
       @keyframes eyes-rect-vis {
         0%, 30%       { opacity: 1; }
@@ -177,7 +184,7 @@
         73%, 100%     { opacity: 1; }
       }
 
-      /* === 眼睛: ^^ 微笑眼 (灯泡 hold 期出现, 复刻 mini-happy) === */
+      /* === Eyes: the ^^ smiling eyes (shown during the bulb hold, copied from mini-happy) === */
       .eyes-smile {
         opacity: 0;
         animation: eyes-smile-vis 6s infinite step-end;
@@ -188,7 +195,7 @@
         73%, 100%     { opacity: 0; }
       }
 
-      /* === 灯泡: 头顶固定点 pop 出现 → 8 次亮灯 → 消失 === */
+      /* === Bulb: pops in at a fixed point above the head → flashes 8 times → disappears === */
       .bulb {
         transform-box: view-box;
         transform-origin: 0 0;
@@ -202,7 +209,7 @@
         70%, 100% { opacity: 0; transform: translate(9.5px, -2.7px) scale(0.2); }
       }
 
-      /* === 暗/亮玻璃: 只做一次灰色到亮起, 之后保持亮 === */
+      /* === Dark/lit glass: goes from grey to lit exactly once, then stays lit === */
       .bulb rect[fill="#FFB000"] { animation: glass-edge 6s infinite step-end; }
       .bulb rect[fill="#FFD400"] { animation: glass-main 6s infinite step-end; }
       .bulb rect[fill="#E88900"] { animation: glass-shadow 6s infinite step-end; }
@@ -274,43 +281,43 @@
   <rect id="ground-shadow" x="3" y="15" width="9" height="1" fill="#000000" opacity="0.5"/>
 
   <g id="master-group" transform="translate(15, 0) scale(-1, 1)">
-    <!-- 主体 + 左侧腿 (要 body-tilt) + 左手 -->
+    <!-- Body + left legs (needs body-tilt) + left arm -->
     <g class="body-breathe">
       <g class="body-tilt">
-        <!-- 左外/左内腿: 被身体右倾挤压抬起 -->
+        <!-- Outer/inner left legs: squeezed upward by the body tilting right -->
         <rect class="leg-left-outer" x="3" y="13" width="1" height="2" fill="#DE886D"/>
         <rect class="leg-left-inner" x="5" y="13" width="1" height="2" fill="#DE886D"/>
 
         <!-- torso -->
         <rect x="2" y="6" width="11" height="7" fill="#DE886D"/>
 
-        <!-- 眼睛 rect (正眼/看灯泡/眨眼) -->
+        <!-- Eye rects (forward / looking at the bulb / blinking) -->
         <g class="eyes-rect" fill="#000000">
           <rect x="4"  y="8" width="1" height="2"/>
           <rect x="10" y="8" width="1" height="2"/>
         </g>
 
-        <!-- 眼睛 ^^ 微笑 (灯泡 hold 期出现, 复刻 mini-happy 的 polyline 描边) -->
+        <!-- ^^ smiling eyes (shown during the bulb hold, copied from mini-happy's stroked polyline) -->
         <g class="eyes-smile" fill="none" stroke="#000000" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="3.5,9 4.5,8 5.5,9"/>
           <polyline points="9.5,9 10.5,8 11.5,9"/>
         </g>
 
-        <!-- 左手 (在 body-tilt 内, 跟身体倾斜 + 自身 hold 期下沉微晃) -->
+        <!-- Left arm (inside body-tilt, so it tilts with the body + sinks and sways slightly during its own hold) -->
         <rect class="arm-l-balance" x="0" y="9" width="2" height="2" fill="#DE886D"/>
       </g>
 
-      <!-- 右内腿 (在 body-tilt 外, 独立支撑) -->
+      <!-- Inner right leg (outside body-tilt, supporting independently) -->
       <rect x="9" y="13" width="1" height="2" fill="#DE886D"/>
     </g>
 
-    <!-- 右外腿 (完全独立支撑, 不受任何 transform 影响) -->
+    <!-- Outer right leg (fully independent support, unaffected by any transform) -->
     <rect x="11" y="13" width="1" height="2" fill="#DE886D"/>
 
-    <!-- 灯泡 + rays 包一组, 跟右手举更高 -->
+    <!-- The bulb + rays are wrapped in one group that rises with the right arm -->
     <g class="lightbulb-zone">
       <g class="bulb">
-        <!-- 玻璃罩 描边橙 #FFB000 -->
+        <!-- Glass shade, orange stroke #FFB000 -->
         <rect fill="#FFB000" x="12" y="2"  width="8"  height="1"/>
         <rect fill="#FFB000" x="10" y="3"  width="12" height="1"/>
         <rect fill="#FFB000" x="9"  y="4"  width="14" height="1"/>
@@ -327,7 +334,7 @@
         <rect fill="#FFB000" x="10" y="23" width="12" height="1"/>
         <rect fill="#FFB000" x="12" y="24" width="8"  height="2"/>
 
-        <!-- 玻璃罩 主体黄 #FFD400 -->
+        <!-- Glass shade, main yellow #FFD400 -->
         <rect fill="#FFD400" x="13" y="3"  width="6"  height="1"/>
         <rect fill="#FFD400" x="11" y="4"  width="10" height="1"/>
         <rect fill="#FFD400" x="10" y="5"  width="12" height="1"/>
@@ -343,7 +350,7 @@
         <rect fill="#FFD400" x="12" y="23" width="8"  height="1"/>
         <rect fill="#FFD400" x="13" y="24" width="6"  height="2"/>
 
-        <!-- 玻璃罩 边缘暗橙 #E88900 -->
+        <!-- Glass shade, dark orange edge #E88900 -->
         <rect fill="#E88900" x="21" y="4"  width="2" height="1"/>
         <rect fill="#E88900" x="22" y="5"  width="1" height="2"/>
         <rect fill="#E88900" x="24" y="8"  width="1" height="4"/>
@@ -357,14 +364,14 @@
         <rect fill="#E88900" x="8"  y="20" width="1" height="1"/>
         <rect fill="#E88900" x="10" y="23" width="1" height="1"/>
 
-        <!-- 高光 -->
+        <!-- Highlight -->
         <rect fill="#FFFFFF" x="13" y="4"  width="2" height="1"/>
         <rect fill="#FFF8B8" x="12" y="5"  width="1" height="2"/>
         <rect fill="#FFFFFF" x="11" y="7"  width="2" height="1"/>
         <rect fill="#FFF8B8" x="10" y="8"  width="1" height="1"/>
         <rect fill="#FFF8B8" x="9"  y="10" width="1" height="2"/>
 
-        <!-- 灯丝 -->
+        <!-- Filament -->
         <rect class="f-anim"  x="13" y="12" width="2" height="1"/>
         <rect class="f-anim"  x="18" y="12" width="2" height="1"/>
         <rect class="f-anim"  x="13" y="13" width="1" height="3"/>
@@ -376,7 +383,7 @@
         <rect class="fg-anim" x="17" y="16" width="1" height="2"/>
         <rect class="f-anim"  x="16" y="18" width="1" height="7"/>
 
-        <!-- 灯口 -->
+        <!-- Bulb base -->
         <rect fill="#2E2E2E" x="11" y="25" width="10" height="1"/>
         <rect fill="#2E2E2E" x="12" y="26" width="1"  height="1"/>
         <rect fill="#9B9B9B" x="13" y="26" width="2"  height="1"/>
@@ -404,21 +411,21 @@
         <rect fill="#2E2E2E" x="14" y="32" width="4"  height="1"/>
       </g>
 
-      <!-- 放射线 12 条 (v7 重排, 上下严格对称, 中心 (13.5, 0.5) 接近灯泡玻璃罩中心) -->
+      <!-- 12 rays (rearranged in v7, strictly symmetric vertically, centered at (13.5, 0.5) near the bulb glass center) -->
       <g class="rays" fill="#FFFFFF">
-        <!-- 主方向 上 (2 像素长条) -->
+        <!-- Cardinal direction, up (a 2-pixel bar) -->
         <rect x="13" y="-5" width="1" height="1"/>
         <rect x="13" y="-4" width="1" height="1"/>
-        <!-- 主方向 下 (2 像素长条) -->
+        <!-- Cardinal direction, down (a 2-pixel bar) -->
         <rect x="13" y="4"  width="1" height="1"/>
         <rect x="13" y="5"  width="1" height="1"/>
-        <!-- 主方向 左 (2 像素长条) -->
+        <!-- Cardinal direction, left (a 2-pixel bar) -->
         <rect x="6"  y="0"  width="1" height="1"/>
         <rect x="7"  y="0"  width="1" height="1"/>
-        <!-- 主方向 右 (2 像素长条) -->
+        <!-- Cardinal direction, right (a 2-pixel bar) -->
         <rect x="19" y="0"  width="1" height="1"/>
         <rect x="20" y="0"  width="1" height="1"/>
-        <!-- 对角 4 个单像素点 -->
+        <!-- Four single-pixel dots on the diagonals -->
         <rect x="9"  y="-3" width="1" height="1"/>
         <rect x="17" y="-3" width="1" height="1"/>
         <rect x="9"  y="3"  width="1" height="1"/>
@@ -426,7 +433,7 @@
       </g>
     </g>
 
-    <!-- 右手: body-breathe → body-tilt → arm-r 三层嵌套 (跟身体微呼吸 + 身体右倾 + 自己举起多举) -->
+    <!-- Right arm: three nested layers, body-breathe → body-tilt → arm-r (follows the body's micro-breathing + the rightward tilt + its own extra raise) -->
     <g class="body-breathe">
       <g class="body-tilt">
         <g class="arm-r" fill="#DE886D">

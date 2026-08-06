@@ -522,7 +522,7 @@ const RIGHT_START_MS = 5200;
 function poseAt(elapsedMs) {
       const ms = positiveMod(elapsedMs, CYCLE_MS);
       let phase = "leftTyping";
-      let phaseLabel = "左 session 输出";
+      let phaseLabel = "left session output";
       let side = -1;
       let look = 0;
       let activeSession = "left";
@@ -535,7 +535,7 @@ function poseAt(elapsedMs) {
       if (ms < 3600) {
         const p = ms / 3600;
         phase = "leftTyping";
-        phaseLabel = "看着左气泡输出 · 右脚踏拍";
+        phaseLabel = "watching the left bubble output · right foot tapping";
         look = -heldGlance(p);
         leftTyping = easeOutCubic(p);
         tapGate = workGate(p);
@@ -543,21 +543,21 @@ function poseAt(elapsedMs) {
       } else if (ms < 4300) {
         const p = (ms - 3600) / 700;
         phase = "leftHappy";
-        phaseLabel = "左边完成 · 回正脸开心一下";
+        phaseLabel = "left side done · back to front-facing, a happy beat";
         look = -returnLook(p);
         leftTyping = 1;
         happyExpr = happyPulse(p);
       } else if (ms < 5200) {
         const p = easeInOutCubic((ms - 4300) / 900);
         phase = "turnRight";
-        phaseLabel = "身体换向右边";
+        phaseLabel = "body turns to the right";
         side = mix(-1, 1, p);
         activeSession = "switch";
         leftTyping = 1;
       } else if (ms < 8800) {
         const p = (ms - 5200) / 3600;
         phase = "rightTyping";
-        phaseLabel = "看着右气泡输出 · 左脚踏拍";
+        phaseLabel = "watching the right bubble output · left foot tapping";
         side = 1;
         look = heldGlance(p);
         activeSession = "right";
@@ -567,7 +567,7 @@ function poseAt(elapsedMs) {
       } else if (ms < 9500) {
         const p = (ms - 8800) / 700;
         phase = "rightHappy";
-        phaseLabel = "右边完成 · 回正脸开心一下";
+        phaseLabel = "right side done · back to front-facing, a happy beat";
         side = 1;
         look = returnLook(p);
         activeSession = "right";
@@ -576,7 +576,7 @@ function poseAt(elapsedMs) {
       } else {
         const p = easeInOutCubic((ms - 9500) / 900);
         phase = "turnLeft";
-        phaseLabel = "身体换向左边";
+        phaseLabel = "body turns to the left";
         side = mix(1, -1, p);
         activeSession = "switch";
         rightTyping = 1;

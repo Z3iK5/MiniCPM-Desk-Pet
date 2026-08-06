@@ -4,174 +4,174 @@ This document holds the state machine, theme system, UI runtime, and platform ca
 
 ## Dual-Window Model
 
-桌宠使用两个独立的顶层窗口：
+The desk pet uses two independent top-level windows:
 
-- 渲染窗口（`win`）：透明大窗口，永久 `setIgnoreMouseEvents(true)`，只负责显示 SVG 动画和眼球追踪
-- 输入窗口（`hitWin`）：小矩形窗口，`transparent: true` + `setShape` 覆盖 hitbox 区域，`focusable: true`，永久 `setIgnoreMouseEvents(false)`，接收所有 pointer 事件
+- Render window (`win`): a large transparent window, permanently `setIgnoreMouseEvents(true)`, responsible only for displaying SVG animations and eye tracking
+- Input window (`hitWin`): a small rectangular window, `transparent: true` + `setShape` covering the hitbox area, `focusable: true`, permanently `setIgnoreMouseEvents(false)`, receiving all pointer events
 
-输入事件流：`hitWin renderer → IPC → main → renderWin renderer`
+Input event flow: `hitWin renderer → IPC → main → renderWin renderer`
 
-这个架构解决了 Windows 上的拖拽失效 bug：`WS_EX_NOACTIVATE` + layered window + Chromium child HWND 的组合在 z-order 变化后会走进激活死路径。分离后输入窗口保持 `focusable: true`，避开了这个问题。
+This architecture fixes the broken-drag bug on Windows: the combination of `WS_EX_NOACTIVATE` + a layered window + a Chromium child HWND walks into a dead activation path after a z-order change. Separating them lets the input window stay `focusable: true`, sidestepping the problem.
 
 ## State Machine
 
-- 多会话追踪：`sessions` Map 按 `session_id` 独立记录状态，`resolveDisplayState()` 取最高优先级
-- 状态优先级：`error(8) > notification(7) > sweeping(6) > attention(5) > carrying/juggling(4) > working(3) > thinking(2) > idle(1) > sleeping(0)`
-- 最小显示时长：防止快速闪切（`error=5s`、`attention/notification=4s`、`carrying=3s`、`sweeping=2s`、`working/thinking=1s`）
-- 一次性状态：`attention/error/sweeping/notification/carrying` 显示后自动回退（`AUTO_RETURN_MS`）
-- 睡眠序列：20s 鼠标静止 → idle-look → 60s → yawning(3s) → dozing → 10min → collapsing(0.8s) → sleeping；鼠标移动触发 waking(1.5s) → 恢复
-- DND 模式：跳过 dozing，直接 yawning → collapsing → sleeping；同时屏蔽 hook 事件
-- 隐藏桌宠（petHidden，入口：托盘 / 右键菜单 / 快捷键）：语义是「看不见宠物」而非免打扰——隐藏时收起宠物、Session HUD、update bubble 和当时 pending 的权限气泡（恢复显示时回来），但隐藏期间新到的权限请求仍照常弹气泡，这是有意设计、不要当 bug 修；要连权限气泡都静默是 DND 的职责（它有回终端确认的 fallback）。petHidden 不持久化，重启恢复显示
-- working 子动画：Clawd 主题为 1 个会话 → typing，2 个 → headphones groove，3+ → building；Calico / Cloudling 仍为 typing / juggling / building
-- juggling 子动画：1 个 subagent → juggling，2+ → conducting
+- Multi-session tracking: the `sessions` Map records state per `session_id` independently, and `resolveDisplayState()` picks the highest priority
+- State priority: `error(8) > notification(7) > sweeping(6) > attention(5) > carrying/juggling(4) > working(3) > thinking(2) > idle(1) > sleeping(0)`
+- Minimum display duration, to prevent rapid flicker (`error=5s`, `attention/notification=4s`, `carrying=3s`, `sweeping=2s`, `working/thinking=1s`)
+- One-shot states: `attention/error/sweeping/notification/carrying` auto-revert after display (`AUTO_RETURN_MS`)
+- Sleep sequence: 20s of mouse inactivity → idle-look → 60s → yawning(3s) → dozing → 10min → collapsing(0.8s) → sleeping; mouse movement triggers waking(1.5s) → restore
+- DND mode: skips dozing and goes straight yawning → collapsing → sleeping, while also suppressing hook events
+- Hiding the pet (petHidden; entry points: tray / right-click menu / hotkey) means "the pet is not visible", not Do Not Disturb. Hiding puts away the pet, Session HUD, update bubble, and any permission bubbles pending at that moment (they come back when shown again), but permission requests arriving while hidden still pop bubbles as usual — this is intentional, do not "fix" it as a bug. Silencing permission bubbles too is DND's job (it has a fall-back-to-terminal confirmation path). petHidden is not persisted; a restart brings the pet back
+- working sub-animations: in the Clawd theme, 1 session → typing, 2 → headphones groove, 3+ → building; Calico / Cloudling still use typing / juggling / building
+- juggling sub-animations: 1 subagent → juggling, 2+ → conducting
 
 ## Theme System
 
-Clawd 是主题化桌宠：动画资源、计时、hitbox、眼球追踪参数都来自主题配置。
+Clawd is a themed desk pet: animation assets, timings, hitbox, and eye-tracking parameters all come from the theme config.
 
-- 内置主题目录：`themes/clawd/`、`themes/calico/`、`themes/cloudling/`；`themes/template/` 是脚手架模板
-- 用户主题目录：`<userData>/themes/<id>/theme.json`
-- `theme.json` 必需状态：`idle`、`working`、`thinking`
-- 若启用 `eyeTracking.enabled`，idle 资源必须是 SVG 且包含 `#eyes-js`
-- 若 `sleepSequence.mode` 为 `full`（默认），需提供 `yawning / dozing / collapsing / waking`；`direct` 可直接进入 `sleeping`
-- 若 `miniMode.supported` 为 true，需提供 8 个基础 mini 状态；`mini-working` 是可选增强，缺失时优雅跳过
-- 能力缺失时走 `VISUAL_FALLBACK_STATES` 回退链
-- 默认配置集中在 `theme-loader.js` 顶部的 `DEFAULT_*` 常量
-- 变体是白名单 deep-merge；数组和特定字段会整体替换
-- Animation override 是用户 per-slot 覆盖，和作者定义的 variants 正交
-- SVG 会经过白名单消毒，阻断脚本、事件属性、外部资源、`javascript:` 和路径穿越
-- `trustedRuntime.scriptedSvgFiles` 只对 loader 判定为内置的主题生效；外部主题声明该字段会被忽略
-- 支持 SVG / GIF / APNG / WebP / PNG / JPG；动画周期由 `src/animation-cycle.js` 探测
-- 更新视觉遵循主题绑定：`checking` 可选走 `theme.updateVisuals.checking`，未声明时回退到当前主题的 `thinking`；发现新版本时会进入 `available -> notification`；`downloading / success / error` 继续分别走 `carrying / attention / error`
+- Built-in theme directories: `themes/clawd/`, `themes/calico/`, `themes/cloudling/`; `themes/template/` is the scaffolding template
+- User theme directory: `<userData>/themes/<id>/theme.json`
+- Required states in `theme.json`: `idle`, `working`, `thinking`
+- If `eyeTracking.enabled` is on, the idle asset must be an SVG containing `#eyes-js`
+- If `sleepSequence.mode` is `full` (the default), `yawning / dozing / collapsing / waking` must be provided; `direct` can go straight to `sleeping`
+- If `miniMode.supported` is true, the 8 base mini states must be provided; `mini-working` is an optional enhancement, gracefully skipped when absent
+- Missing capabilities fall back through the `VISUAL_FALLBACK_STATES` chain
+- Defaults are centralized in the `DEFAULT_*` constants at the top of `theme-loader.js`
+- Variants are an allowlisted deep-merge; arrays and certain fields are replaced wholesale
+- Animation overrides are per-slot user overrides, orthogonal to the author-defined variants
+- SVGs go through allowlist sanitization that blocks scripts, event attributes, external resources, `javascript:`, and path traversal
+- `trustedRuntime.scriptedSvgFiles` only takes effect for themes the loader considers built-in; external themes declaring that field are ignored
+- SVG / GIF / APNG / WebP / PNG / JPG are supported; animation cycles are probed by `src/animation-cycle.js`
+- Update visuals follow the theme binding: `checking` may optionally use `theme.updateVisuals.checking`, falling back to the current theme's `thinking` when not declared; discovering a new version enters `available -> notification`; `downloading / success / error` continue to use `carrying / attention / error` respectively
 
-主题创建流程见 `docs/guides/guide-theme-creation.md`。
+See `docs/guides/guide-theme-creation.md` for the theme creation workflow.
 
 ## Settings Panel
 
-Settings 是独立 `BrowserWindow`，采用 4 层结构：
+Settings is a standalone `BrowserWindow` with a 4-layer structure:
 
-| 层 | 文件 | 职责 |
+| Layer | File | Responsibility |
 |---|---|---|
-| Schema / 持久化 | `src/prefs.js` | `SCHEMA` 定义；`load/save/migrate/validate`；坏文件自动 `.bak` + fallback |
-| 内存 store | `src/settings-store.js` | `createStore()` 返回 `{ getSnapshot, subscribe, _commit }`；`_commit` closure-private |
-| 控制器 | `src/settings-controller.js` | 唯一写入者；`applyUpdate` / `applyBulk` / `applyCommand` / `hydrate`；pre-commit effect gate |
-| UI | `src/settings-renderer.js` + `settings.html` + `preload-settings.js` | 主题卡片、animation overrides、agent 开关、诊断；只通过 IPC 调 controller |
+| Schema / persistence | `src/prefs.js` | `SCHEMA` definition; `load/save/migrate/validate`; corrupt files auto-`.bak` + fallback |
+| In-memory store | `src/settings-store.js` | `createStore()` returns `{ getSnapshot, subscribe, _commit }`; `_commit` is closure-private |
+| Controller | `src/settings-controller.js` | The only writer; `applyUpdate` / `applyBulk` / `applyCommand` / `hydrate`; pre-commit effect gate |
+| UI | `src/settings-renderer.js` + `settings.html` + `preload-settings.js` | Theme cards, animation overrides, agent switches, diagnostics; only calls the controller over IPC |
 
-关键取舍：
+Key trade-offs:
 
-- `applyUpdate` 和 `applyBulk` 对同步/异步 effect 同构
-- `hydrate()` 是唯一跳过 effect 的入口
-- 设置写入路径只有 `controller → store → subscribers`
-- About tab 使用 inline SVG，而不是 `<object>`，因为 `settings.html` CSP 是 `default-src 'none'`
+- `applyUpdate` and `applyBulk` are isomorphic across synchronous and asynchronous effects
+- `hydrate()` is the only entry point that skips effects
+- The only settings write path is `controller → store → subscribers`
+- The About tab uses inline SVG rather than `<object>`, because `settings.html`'s CSP is `default-src 'none'`
 
 ## Mini Mode
 
-角色藏在屏幕右边缘，窗口一半推到屏幕外，由屏幕边缘自然遮挡。
+The character hides against the right edge of the screen with half the window pushed off-screen, naturally occluded by the screen edge.
 
-进入方式：
+Entry methods:
 
-- 拖拽到右边缘（`SNAP_TOLERANCE=30px`）→ 快速滑入 + `mini-enter`
-- 右键菜单 “Mini Mode” → 螃蟹步走到边缘 → 抛物线跳入 → 探头入场
+- Drag to the right edge (`SNAP_TOLERANCE=30px`) → quick slide-in + `mini-enter`
+- Right-click menu "Mini Mode" → crab-walk to the edge → parabolic jump in → peek entrance
 
-核心机制：
+Core mechanisms:
 
-- `miniMode` 拦截常规状态，把 notification / attention 映射为 mini 对应状态
-- `miniTransitioning` 在入场期间屏蔽 hook 事件和 peek
-- `checkMiniModeSnap()` 检查所有显示器右边缘
-- `miniIdleNow` 独立于 `idleNow`，只走眼球追踪，不走睡眠序列
-- `animateWindowX()` + `animateWindowParabola()` 负责滑动与抛物线动画
-- `savePrefs()` 会持久化 `miniMode/preMiniX/preMiniY`
+- `miniMode` intercepts regular states, mapping notification / attention to their mini equivalents
+- `miniTransitioning` suppresses hook events and peek during the entrance
+- `checkMiniModeSnap()` checks the right edge of every display
+- `miniIdleNow` is independent of `idleNow` and only drives eye tracking, not the sleep sequence
+- `animateWindowX()` + `animateWindowParabola()` handle the slide and parabola animations
+- `savePrefs()` persists `miniMode/preMiniX/preMiniY`
 
-Mini 状态映射：
+Mini state mapping:
 
-| 状态 | SVG | 用途 |
+| State | SVG | Purpose |
 |------|-----|------|
-| `mini-idle` | `clawd-mini-idle.svg` | 待机：呼吸、眨眼、手臂晃动、眼球追踪 |
-| `mini-enter` | `clawd-mini-enter.svg` | 一次性滑入弹跳 |
-| `mini-peek` | `clawd-mini-peek.svg` | Hover 探头 |
-| `mini-alert` | `clawd-mini-alert.svg` | 通知 |
-| `mini-happy` | `clawd-mini-happy.svg` | 完成 |
-| `mini-crabwalk` | `clawd-mini-crabwalk.svg` | 右键进入时的螃蟹步 |
-| `mini-enter-sleep` | `clawd-mini-enter-sleep.svg` | DND 下入场 |
-| `mini-sleep` | `clawd-mini-sleep.svg` | DND 休眠 |
-| `mini-working` | 主题可选 | 1 会话 mini typing；缺失则静默跳过 |
+| `mini-idle` | `clawd-mini-idle.svg` | Standby: breathing, blinking, arm sway, eye tracking |
+| `mini-enter` | `clawd-mini-enter.svg` | One-shot slide-in bounce |
+| `mini-peek` | `clawd-mini-peek.svg` | Hover peek |
+| `mini-alert` | `clawd-mini-alert.svg` | Notification |
+| `mini-happy` | `clawd-mini-happy.svg` | Completed |
+| `mini-crabwalk` | `clawd-mini-crabwalk.svg` | Crab walk when entering from the right-click menu |
+| `mini-enter-sleep` | `clawd-mini-enter-sleep.svg` | Entrance under DND |
+| `mini-sleep` | `clawd-mini-sleep.svg` | DND sleep |
+| `mini-working` | Optional per theme | 1-session mini typing; silently skipped when absent |
 
 ## State To Animation Mapping
 
-权威表格见 `docs/guides/state-mapping.md`。这里只保留实现层面的补充：
+The authoritative table lives in `docs/guides/state-mapping.md`. Only implementation-level additions are kept here:
 
-- working 子动画：Clawd 主题为 1 会话 → typing，2 → headphones groove，3+ → building；Calico / Cloudling 仍为 typing / juggling / building
-- juggling 子动画：1 subagent → juggling，2+ → conducting
-- mini 状态有独立动画槽；`mini-working` 是可选能力
-- 睡眠序列和 DND 行为见上面的 State Machine
-- `attention / error / sweeping / notification / carrying` 是一次性状态，显示后按 `autoReturn` 回退
+- working sub-animations: in the Clawd theme, 1 session → typing, 2 → headphones groove, 3+ → building; Calico / Cloudling still use typing / juggling / building
+- juggling sub-animations: 1 subagent → juggling, 2+ → conducting
+- mini states have their own animation slots; `mini-working` is an optional capability
+- The sleep sequence and DND behavior are described under State Machine above
+- `attention / error / sweeping / notification / carrying` are one-shot states that revert per `autoReturn` after display
 
 ## Assets
 
-- 素材按主题组织：每个主题目录自带 `assets/`
-- `assets/svg/` 与 `assets/gif/` 是默认 Clawd 主题使用的公共根路径
-- 文档预览 GIF 放在 `assets/gif/`，运行时不直接读
-- 需要编辑的源素材先复制到 `assets/source/`
-- SVG 运行时用 `<object type="image/svg+xml">`，其他位图格式走 `<img>`
-- 默认 SVG 内部 ID：`#eyes-js`、`#body-js`、`#shadow-js`、`#eyes-doze`
+- Assets are organized per theme: each theme directory carries its own `assets/`
+- `assets/svg/` and `assets/gif/` are the shared root paths used by the default Clawd theme
+- Documentation preview GIFs live in `assets/gif/` and are not read at runtime
+- Source assets that need editing must be copied into `assets/source/` first
+- SVGs use `<object type="image/svg+xml">` at runtime; other bitmap formats use `<img>`
+- Default internal SVG IDs: `#eyes-js`, `#body-js`, `#shadow-js`, `#eyes-doze`
 
 ## Runtime UI Systems
 
 ### Sound
 
-- `app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required")` 要在窗口创建前设置
-- `main.js` 里的 `playSound(name)` 会检查 `soundMuted`、`doNotDisturb` 和 cooldown
-- `renderer.js` 用 `_audioCache` 缓存 `Audio` 对象
-- `attention/mini-happy` 播放 complete，`notification/mini-alert` 播放 confirm
+- `app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required")` must be set before any window is created
+- `playSound(name)` in `main.js` checks `soundMuted`, `doNotDisturb`, and a cooldown
+- `renderer.js` caches `Audio` objects in `_audioCache`
+- `attention/mini-happy` plays complete; `notification/mini-alert` plays confirm
 
 ### Eye Tracking
 
-- `tick.js` 每 50ms 轮询鼠标
-- 眼球位移量量化到 0.5px 像素网格
-- 鼠标没动时会 dedup 跳过发送
-- 从 `idle-look` 返回 `idle-follow` 时需要 `forceEyeResend`
-- 当前实现**故意不用**跨进程“renderer ready”握手；主进程持续发 `eye-move`，恢复靠延迟 `forceEyeResend` 和 renderer 侧的自检重挂载
-- 任何 `!moved` / dedup 优化都必须保留 `forceEyeResend` 旁路，否则 idle-look 结束后的眼球重定位会被吞掉
+- `tick.js` polls the mouse every 50ms
+- Eye displacement is quantized to a 0.5px pixel grid
+- Sends are deduped and skipped when the mouse hasn't moved
+- Returning from `idle-look` to `idle-follow` requires `forceEyeResend`
+- The current implementation **deliberately avoids** a cross-process "renderer ready" handshake; the main process keeps sending `eye-move`, and recovery relies on a delayed `forceEyeResend` plus renderer-side self-check remounting
+- Any `!moved` / dedup optimization must preserve the `forceEyeResend` bypass, or the eye repositioning after idle-look ends gets swallowed
 
 ### Animated SVG Through `<img>`
 
-- `renderer.js` 里给 `<img>` SVG 追加的 `?_t=` cache-bust query 是必需的
-- 原因不是 HTTP 缓存，而是 Chromium 会复用同 URL SVG 的文档与 CSS 动画时间线；`forwards` 的一次性动画第二次加载时会直接停在末帧
-- 相关 dedup 逻辑必须比较规范化后的文件名，而不是带 query 的最终 URL
+- The `?_t=` cache-bust query appended to `<img>` SVGs in `renderer.js` is required
+- The reason is not HTTP caching but that Chromium reuses the document and CSS animation timeline for an SVG at the same URL; a one-shot `forwards` animation loaded a second time stops on its final frame immediately
+- The related dedup logic must compare normalized filenames, not the final URL with its query string
 
 ### Click Reactions
 
-- 双击 → 左/右戳反应
-- 4 连击 → 双手拍反应
-- 拖拽 → 持续拖拽反应
-- 反应动画期间会暂时 detach 眼球追踪
+- Double-click → left/right poke reaction
+- 4 clicks → two-handed clap reaction
+- Drag → continuous drag reaction
+- Eye tracking is temporarily detached during reaction animations
 
 ## Electron And Platform Notes
 
-- `win.setFocusable(false)`：渲染窗口永不抢焦点
-- `hitWin.focusable: true`：输入窗口允许激活，这是修复拖拽 bug 的关键
-- `win.showInactive()`：显示时不打断用户输入
-- 渲染 / 输入窗口都依赖 `backgroundThrottling: false`；unfocused 节流会放大眼球追踪和输入恢复的时序问题
-- 路径统一用 `path.join(__dirname, ...)`
-- 透明无边框浮窗：`frame: false`, `transparent: true`, `alwaysOnTop: true`
-- 使用单实例锁：`app.requestSingleInstanceLock()`
-- 位置持久化到 `clawd-prefs.json`
-- 多显示器钳制走 `clampToScreen()` + `getNearestWorkArea()`
+- `win.setFocusable(false)`: the render window never steals focus
+- `hitWin.focusable: true`: the input window is allowed to activate — this is the key to the drag-bug fix
+- `win.showInactive()`: showing the window doesn't interrupt the user's typing
+- Both the render and input windows rely on `backgroundThrottling: false`; unfocused throttling amplifies timing problems with eye tracking and input recovery
+- Always build paths with `path.join(__dirname, ...)`
+- Transparent frameless floating window: `frame: false`, `transparent: true`, `alwaysOnTop: true`
+- Uses a single-instance lock: `app.requestSingleInstanceLock()`
+- Position is persisted to `clawd-prefs.json`
+- Multi-display clamping goes through `clampToScreen()` + `getNearestWorkArea()`
 
 ## Known Limits
 
-- `hitWin` 点击会短暂抢焦点，这是当前可接受代价
-- 当前开发环境没有 macOS 手测机；所有 macOS 特定路径都只能做 code review + best-effort 推断，真正行为变化需要额外人工验证
-- 启动恢复依赖 `detectRunningClaudeProcesses()` 与后续 hook 事件
-- Windows 前台窗口锁通过 ALT trick + `koffi` FFI 绕过，仍有边缘失败可能
-- hook 脚本依赖 Node.js
-- Windows 终端聚焦依赖 `koffi`；macOS 依赖 `osascript`
-- Codex CLI 以 official hooks 为主、JSONL 轮询为 fallback；WebSearch / compaction / abort 等 hook 未覆盖事件仍可能有轮询延迟
-- Copilot CLI 自动同步 `<COPILOT_HOME 或 ~/.copilot>/hooks/hooks.json`；`disableAllHooks: true` 时 doctor warning 且不挂 Fix 按钮
-- Gemini 无权限气泡，除非未来提供兼容的阻塞式审批协议；Cursor 权限走 stdout；Kiro 没有 global hooks；opencode 权限只能走 event hook + bridge
-- opencode child / subtask session 只有在 `session.created` 明确带 `event.properties.info.parentID` 时才会被标记为 headless；这类后台 child 不进入 HUD / focus / 多会话 fanout
-- 进程存活检测依赖进程名匹配，非标准进程名可能漏检
+- Clicking `hitWin` briefly steals focus; this is the currently accepted cost
+- The current dev environment has no macOS machine for hands-on testing; all macOS-specific paths can only get code review + best-effort reasoning, and real behavior changes need extra manual verification
+- Startup recovery relies on `detectRunningClaudeProcesses()` plus subsequent hook events
+- The Windows foreground-window lock is bypassed via the ALT trick + `koffi` FFI and can still fail in edge cases
+- Hook scripts depend on Node.js
+- Terminal focus depends on `koffi` on Windows and `osascript` on macOS
+- Codex CLI is driven primarily by official hooks with JSONL polling as a fallback; events hooks don't cover (WebSearch / compaction / abort) can still have polling latency
+- Copilot CLI auto-syncs `<COPILOT_HOME or ~/.copilot>/hooks/hooks.json`; when `disableAllHooks: true`, doctor reports a warning with no Fix button
+- Gemini has no permission bubble unless a compatible blocking approval protocol appears in the future; Cursor permissions go through stdout; Kiro has no global hooks; opencode permissions can only go through the event hook + bridge
+- opencode child / subtask sessions are only marked headless when `session.created` explicitly carries `event.properties.info.parentID`; such background children don't enter HUD / focus / multi-session fanout
+- Process-liveness detection relies on process-name matching, so non-standard process names may be missed
 
 ## Do Not Fix This Again
 
-Language 子菜单底部截断是 Electron 透明窗口 + Windows DWM 的底层兼容问题，不要再尝试通过纯 JS 调整 `alwaysOnTop` 或透明窗策略来修。
+The bottom-truncated Language submenu is a low-level compatibility issue between Electron transparent windows and Windows DWM. Do not try to fix it again by adjusting `alwaysOnTop` or the transparent-window strategy in pure JS.

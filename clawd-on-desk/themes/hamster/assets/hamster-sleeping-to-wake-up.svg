@@ -691,8 +691,9 @@ function render(tRaw) {
       if (look.side && headWake >= .999) {
         const frame = LOOK[look.side];
         headCapD = mixNumbersInString(originals.headCapPath, frame.headCapPath, look.amount);
-        // 中间帧用 confirmed 锚点公式重建;峰值(amount=1)输出与 frame.cheekPath
-        // 烘焙快照数值一致(LOOK_PEAK_YAW_T 即快照进度),快照仅留作自检参照。
+        // Intermediate frames are rebuilt from the confirmed anchor formula; the peak
+        // (amount=1) output matches the baked frame.cheekPath snapshot values
+        // (LOOK_PEAK_YAW_T is the snapshot progress); the snapshot is kept only as a self-check reference.
         cheekD = lookCheekPath(look.side, look.amount);
         faceTransform = mixNumbersInString(LOOK_CENTER.faceTransform, frame.faceTransform, look.amount);
         blushTransform = mixNumbersInString(LOOK_CENTER.blushTransform, frame.blushTransform, look.amount);

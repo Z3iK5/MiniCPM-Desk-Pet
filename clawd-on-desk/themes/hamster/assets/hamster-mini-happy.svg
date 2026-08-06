@@ -102,7 +102,7 @@
               <path id="right-lens-small-shine" d="M265.3 140.82 L249.76 167.28" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" opacity=".09"/>
             </g>
             <path id="sunglasses-bridge" d="M173.98 144.18 C182.38 138.3 192.46 138.3 200.86 144.18" fill="none" stroke="#111111" stroke-width="4.2" stroke-linecap="round"/>
-            <!-- 墨镜星光（主线 glasses-star-left 同款规格白星；锚镜片、随墨镜组+引擎弹簧一起动；绽放后 twinkle） -->
+            <!-- Sunglasses sparkle (a white star with the same spec as the main line's glasses-star-left; anchored to the lens, moving with the sunglasses group + engine spring; twinkles after the bloom) -->
             <g id="happy-glasses-star" data-role="glasses-sparkle" opacity="0" transform="translate(112 151)">
               <path data-role="sparkle-glow" d="M 0 -10.76 L 2.58 -2.58 L 10.76 0 L 2.58 2.58 L 0 10.76 L -2.58 2.58 L -10.76 0 L -2.58 -2.58 Z" fill="#ffffff" opacity=".42"/>
               <path data-role="sparkle-fill" d="M 0 -7.8 L 1.87 -1.87 L 7.8 0 L 1.87 1.87 L 0 7.8 L -1.87 1.87 L -7.8 0 L -1.87 -1.87 Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.25" stroke-linejoin="round"/>
@@ -119,7 +119,7 @@
           </g>
         </g>
 
-        <!-- mini 专用 z 序：爪层在脸之上（鹿鹿定稿）；mini-happy 口径：爪扒边断言级冻结 -->
+        <!-- mini-specific z order: the paw layer sits above the face (signed off by 鹿鹿); per the mini-happy convention the paw-on-edge pose is frozen at assertion level -->
         <g id="hands-layer" data-layer="hands-above-face">
           <g id="left-hand" data-part="left-hand" clip-path="url(#mini-paw-clip-left)"
              transform="translate(122.5 7) rotate(90 -9.5 268) translate(-9.5 268) scale(1.25) translate(9.5 -268)">
@@ -133,7 +133,7 @@
           </g>
         </g>
 
-        <!-- 领带定稿串不碰；保持段微摆写外层 wrapper（sleep 先例 ±0.4°） -->
+        <!-- The final tie string is untouched; the hold-phase micro-sway is written on the outer wrapper (following the sleep precedent, ±0.4°) -->
         <g id="happy-tie-sway">
           <g id="tie" data-part="tie" transform="translate(153 260)">
             <path id="tie-shadow" d="M24 27 L44 27 L54 68 C55 72.5 53 76 49 80 L38 93 C35.5 96 31 96 28.5 93 L17.5 80 C14 76 13 72.5 14.5 68 Z" fill="#000000" opacity=".08" transform="translate(7 6.5) rotate(59.5 33.5 14) translate(2 2)"/>
@@ -147,8 +147,8 @@
       </g>
     </g>
 
-    <!-- ===== 屏幕系道具层（#mini-rotate 外；Zzz/感叹号先例） ===== -->
-    <!-- 任务清单剪贴板：板背+夹子+纸+三行条目；勾 stroke 描画。局部坐标原点=板中心 -->
+    <!-- ===== Screen-space prop layer (outside #mini-rotate; following the Zzz / exclamation-mark precedent) ===== -->
+    <!-- Task-list clipboard: board back + clip + paper + three item rows; the checkmarks are stroke-drawn. The local origin is the board center -->
     <g id="happy-board-layer" pointer-events="none">
       <g id="happy-board">
         <g id="happy-board-face">
@@ -156,7 +156,7 @@
         <rect id="board-paper" x="-37" y="-46" width="74" height="96" rx="5" fill="#fff8f0" stroke="#ecdcc8" stroke-width="1.5"/>
         <path id="board-clip-arch" d="M -8 -58 C -8 -67 8 -67 8 -58" fill="none" stroke="#8a5a3f" stroke-width="4.5" stroke-linecap="round"/>
         <rect id="board-clip-bar" x="-13" y="-62" width="26" height="9" rx="3.5" fill="#8a5a3f"/>
-        <!-- 三行条目（行心 y=-22/4/30）：勾选框 + 抽象文字线（长中短有节奏） -->
+        <!-- Three item rows (row centers y=-22/4/30): a checkbox + abstract text lines (long/medium/short, for rhythm) -->
         <g id="board-rows" fill="none">
           <rect class="row-box" x="-29" y="-28.5" width="13" height="13" rx="3.5" fill="#fffdf8" stroke="#c9a98c" stroke-width="2.2"/>
           <line class="row-text" x1="-10" y1="-22" x2="28" y2="-22" stroke="#d9c6b0" stroke-width="4.5" stroke-linecap="round"/>
@@ -165,13 +165,13 @@
           <rect class="row-box" x="-29" y="23.5" width="13" height="13" rx="3.5" fill="#fffdf8" stroke="#c9a98c" stroke-width="2.2"/>
           <line class="row-text" x1="-10" y1="30" x2="25" y2="30" stroke="#d9c6b0" stroke-width="4.5" stroke-linecap="round"/>
         </g>
-        <!-- 三个勾（描画动画：dasharray/dashoffset 驱动；颜色=色票） -->
+        <!-- Three checkmarks (draw-on animation driven by dasharray/dashoffset; colors from the swatch) -->
         <g id="board-ticks" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <path id="board-tick-1" d="M -26.6 -22.2 L -23.6 -18.8 L -17.6 -26.4" stroke-width="3"/>
           <path id="board-tick-2" d="M -26.6 3.8 L -23.6 7.2 L -17.6 -0.4" stroke-width="3"/>
           <path id="board-tick-3" d="M -26.6 29.8 L -23.6 33.2 L -17.6 25.6" stroke-width="3"/>
         </g>
-        <!-- 结算大绿勾（鹿鹿口径：三勾全落后清单内容消失，纸上变一个绿色大勾；under 同色加宽淡底提质感） -->
+        <!-- The settling big green check (per 鹿鹿: once all three checks land, the list content disappears and the paper becomes one big green check; the `under` layer adds a wider, paler same-color base for quality) -->
         <g id="board-done" opacity="0">
           <path id="board-done-under" d="M -17 4 L -5 16 L 19 -12" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".25"/>
           <path id="board-done-main" d="M -17 4 L -5 16 L 19 -12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -180,10 +180,10 @@
       </g>
     </g>
 
-    <!-- 彩屑（绽放一次性，JS 每帧渲染；确定性 SPECS 无 random） -->
+    <!-- Confetti (a one-shot at the bloom, rendered per frame by JS; deterministic SPECS, no randomness) -->
     <g id="happy-confetti-layer" pointer-events="none"></g>
 
-    <!-- 金黄四角星 ×2（主线 bg-star 同款双层结构；绽放后 twinkle） -->
+    <!-- Two golden four-pointed stars (the same two-layer structure as the main line's bg-star; twinkle after the bloom) -->
     <g id="happy-stars-layer" pointer-events="none">
       <g id="happy-star-a" data-role="background-sparkle" opacity="0" transform="translate(36 24)">
         <path data-role="sparkle-glow" d="M 0 -16.56 L 3.97 -3.97 L 16.56 0 L 3.97 3.97 L 0 16.56 L -3.97 3.97 L -16.56 0 L -3.97 -3.97 Z" fill="#fff7c6" opacity=".3"/>
@@ -196,10 +196,10 @@
     </g>
 
   <script type="application/ecmascript"><![CDATA[
-// mini-idle-engine-v1.js — 机器生成, 勿手改; 改动走 _build-mini-idle-engine-v1.py
-// 来源: confirmed hamster-idle-follow-v2.svg 的内嵌引擎(逐字提取) + 3 处 mini patch(见生成器)。
-// 引擎所有几何在母版坐标系内工作; mini 的整体 rotate(-90 187 230) 是外层 wrapper,
-// 因此 cheek 锚点公式 / facePlane / 腮红 clip 合同 / 墨镜弹簧全部零改动复用。
+// mini-idle-engine-v1.js — machine generated, do not hand-edit; make changes via _build-mini-idle-engine-v1.py
+// Source: the embedded engine from the confirmed hamster-idle-follow-v2.svg (extracted verbatim) + 3 mini patches (see the generator).
+// All engine geometry works in the master coordinate system; mini's overall rotate(-90 187 230) is an outer wrapper,
+// so the cheek anchor formula / facePlane / blush clip contract / sunglasses spring are all reused unchanged.
 
 (function () {
   "use strict";
@@ -212,25 +212,25 @@
   // no fetch / external dependency. Only A/L/C/D/E/R/G are read by the look
   // geometry, but the full flattened set is inlined verbatim for fidelity.
   var rawAnchors = {
-    A:  { x: 65,     y: 153,    label: "左边界" },
-    L:  { x: 137.77, y: 162.56, label: "左弧低点" },
-    C:  { x: 171.37, y: 154.02, label: "鼻梁左" },
-    D:  { x: 189.69, y: 147.65, label: "鼻梁峰" },
-    E:  { x: 210.43, y: 157.48, label: "鼻梁右" },
-    R:  { x: 240.66, y: 162.63, label: "右弧低点" },
-    G:  { x: 309,    y: 153,    label: "右边界" },
-    B:  { x: 138,    y: 157,    label: "左眼中心" },
-    F:  { x: 237,    y: 157,    label: "右眼中心" },
-    N:  { x: 187,    y: 170,    label: "鼻中心" },
-    J:  { x: 187,    y: 177,    label: "鼻下" },
-    ML: { x: 163,    y: 192,    label: "嘴左端" },
-    MR: { x: 211,    y: 192,    label: "嘴右端" },
-    BL: { x: 92,     y: 185,    label: "左腮红" },
-    BR: { x: 281,    y: 185,    label: "右腮红" },
-    H:  { x: 187,    y: 48,     label: "头顶" },
-    T:  { x: 203,    y: 16,     label: "呆毛" },
-    EL: { x: 101,    y: 73,     label: "左耳" },
-    ER: { x: 286,    y: 73,     label: "右耳" }
+    A:  { x: 65,     y: 153,    label: "left boundary" },
+    L:  { x: 137.77, y: 162.56, label: "left arc low point" },
+    C:  { x: 171.37, y: 154.02, label: "nose bridge left" },
+    D:  { x: 189.69, y: 147.65, label: "nose bridge peak" },
+    E:  { x: 210.43, y: 157.48, label: "nose bridge right" },
+    R:  { x: 240.66, y: 162.63, label: "right arc low point" },
+    G:  { x: 309,    y: 153,    label: "right boundary" },
+    B:  { x: 138,    y: 157,    label: "left eye center" },
+    F:  { x: 237,    y: 157,    label: "right eye center" },
+    N:  { x: 187,    y: 170,    label: "nose center" },
+    J:  { x: 187,    y: 177,    label: "below nose" },
+    ML: { x: 163,    y: 192,    label: "mouth left end" },
+    MR: { x: 211,    y: 192,    label: "mouth right end" },
+    BL: { x: 92,     y: 185,    label: "left blush" },
+    BR: { x: 281,    y: 185,    label: "right blush" },
+    H:  { x: 187,    y: 48,     label: "top of head" },
+    T:  { x: 203,    y: 16,     label: "ahoge" },
+    EL: { x: 101,    y: 73,     label: "left ear" },
+    ER: { x: 286,    y: 73,     label: "right ear" }
   };
 
   // ── look-geometry constants (verbatim from idle-look-v2) ──────────────────
@@ -314,8 +314,8 @@
   // pointer-driven. We keep a tiny `state`-shaped object so the ported geometry
   // functions read state.yaw / state.pitch unchanged.
   // ── mini patch: mini viewBox(screen) coords -> master coords ──
-  // 整体 wrapper = rotate(-90 187 230); 逆变换 = rotate(+90 187 230)。
-  // 入口处换算后, 引擎内部 pointerVB / FACE_CENTER / HALF_W/H 全部保持母版系语义。
+  // Overall wrapper = rotate(-90 187 230); the inverse transform = rotate(+90 187 230).
+  // After converting at the entry point, the engine's internal pointerVB / FACE_CENTER / HALF_W/H all keep master-system semantics.
   var MINI_PIVOT = { x: 187, y: 230 };
   function miniToMasterPoint(p) {
     var dx = p.x - MINI_PIVOT.x;
@@ -1057,7 +1057,7 @@
     applyGlyphFlipCompensation();
   };
 
-  // ── 可调参数（tuner state；定稿后烘焙抄 JSON）──
+  // ── Tunable parameters (tuner state; once final, the JSON is baked in) ──
   const state = {
     speed: 1,
     boardX: -58, boardY: 92, boardScale: 1.15, boardRot: -6, boardFloat: 2.6, boardSwing: 1.45, boardIntroShake: 5.6, boardPostSway: 12.5, boardBreathScale: 0.025,
@@ -1067,37 +1067,37 @@
     bloomDur: 0.22, bloomHold: 0.7, mouthOpenMax: 100, browLift: 3, tuftPerk: -20,
     mouthPulse: 0.5, tuftFloat: 2, tieSway: 0.4
   };
-  let autoLoop = /[?&]loop=1/.test((typeof location !== "undefined" && location.search) || ""); // 默认播一次; ?loop=1 循环重播(showcase 先例)
+  let autoLoop = /[?&]loop=1/.test((typeof location !== "undefined" && location.search) || ""); // plays once by default; ?loop=1 replays in a loop (showcase 先例)
 
-  // 勾色票（鹿鹿参考图正红 / 人物深棕 / 低饱和柔绿）
+  // Checkmark swatch (true red from 鹿鹿's reference image / character dark brown / low-saturation soft green)
   const CHECK_PALETTES = [
-    { name: "正红", color: "#e25555" },
-    { name: "深棕", color: "#7b4a23" },
-    { name: "柔绿", color: "#7fb069" }
+    { name: "true red", color: "#e25555" },
+    { name: "dark brown", color: "#7b4a23" },
+    { name: "soft green", color: "#7fb069" }
   ];
-  // 结算大勾色票（鹿鹿口径：绿色；三档绿给鹿鹿点）
+  // Big settling-check swatch (per 鹿鹿: green; three greens offered for 鹿鹿 to pick)
   const DONE_PALETTES = [
-    { name: "柔绿", color: "#7fb069" },
-    { name: "草绿", color: "#5cb85c" },
-    { name: "翠绿", color: "#3da568" }
+    { name: "soft green", color: "#7fb069" },
+    { name: "grass green", color: "#5cb85c" },
+    { name: "emerald green", color: "#3da568" }
   ];
 
-  // ── 分镜时间线（依滑块动态算）──
+  // ── Storyboard timeline (computed dynamically from the sliders) ──
   function timeline() {
-    const t1 = 0.45;                                  // 卡片首帧已在场；留 0.45s 给空清单先被看见
-    const tick1 = t1 + 0.12;                          // 勾1 开始描画
+    const t1 = 0.45;                                  // the card is already present on frame 1; 0.45s lets the empty list be seen first
+    const tick1 = t1 + 0.12;                          // checkmark 1 starts drawing
     const tick2 = tick1 + state.tickGap;
     const tick3 = tick1 + state.tickGap * 2;
-    const tLook = tick1 + 0.10;                       // 勾1 画一半被吸引 → 阶跃回头（引擎 150ms 快转）
-    const tSee = tick3 + state.tickDur;               // 三勾全落定
-    const tMorph = tSee + 0.10;                       // 清单结算变身：条目+三勾淡出，大绿勾描画（鹿鹿口径）
-    const tBloom = tSee + state.stareDur;             // 凝视（含看到变身）→ 绽放笑脸（看着卡片笑）
-    const tBack = tBloom + state.bloomHold;           // 带笑回正
-    const holdStart = tBack + 0.45;                   // 回正到位 → 保持循环
+    const tLook = tick1 + 0.10;                       // halfway through checkmark 1 it gets drawn in → a step turn of the head (a fast 150ms engine turn)
+    const tSee = tick3 + state.tickDur;               // all three checkmarks have landed
+    const tMorph = tSee + 0.10;                       // the list settles into the transformation: items + three checks fade out while the big green check draws in (per 鹿鹿)
+    const tBloom = tSee + state.stareDur;             // the stare (including seeing the transformation) → a blooming smile (smiling at the card)
+    const tBack = tBloom + state.bloomHold;           // turns back to front, still smiling
+    const holdStart = tBack + 0.45;                   // fully turned back → the hold loop
     return { t1, tick1, tick2, tick3, tLook, tSee, tMorph, tBloom, tBack, holdStart };
   }
 
-  // ── 工具（confirmed 风格；fmt 防 200→20 坑）──
+  // ── Utilities (confirmed style; fmt guards against the 200→20 pitfall) ──
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smooth01(v) { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); }
@@ -1117,16 +1117,16 @@
     else node.removeAttribute("transform");
   }
 
-  // ── 开心嘴 rig（主线 attention 定稿 task-complete-loop-v1 逐字搬运：opening clip > door clip > 三层 fill；W 线最上）──
+  // ── Happy-mouth rig (ported verbatim from the main line's final attention task-complete-loop-v1: opening clip > door clip > three fill layers; the W line on top) ──
   const MOUTH = {
     cx: 187, cavityY: 205, lowerCavityY: 218,
     sideY: 200, bottomY: 219.5, halfW: 6, doorInset: 8.5, doorRound: 13,
     cavityW: 25, cavityH: 45, lowerCavityW: 13, lowerCavityH: 8,
-    // 保持段脉动（主线 LOOP_MOTION 同名参数）
+    // Hold-phase pulsing (the same parameter name as the main line's LOOP_MOTION)
     bottomPulse: 1.25, insetPulse: 1.1, halfPulse: 0.45, roundPulse: 0.75
   };
-  let mouthProgress = 0;   // 0..100（mouthOpenMax 封顶）
-  let mouthPulseT = 0;     // 0..1 保持段脉动
+  let mouthProgress = 0;   // 0..100 (capped by mouthOpenMax)
+  let mouthPulseT = 0;     // 0..1, hold-phase pulsing
   function installMouthRig() {
     const noseMouth = svg.querySelector("#nose-mouth");
     const nose = svg.querySelector("#nose-fill");
@@ -1269,8 +1269,8 @@
     if (lower) lower.style.display = mouthProgress > 18 ? "" : "none";
   }
 
-  // ── 视线喂点（alert 同款：阶跃喂终点，禁连续轨迹——连续喂=每帧重置插值=指数阻尼实测踩坑）──
-  // 卡片在屏幕系头左上 = master 系 yaw+ / pitch-（与 alert 感叹号同象限，mini-idle 真机验证语义）
+  // ── Gaze feed points (same as alert: feed the endpoint as a step, never a continuous track — continuous feeding resets the interpolation every frame, and the exponential damping was a measured pitfall) ──
+  // In screen space the card is above-left of the head = master-space yaw+ / pitch- (the same quadrant as alert's exclamation mark; semantics verified on-device with mini-idle)
   const LOOK = { centerX: 187, centerY: 157, halfW: 150, halfH: 120 };
   function feedLook(lookAmount) {
     if (typeof window.__cloudlingSetPointer !== "function") return;
@@ -1281,8 +1281,8 @@
     window.__cloudlingSetPointer({ x: miniX, y: miniY, inside: true });
   }
 
-  // ── 彩屑（确定性 SPECS，无 random；绽放一次性，保持段不循环）──
-  // 起点散布在头(107,230)与卡片之间的屏幕内区域，向外飘+旋转+淡出
+  // ── Confetti (deterministic SPECS, no randomness; a one-shot at the bloom, not looped during the hold) ──
+  // Start points are scattered in the on-screen region between the head (107,230) and the card, then drift outward, rotate, and fade out
   const CONFETTI_SPECS = [
     { x: 30,  y: 90,  dx: -26, dy: -30, rot: -12, drot: -70, c: "#f8aaa2", w: 7,   h: 4,   delay: 0    },
     { x: 150, y: 110, dx: 24,  dy: -34, rot: 18,  drot: 80,  c: "#a8cfe8", w: 6,   h: 3.6, delay: 0.04 },
@@ -1312,7 +1312,7 @@
     confettiLayer.innerHTML = html;
   }
 
-  // ── 星星 twinkle（主线 bg-star/glasses-star 参数：base+alpha*sin(speed)）──
+  // ── Star twinkle (the main line's bg-star/glasses-star parameters: base+alpha*sin(speed)) ──
   const STAR_SPECS = [
     { id: "happy-star-a", x: 36, y: 24, scale: 0.95, offset: 0.08, speed: 0.62, base: 0.32, alpha: 0.5 },
     { id: "happy-star-b", x: 176, y: 64, scale: 1.0, offset: 0.42, speed: 0.58, base: 0.26, alpha: 0.46 },
@@ -1331,7 +1331,7 @@
     }
   }
 
-  // ── 勾描画（dasharray/dashoffset；落定时卡片轻点头「咔哒」）──
+  // ── Checkmark draw-on (dasharray/dashoffset; the card nods slightly with a "click" as each lands) ──
   const tickEls = [1, 2, 3].map((i) => svg.querySelector(`#board-tick-${i}`));
   const tickLens = tickEls.map((p) => p.getTotalLength());
   const doneLen = svg.querySelector("#board-done-main").getTotalLength();
@@ -1347,7 +1347,7 @@
         continue;
       }
       tickEls[i].setAttribute("stroke-dasharray", `${fmt(len * p)} ${fmt(len + 4)}`);
-      // 落定瞬间「咔哒」：小而短的 sin 脉冲，避免板子像被硬拽一下。
+      // The "click" at the moment it lands: a small, short sin pulse, so the board does not look yanked.
       const age = t - (starts[i] + state.tickDur);
       if (p >= 1 && age >= 0 && age <= 0.22) {
         const q = age / 0.22;
@@ -1361,14 +1361,14 @@
     };
   }
 
-  // ── 每帧 ──
+  // ── Per frame ──
   let t0 = performance.now();
   let bloomedOnce = false;
   function frame(now) {
     const t = (now - t0) / 1000 * state.speed;
     const tl = timeline();
 
-    // 卡片：首帧完整在场，轻浮动贯穿；大绿勾完成后才加入微呼吸。
+    // Card: fully present on frame 1 with a light float throughout; the micro-breathing only joins once the big green check completes.
     const floatDy = state.boardFloat * Math.sin(2 * Math.PI * t / 3.2);
     const floatRot = state.boardSwing * Math.sin(2 * Math.PI * t / 3.7 + 0.55);
     const introShakeRamp = 1 - smoothRange(0, 0.96, t);
@@ -1392,7 +1392,7 @@
     const boardNode = svg.querySelector("#happy-board");
     boardNode.setAttribute("opacity", "1");
 
-    // 清单结算变身（鹿鹿口径，只动板）：tMorph 起条目+三勾淡出，纸上大绿勾描画+微弹
+    // The list settling transformation (per 鹿鹿, board only): from tMorph the items + three checks fade out while the big green check draws in with a small bounce
     const morphFade = 1 - smoothRange(tl.tMorph, tl.tMorph + 0.12, t);
     svg.querySelector("#board-rows").setAttribute("opacity", fmt(morphFade));
     svg.querySelector("#board-ticks").setAttribute("opacity", fmt(morphFade));
@@ -1409,23 +1409,23 @@
       p.setAttribute("stroke-dasharray", `${fmt(doneLen * doneDraw)} ${fmt(doneLen + 4)}`);
     });
 
-    // 视线：tLook 阶跃看卡片，tBack 阶跃回正（恒定目标不重置插值，EPS 守卫在引擎里）
+    // Gaze: a step to the card at tLook and a step back to front at tBack (a constant target does not reset the interpolation; the EPS guard lives in the engine)
     const lookAmount = (t >= tl.tLook && t < tl.tBack) ? 1 : 0;
     feedLook(lookAmount);
 
-    // 绽放：开心嘴 0→mouthOpenMax（主线定稿几何）；保持段叠脉动
+    // Bloom: the happy mouth goes 0→mouthOpenMax (the main line's final geometry); pulsing is layered on during the hold
     const bloomT = smoothRange(tl.tBloom, tl.tBloom + state.bloomDur, t);
     mouthProgress = state.mouthOpenMax * bloomT;
     mouthPulseT = 0.5 + 0.5 * Math.sin(2 * Math.PI * (t - tl.holdStart) / 3.6 - Math.PI / 2);
     if (t < tl.holdStart) mouthPulseT *= smoothRange(tl.tBack, tl.holdStart, t);
     applyMouthPose();
 
-    // 笑拱眉：主线 BROW_OFFSET (0,-3) 渐进切入（browLift 滑块）
+    // Smiling arched brows: the main line's BROW_OFFSET (0,-3) eases in (the browLift slider)
     const browDy = -state.browLift * bloomT;
     const browT = Math.abs(browDy) > 0.02 ? `translate(0 ${fmt(browDy)})` : "";
     setT("brows", browT);
 
-    // 呆毛：重力 -32 → 绽放雀跃至 tuftPerk；保持段错相轻飘
+    // Ahoge: gravity -32 → perks up to tuftPerk at the bloom; drifts lightly out of phase during the hold
     const perk = smoothRange(tl.tBloom, tl.tBloom + 0.25, t);
     const floatRamp = smoothRange(tl.holdStart, tl.holdStart + 0.3, t);
     const fl = Math.sin(2 * Math.PI * 0.8 * (t - tl.holdStart)) * state.tuftFloat * floatRamp;
@@ -1434,18 +1434,18 @@
     setT("left-tuft", `rotate(${fmt(tuftBase + fl)} 182 49)`);
     setT("right-tuft", `rotate(${fmt(tuftBase + fr)} 200 50)`);
 
-    // 领带微摆 wrapper（定稿串不碰；sleep 先例口径，绕领结中心母版系 (186.5,279)）
+    // Tie micro-sway wrapper (the final string is untouched; following the sleep precedent, around the knot center at master-space (186.5,279))
     const tieRamp = smoothRange(tl.holdStart, tl.holdStart + 0.5, t);
     const tieA = state.tieSway * Math.sin(2 * Math.PI * (t - tl.holdStart) / 4) * tieRamp;
     setT("happy-tie-sway", Math.abs(tieA) > 0.02 ? `rotate(${fmt(tieA)} 186.5 279)` : "");
 
-    // 彩屑 + 星星
+    // Confetti + stars
     renderConfetti(t, tl.tBloom);
     renderStars(t, tl.tBloom);
 
     if (t >= tl.tBloom && !bloomedOnce) bloomedOnce = true;
 
-    // tuner 看片便利：保持段播够 4.5s 重播（导出资产不带）
+    // A tuner viewing convenience: after 4.5s of hold it replays (not present in the exported asset)
     if (autoLoop && t >= tl.holdStart + 4.5) resetPlayback();
 
     refreshJson(t, tl);
@@ -1459,9 +1459,9 @@
     feedLook(0);
   }
 
-  function refreshJson() {} // 面板已剥离(导出无 tuner)
+  function refreshJson() {} // the panel has been stripped (exports carry no tuner)
 
-  // 验证钩子（headless 断言用）+ demo 重播接口（alert __miniAlert.replay 先例）
+  // Validation hooks (for headless assertions) + a demo replay interface (following the alert __miniAlert.replay precedent)
   window.__happyDebug = { state, timeline, replay: resetPlayback, get mouthProgress() { return mouthProgress; } };
 
   installMouthRig();
